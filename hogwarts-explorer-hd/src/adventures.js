@@ -21,12 +21,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { speak as voiceSpeak } from './voice.js';
 import { DOOR } from './castle.js';
 import { QUESTS } from './adventure-stone.js';
+import { createLong, LONG_BOOK, LONG_TITLE } from './adventures-long.js';   // long quests (quest.long only)
 
 const KEY = 'hpAdventures1';
 const FONT = "'Rubik','Arial Hebrew','Noto Sans Hebrew','Heebo',Arial,sans-serif";
 const HINT_T = { 1: [15, 30, 45, 60], 2: [25, 45, 65, 85], 3: [25, 45, 65, 85] };
 const BYID = Object.fromEntries(QUESTS.map(q => [q.id, q]));
-const BOOKS = { 1: '📕 ספר 1: אבן החכמים', 2: '📗 ספר 2: חדר הסודות', 3: '📘 ספר 3: האסיר מאזקבאן' };
+const BOOKS = { 1: '📕 ספר 1: אבן החכמים', 2: '📗 ספר 2: חדר הסודות', 3: '📘 ספר 3: האסיר מאזקבאן', [LONG_BOOK]: LONG_TITLE };
 
 // ---------------- save (versioned; never throws, never trusts what it reads) ----------------
 const empty = () => ({ v: 1, done: {}, cur: null });
@@ -43,7 +44,7 @@ export function readSave() {
     const c = o.cur;
     if (c && typeof c === 'object' && BYID[c.id] && !BYID[c.id].soon && Number.isFinite(c.step)) {
       const n = BYID[c.id].steps.length, st = c.step | 0;
-      if (st >= 0 && st < n) s.cur = { id: c.id, step: st, lv: Math.max(1, Math.min(3, c.lv | 0 || 1)), paused: !!c.paused };
+      if (st >= 0 && st < n) { s.cur = { id: c.id, step: st, lv: Math.max(1, Math.min(3, c.lv | 0 || 1)), paused: !!c.paused }; if (BYID[c.id].long && c.cp && typeof c.cp === 'object') s.cur.cp = c.cp; }
     }
   } catch { return empty(); }
   return s;
@@ -232,6 +233,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
       c.dataset.state = st;
       c.querySelector('.s').textContent = { soon: 'בקרוב', locked: '🔒', open: '▶ להתחיל', resume: '▶ להמשיך (' + (save.cur ? save.cur.step + 1 : 1) + '/' + (q.steps ? q.steps.length : 0) + ')', done: '⭐ לשחק שוב' }[st];
       c.querySelector('.star').textContent = save.done[q.id] ? '⭐' : '';
+      L.card(q, c, st, !!save.done[q.id]);
     }
     // a section's title gets a gold ⭐ when it has no stubs left and all its quests are done
     for (const sec of pages.querySelectorAll('.sec')) {
@@ -307,7 +309,9 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     say: (text, who, sec) => helperSay(text, false, who, sec),
     screen: (v, out = { x: 0, y: 0, on: false }) => { _p.copy(v).project(camera); out.x = (_p.x * 0.5 + 0.5) * innerWidth; out.y = (-_p.y * 0.5 + 0.5) * innerHeight; out.on = _p.z < 1 && Math.abs(_p.x) <= 1.05 && Math.abs(_p.y) <= 1.05; return out; },
     routeTo,
+    wrong: (t) => L.wrong(t), checkpoint: (d) => L.checkpoint(d),   // (long quests)
   };
+  const L = createLong({ el, guard, sfx, getRun: () => run, setStage: (n) => setStage(n), helperSay: (t, o) => helperSay(t, o), save, persist, isModal, FONT });
   function helperSay(text, isOops = false, who = null, sec = 4.5) {
     const h = run ? run.q.helper : { ico: '👧', name: 'הרמיוני' };
     hintEl.innerHTML = ''; const w = el('span', null, 'who', hintEl); w.textContent = who || (h.ico + ' ' + h.name);
@@ -366,7 +370,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
   function beginStep(resumed) {
     if (!run) return;
     run.idle = 0; run.stage = 0; clearHints();
-    try { run.scene.begin(run.step, resumed); } catch (e) { console.warn('[adventures] begin failed -', e && e.message || e); log.errors++; }
+    try { run.scene.begin(run.step, resumed, L.isLong(run) ? L.cp() : null); } catch (e) { console.warn('[adventures] begin failed -', e && e.message || e); log.errors++; }
     refreshTrack();
   }
   function refreshTrack() {
@@ -408,13 +412,14 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
       log.bonus = (log.bonus || 0) + q.bonus;
       setTimeout(() => { try { fun.toast('🏆', '+' + q.bonus + ' נקודות לבית!', 2600); } catch { /* ok */ } }, 7200);
     }
-    try { window.HPLessons.progress.bonus(10); } catch { /* lessons not loaded */ }
+    try { window.HPLessons.progress.bonus(q.long ? 20 : 10); } catch { /* lessons not loaded */ }
     setTimeout(() => { try { fun.toast('📖⭐', 'כוכב בספר ההרפתקאות!', 2600); } catch { /* ok */ } }, 4400);
     end(true);
   }
   function leave() {
     if (!run) return;
-    save.cur = { id: run.q.id, step: run.step, lv: run.lv, paused: true }; persist();
+    const cp0 = save.cur && save.cur.id === run.q.id ? save.cur.cp : undefined;
+    save.cur = { id: run.q.id, step: run.step, lv: run.lv, paused: true }; if (cp0) save.cur.cp = cp0; persist();
     end(false);
     toastLine('📖', 'ההרפתקה מחכה לך בספר', 2000);
   }
@@ -422,7 +427,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     if (!run) return;
     clearHints();
     try { run.scene.end(finished); } catch (e) { console.warn('[adventures] end failed -', e && e.message || e); }
-    run = null; arrow.visible = false; glow.visible = false; edge.classList.remove('on'); hintEl.classList.remove('on');
+    run = null; L.sync(null); arrow.visible = false; glow.visible = false; edge.classList.remove('on'); hintEl.classList.remove('on');
     intro.classList.remove('on'); track.classList.remove('on'); document.body.classList.remove('inAdv');
   }
   function doTogether() {
@@ -464,8 +469,8 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     let g = null;
     if (run && run.intro < 0 && !busy) { try { g = run.scene.goal(run.step, goalV); } catch { g = null; } }
     if (!g) { arrow.visible = false; edge.classList.remove('on'); glow.visible = false; return; }
-    const big = run.lv === 1 ? 1.25 : 1;
-    arrow.visible = true; arrow.position.set(g.x, g.y + 1.25 + Math.sin(T * 3) * 0.15, g.z); arrow.rotation.y = T * 1.5; arrow.scale.setScalar(big);
+    const big = run.lv === 1 ? 1.25 : 1, way = L.showWay(run);   // (a long quest: no arrow / trail before rung 3)
+    arrow.visible = way; arrow.position.set(g.x, g.y + 1.25 + Math.sin(T * 3) * 0.15, g.z); arrow.rotation.y = T * 1.5; arrow.scale.setScalar(big);
     if (run.stage >= 2 || (run.lv === 1 && run.q.steps[run.step] && run.q.steps[run.step].glowL1)) {
       glow.visible = true; glow.position.set(g.x, g.y + 0.5, g.z); glow.quaternion.copy(camera.quaternion);
       glow.scale.setScalar((run.lv === 1 ? 2.2 : 1.5) * (1 + Math.sin(T * 5) * 0.12));
@@ -473,14 +478,14 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     // the trail: sparkles from Harry's feet toward the goal, a few metres ahead
     trailT -= dt;
     const dx = g.x - player.pos.x, dz = g.z - player.pos.z, d = Math.hypot(dx, dz);
-    if (trailT <= 0 && d > 1.6) {
-      trailT = run.lv === 1 ? 0.09 : 0.16;
+    if (way && trailT <= 0 && d > 1.6) {
+      trailT = run.q.long ? 0.05 : run.lv === 1 ? 0.09 : 0.16;
       const k = Math.min(1, (0.8 + Math.random() * Math.min(5, d - 1)) / d);
       emit(player.pos.x + dx * k + (Math.random() - 0.5) * 0.2, player.pos.y + 0.15 + Math.random() * 0.2, player.pos.z + dz * k + (Math.random() - 0.5) * 0.2, dx / d * 0.3, 0.25, dz / d * 0.3, 0.9, 0.2, 0xffe07a, 0);
     }
     // the edge chevron when the goal is off screen
     ctx.screen(tmpV.set(g.x, g.y + 1, g.z), scr);
-    if (scr.on) { edge.classList.remove('on'); return; }
+    if (scr.on || (!way && !(run.lv === 1 && run.idle >= 40))) { edge.classList.remove('on'); return; }
     _p.copy(tmpV).applyMatrix4(camera.matrixWorldInverse);   // camera space: behind the lens flips
     let sx = _p.x, sy = _p.y; if (_p.z > 0) { sx = -sx; sy = -sy; }
     const ang = Math.atan2(-sy, sx), W = innerWidth, H = innerHeight, m = 40;
@@ -514,7 +519,9 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     const busy = isModal() || tkBusy() || busyBody();
     if (run) {
       try { run.scene.update(dt, run.step, busy); } catch (e) { if (!log.updErr) console.warn('[adventures] scene update failed -', e && e.message || e); log.updErr = (log.updErr || 0) + 1; }
-      if (run && run.intro < 0 && !busy && !run.hold) {
+      if (run) L.sync(run);
+      if (run && run.intro < 0 && !busy && !run.hold && run.q.long) L.tick(dt, run);
+      else if (run && run.intro < 0 && !busy && !run.hold) {
         run.idle += dt;
         const th = HINT_T[run.lv] || HINT_T[1];
         if (run.stage < 4 && run.idle >= th[run.stage]) setStage(run.stage + 1);
@@ -531,7 +538,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
       intro: run ? run.intro : -1, line: run && run.q.steps[run.step] ? run.q.steps[run.step].line : null, book: bookOpen, save: JSON.parse(JSON.stringify(save)),
       arrow: arrow.visible ? { x: +arrow.position.x.toFixed(2), y: +arrow.position.y.toFixed(2), z: +arrow.position.z.toFixed(2) } : null, edge: edge.classList.contains('on'),
       together: together.classList.contains('on'), hint: hintEl.classList.contains('on') ? hintEl.textContent : null, particles: alive,
-      scene: run ? (() => { try { return run.scene.state(); } catch { return null; } })() : null, ...log, hints: log.hints.slice(), spoken: log.spoken.slice(),
+      scene: run ? (() => { try { return run.scene.state(); } catch { return null; } })() : null, long: L.state(run), ...log, hints: log.hints.slice(), spoken: log.spoken.slice(),
     }),
     start: (id = 'stone', lv) => start(id, lv),
     resume: (id = 'stone') => resume(id),
@@ -543,6 +550,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     clock: (s) => { if (run) run.idle += s; return run ? run.idle : null; },
     hold: (on = true) => { if (run) run.hold = !!on; return run ? run.hold : null; },
     together: doTogether, ask, leave,
+    owl: () => L.tapOwl(), cp: () => L.cp(),   // (long quests)
     reset: () => { end(false); save.done = {}; save.cur = null; persist(); resumeAt = -1; return true; },
     _ctx: ctx,
   };
