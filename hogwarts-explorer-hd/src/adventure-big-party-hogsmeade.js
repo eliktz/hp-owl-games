@@ -68,7 +68,7 @@ export function makeHogsmeade(K) {
       for (const k of kinds) { pts[k] = track(H.paths[k], k === 'boot' ? 0.7 : k === 'ron' ? 0.5 : 0.4, k === 'boot' ? 0.16 : 0.1); mesh[k] = buildPrints(k, pts[k], 0.025); interiors.room.group.add(mesh[k]); }
       H.prints = { mesh, pts };
       K.say('ששש... רון רץ קדימה. אלה הצעדים שלו? 👣', 3.5);
-      try { const C = player.cam; C.pitch = K.phone() ? 0.5 : 0.45; C.dist = K.phone() ? 5.2 : 5.6; C.userControlled = false; } catch { /* ok */ }
+      const m = H.paths.ron[2]; K.frame(m[0], m[1], { pitch: 0.62, dist: K.phone() ? 5.6 : 6.2, side: K.phone() ? 0.15 : 0.35 });   // (looking down the street along Ron's track)
     } else if (!want && H.prints) dropPrints();
     if (!want || !H.paths || H.going) return;
     const z = H.paths.zonko; if (Math.hypot(player.pos.x - z.x, player.pos.z - z.z) < 1.5) goZonko();

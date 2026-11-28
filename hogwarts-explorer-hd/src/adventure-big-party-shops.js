@@ -43,7 +43,7 @@ export function makeShops(K) {
   }
   function zonkoTick(dt) {
     if (!shopR('b3zonko')) { if (Z.pad) { closePanel(); Z.pad = null; } Z.room = null; return; }
-    if (Z.room !== interiors.room) { Z.room = interiors.room; if (!Z.won) setTimeout(() => { if (K.active && ctx.step === 5 && !Z.pad && shopR('b3zonko')) { K.frame(0.6, 0.4, { pitch: 0.5, dist: 3.2 }); openPad(); } }, 900); }
+    if (Z.room !== interiors.room) { Z.room = interiors.room; if (!Z.won) setTimeout(() => { if (K.active && ctx.step === 5 && !Z.pad && shopR('b3zonko')) { player.teleport(2.2, 2.0); K.frame(-0.4, -0.6, { pitch: 0.45, dist: 2.8, side: 0.6 }); openPad(); } }, 900); }
     if (Z.mode !== 'show' || !Z.pad) return;
     Z.t += dt; const gap = Z.slow ? 1.7 : 1.1;
     if (Z.t >= 0 && Z.k < Z.seq.length && Z.t >= Z.k * gap) { const k = Z.seq[Z.k]; Z.pad.light(k, true); playToy(k); setTimeout(() => Z.pad && Z.pad.light(k, false), gap * 600); Z.k++; }
@@ -60,8 +60,7 @@ export function makeShops(K) {
       dropMugs(); M.room = interiors.room; const g = M.room.group;
       M.marks = buildMarks({ fire: [TABLES.fire.x, TABLES.fire.z], door: [TABLES.door.x, TABLES.door.z], candle: [TABLES.candle.x, TABLES.candle.z], flowers: [TABLES.flowers.x, TABLES.flowers.z] }); g.add(M.marks);
       M.mugs = buildMugs(5); g.add(M.mugs);
-      player.yaw = Math.PI; player.teleport(1.2, 1.4);
-      try { const C = player.cam; C.yaw = 0.25; C.pitch = K.phone() ? 0.75 : 0.62; C.dist = K.phone() ? 4.6 : 4.4; C.userControlled = false; C.idle = 0; } catch { /* ok */ }
+      player.teleport(-0.2, -1.1); K.frame(-0.6, 2.0, { pitch: 0.5, dist: K.phone() ? 3.0 : 3.2, side: 0 });   // (from the door side: the room and its tables ahead)
       setTimeout(() => { if (K.active && ctx.step === 6) { K.ctx.say('תעזור לי עם הספלים, ואארוז לכם עוגה 🎂', ROS, 3.5); setTimeout(sayOrder, 3200); } }, 600);
     }
     // instances: 0 = the mug Harry carries (or the flying one), 1.. = delivered

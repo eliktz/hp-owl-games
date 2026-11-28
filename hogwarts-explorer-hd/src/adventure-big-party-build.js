@@ -47,17 +47,17 @@ export function buildSpot(id) {
 
 // ---- footprints in the snow (one InstancedMesh per kind, flat on the street) ----
 const PRINT = {
-  ron: { w: 0.16, l: 0.3, col: '#3a4a6a', draw: (x, w, h) => { x.beginPath(); x.ellipse(w / 2, h * 0.32, w * 0.36, h * 0.24, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(w / 2, h * 0.76, w * 0.3, h * 0.17, 0, 0, 7); x.fill();
+  ron: { w: 0.22, l: 0.4, col: '#24345a', draw: (x, w, h) => { x.beginPath(); x.ellipse(w / 2, h * 0.32, w * 0.36, h * 0.24, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(w / 2, h * 0.76, w * 0.3, h * 0.17, 0, 0, 7); x.fill();
     x.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k < 4; k++) x.fillRect(w * 0.2, h * (0.18 + k * 0.08), w * 0.6, h * 0.025); } },
-  boot: { w: 0.26, l: 0.46, col: '#2a2a34', draw: (x, w, h) => { x.fillRect(w * 0.12, h * 0.06, w * 0.76, h * 0.52); x.fillRect(w * 0.2, h * 0.66, w * 0.6, h * 0.3); } },
-  paw: { w: 0.12, l: 0.12, col: '#4a3a3a', draw: (x, w, h) => { x.beginPath(); x.ellipse(w / 2, h * 0.64, w * 0.24, h * 0.2, 0, 0, 7); x.fill(); for (const [a, b] of [[0.22, 0.32], [0.42, 0.2], [0.6, 0.2], [0.8, 0.32]]) { x.beginPath(); x.arc(w * a, h * b, w * 0.09, 0, 7); x.fill(); } } },
-  bird: { w: 0.14, l: 0.16, col: '#4a4a3a', draw: (x, w, h) => { x.lineWidth = w * 0.08; x.lineCap = 'round'; x.beginPath(); x.moveTo(w / 2, h * 0.92); x.lineTo(w / 2, h * 0.4); x.lineTo(w * 0.18, h * 0.1); x.moveTo(w / 2, h * 0.4); x.lineTo(w / 2, h * 0.06); x.moveTo(w / 2, h * 0.4); x.lineTo(w * 0.82, h * 0.1); x.stroke(); } },
+  boot: { w: 0.32, l: 0.56, col: '#1e1e26', draw: (x, w, h) => { x.fillRect(w * 0.12, h * 0.06, w * 0.76, h * 0.52); x.fillRect(w * 0.2, h * 0.66, w * 0.6, h * 0.3); } },
+  paw: { w: 0.17, l: 0.17, col: '#3a2a2a', draw: (x, w, h) => { x.beginPath(); x.ellipse(w / 2, h * 0.64, w * 0.24, h * 0.2, 0, 0, 7); x.fill(); for (const [a, b] of [[0.22, 0.32], [0.42, 0.2], [0.6, 0.2], [0.8, 0.32]]) { x.beginPath(); x.arc(w * a, h * b, w * 0.09, 0, 7); x.fill(); } } },
+  bird: { w: 0.2, l: 0.22, col: '#3a3a2a', draw: (x, w, h) => { x.lineWidth = w * 0.08; x.lineCap = 'round'; x.beginPath(); x.moveTo(w / 2, h * 0.92); x.lineTo(w / 2, h * 0.4); x.lineTo(w * 0.18, h * 0.1); x.moveTo(w / 2, h * 0.4); x.lineTo(w / 2, h * 0.06); x.moveTo(w / 2, h * 0.4); x.lineTo(w * 0.82, h * 0.1); x.stroke(); } },
 };
 export const PRINT_KINDS = Object.keys(PRINT);
 export function buildPrints(kind, list, y) {
   const P = PRINT[kind];
   const t = tex(64, 112, (x, w, h) => { x.fillStyle = P.col; x.strokeStyle = P.col; P.draw(x, w, h); });
-  const m = new InstancedMesh(new PlaneGeometry(P.w, P.l).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.8, polygonOffset: true, polygonOffsetFactor: -2 }), list.length);
+  const m = new InstancedMesh(new PlaneGeometry(P.w, P.l).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }), list.length);
   const o = new Object3D();
   list.forEach((p, i) => { o.position.set(p.x, y, p.z); o.rotation.set(0, p.yaw, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
   m.renderOrder = 2; return quiet(m, 'bp-prints-' + kind);
