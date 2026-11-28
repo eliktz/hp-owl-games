@@ -92,7 +92,7 @@ export function buildMarks(T) {   // T: { fire, door, candle, flowers } -> [x, z
 // ---- the common room party: balloons, lanterns (candles to light), the vase for the trick wand's flowers, the hide spot ----
 export function buildBalloons(seed) {
   const cols = [[0xe84a6a, 0x4a8ae8, 0xf0c040], [0x6ad86a, 0xd86ad8, 0xff9a3a]][seed % 2], P = [];
-  cols.forEach((c, k) => { const x = (k - 1) * 0.28, y = 0.55 + (k % 2) * 0.12; P.push(paint(place(new SphereGeometry(0.2, 12, 9), x, y, 0, 0, 0, 0, 1, 1.22, 1), c)); P.push(paint(place(new CylinderGeometry(0.004, 0.004, y - 0.05), x * 0.5, (y - 0.25) / 2 + 0.05, 0), 0xe8e0d0)); });
+  cols.forEach((c, k) => { const x = (k - 1) * 0.28, y = 0.55 + (k % 2) * 0.12; P.push(paint(place(new SphereGeometry(0.2, 10, 7), x, y, 0, 0, 0, 0, 1, 1.22, 1), c)); P.push(paint(place(new CylinderGeometry(0.004, 0.004, y - 0.05), x * 0.5, (y - 0.25) / 2 + 0.05, 0), 0xe8e0d0)); });
   P.push(paint(place(new CylinderGeometry(0.06, 0.08, 0.08, 8), 0, 0.04, 0), 0x6a4a2a));
   return vmesh(P, 'bp-balloons-' + seed);
 }
@@ -111,12 +111,12 @@ export function buildVase() {
   const P = [paint(place(new CylinderGeometry(0.42, 0.42, 0.04, 16), 0, 0.72, 0), 0x6a4228), paint(place(new CylinderGeometry(0.05, 0.07, 0.7, 8), 0, 0.35, 0), 0x4a2e1a), paint(place(new CylinderGeometry(0.22, 0.25, 0.03, 12), 0, 0.015, 0), 0x4a2e1a),
     paint(place(new CylinderGeometry(0.08, 0.1, 0.24, 10), 0, 0.86, 0), 0xe8e0f0)];
   const m = vmesh(P.map(g => g.clone()), 'bp-vase');
-  const F = []; for (let k = 0; k < 9; k++) { const a = k * 0.7, r = 0.05 + (k % 3) * 0.04; F.push(paint(place(new SphereGeometry(0.06, 7, 5), Math.cos(a) * r, 1.06 + (k % 3) * 0.06, Math.sin(a) * r), [0xe84a6a, 0xf0c040, 0xd86ad8, 0xff9a3a][k % 4])); F.push(paint(place(new CylinderGeometry(0.006, 0.006, 0.2), Math.cos(a) * r * 0.5, 0.96, Math.sin(a) * r * 0.5), 0x3a8a3a)); }
+  const F = []; for (let k = 0; k < 9; k++) { const a = k * 0.7, r = 0.05 + (k % 3) * 0.04; F.push(paint(place(new SphereGeometry(0.06, 6, 4), Math.cos(a) * r, 1.06 + (k % 3) * 0.06, Math.sin(a) * r), [0xe84a6a, 0xf0c040, 0xd86ad8, 0xff9a3a][k % 4])); F.push(paint(place(new CylinderGeometry(0.006, 0.006, 0.2), Math.cos(a) * r * 0.5, 0.96, Math.sin(a) * r * 0.5), 0x3a8a3a)); }
   const bloom = merge([...P, ...F]);
   m.userData.bloom = () => { m.geometry = bloom; m.userData.fl = true; };
   return m;
 }
 export function buildHideRing() {
-  const m = new Mesh(merge([new RingGeometry(0.42, 0.6, 32).rotateX(-Math.PI / 2), new CircleGeometry(0.42, 32).rotateX(-Math.PI / 2)]), new MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));
+  const m = new Mesh(merge([new RingGeometry(0.42, 0.6, 24).rotateX(-Math.PI / 2), new CircleGeometry(0.42, 24).rotateX(-Math.PI / 2)]), new MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));
   m.position.y = 0.03; return quiet(m, 'bp-hide');
 }
