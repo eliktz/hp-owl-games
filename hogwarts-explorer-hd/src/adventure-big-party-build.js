@@ -96,21 +96,25 @@ export function buildBalloons(seed) {
   P.push(paint(place(new CylinderGeometry(0.06, 0.08, 0.08, 8), 0, 0.04, 0), 0x6a4a2a));
   return vmesh(P, 'bp-balloons-' + seed);
 }
+// a lantern on a stand: one mesh; lit = its geometry swapped for one with a bright flame (no extra draw call)
 export function buildLantern(seed) {
-  const g = new Group(); g.name = 'bp-lantern-' + seed;
-  g.add(vmesh([paint(place(new CylinderGeometry(0.03, 0.04, 1.1, 8), 0, 0.55, 0), 0x3a3030), paint(place(new CylinderGeometry(0.2, 0.22, 0.04, 10), 0, 0.02, 0), 0x3a3030),
+  const P = [paint(place(new CylinderGeometry(0.03, 0.04, 1.1, 8), 0, 0.55, 0), 0x3a3030), paint(place(new CylinderGeometry(0.2, 0.22, 0.04, 10), 0, 0.02, 0), 0x3a3030),
     paint(place(new BoxGeometry(0.26, 0.04, 0.26), 0, 1.12, 0), 0x3a3030), paint(place(new BoxGeometry(0.26, 0.04, 0.26), 0, 1.46, 0), 0x3a3030), paint(place(new ConeGeometry(0.2, 0.14, 4), 0, 1.55, 0, 0, Math.PI / 4, 0), 0x3a3030),
-    paint(place(new CylinderGeometry(0.035, 0.035, 0.16, 8), 0, 1.22, 0), 0xf4ecd8)], 'bp-lantern-body'));
-  const flame = quiet(new Mesh(new ConeGeometry(0.05, 0.13, 6).translate(0, 1.36, 0), new MeshBasicMaterial({ color: 0xffc050 })), 'bp-lantern-flame'); flame.visible = false;
-  const halo = quiet(new Mesh(new SphereGeometry(0.17, 10, 8).translate(0, 1.3, 0), new MeshBasicMaterial({ color: 0xffb040, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false })), 'bp-lantern-halo'); halo.visible = false;
-  g.add(flame, halo); g.userData = { flame, halo }; return g;
+    paint(place(new CylinderGeometry(0.035, 0.035, 0.16, 8), 0, 1.22, 0), 0xf4ecd8)];
+  const m = vmesh(P.map(g => g.clone()), 'bp-lantern-' + seed);
+  const lit = merge([...P, paint(place(new ConeGeometry(0.05, 0.13, 6), 0, 1.36, 0), 0xffe080), paint(place(new SphereGeometry(0.03, 6, 4), 0, 1.33, 0), 0xffffff)]);
+  m.userData.light = () => { m.geometry = lit; m.userData.lit = true; };
+  return m;
 }
+// the vase on a little table: one mesh; the trick wand's flowers = its geometry swapped (no extra draw call)
 export function buildVase() {
-  const g = new Group(); g.name = 'bp-vase';
-  g.add(vmesh([paint(place(new CylinderGeometry(0.42, 0.42, 0.04, 16), 0, 0.72, 0), 0x6a4228), paint(place(new CylinderGeometry(0.05, 0.07, 0.7, 8), 0, 0.35, 0), 0x4a2e1a), paint(place(new CylinderGeometry(0.22, 0.25, 0.03, 12), 0, 0.015, 0), 0x4a2e1a),
-    paint(place(new CylinderGeometry(0.08, 0.1, 0.24, 10), 0, 0.86, 0), 0xe8e0f0)], 'bp-vase-body'));
-  const P = []; for (let k = 0; k < 9; k++) { const a = k * 0.7, r = 0.05 + (k % 3) * 0.04; P.push(paint(place(new SphereGeometry(0.06, 7, 5), Math.cos(a) * r, 1.06 + (k % 3) * 0.06, Math.sin(a) * r), [0xe84a6a, 0xf0c040, 0xd86ad8, 0xff9a3a][k % 4])); P.push(paint(place(new CylinderGeometry(0.006, 0.006, 0.2), Math.cos(a) * r * 0.5, 0.96, Math.sin(a) * r * 0.5), 0x3a8a3a)); }
-  const fl = vmesh(P, 'bp-flowers'); fl.visible = false; g.add(fl); g.userData = { fl }; return g;
+  const P = [paint(place(new CylinderGeometry(0.42, 0.42, 0.04, 16), 0, 0.72, 0), 0x6a4228), paint(place(new CylinderGeometry(0.05, 0.07, 0.7, 8), 0, 0.35, 0), 0x4a2e1a), paint(place(new CylinderGeometry(0.22, 0.25, 0.03, 12), 0, 0.015, 0), 0x4a2e1a),
+    paint(place(new CylinderGeometry(0.08, 0.1, 0.24, 10), 0, 0.86, 0), 0xe8e0f0)];
+  const m = vmesh(P.map(g => g.clone()), 'bp-vase');
+  const F = []; for (let k = 0; k < 9; k++) { const a = k * 0.7, r = 0.05 + (k % 3) * 0.04; F.push(paint(place(new SphereGeometry(0.06, 7, 5), Math.cos(a) * r, 1.06 + (k % 3) * 0.06, Math.sin(a) * r), [0xe84a6a, 0xf0c040, 0xd86ad8, 0xff9a3a][k % 4])); F.push(paint(place(new CylinderGeometry(0.006, 0.006, 0.2), Math.cos(a) * r * 0.5, 0.96, Math.sin(a) * r * 0.5), 0x3a8a3a)); }
+  const bloom = merge([...P, ...F]);
+  m.userData.bloom = () => { m.geometry = bloom; m.userData.fl = true; };
+  return m;
 }
 export function buildHideRing() {
   const m = new Mesh(merge([new RingGeometry(0.42, 0.6, 32).rotateX(-Math.PI / 2), new CircleGeometry(0.42, 32).rotateX(-Math.PI / 2)]), new MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));

@@ -31,8 +31,8 @@ export function makeFinale(K) {
   function finish(id, quiet) {
     const m = F.m[id], d = DECO[id]; if (!m) return;
     if (d.kind === 'balloon') m.userData.up = quiet ? 1 : 0.001;
-    if (d.kind === 'lantern') { m.userData.flame.visible = true; }
-    if (d.kind === 'vase') m.userData.fl.visible = true;
+    if (d.kind === 'lantern') m.userData.light();
+    if (d.kind === 'vase') m.userData.bloom();
   }
   function decorate(id) {
     if (F.done.includes(id) || F.phase !== 'deco' || ctx.step !== 7) return;
