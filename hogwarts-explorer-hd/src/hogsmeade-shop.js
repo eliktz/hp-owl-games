@@ -166,8 +166,8 @@ function fadeIn() {
   d.style.transition = 'none'; d.style.opacity = '1'; void d.offsetWidth; d.style.transition = 'opacity 1.1s'; setTimeout(() => { d.style.opacity = '0'; }, 250);
 }
 // from the street (after the M2 bubble): spot = that shop's door spot on the street (where Harry comes back out)
-export function enterShop(key, spot) {
-  const def = ST.defs[key]; if (!def || ST.going || shopBusy()) return false;
+export function enterShop(key, spot, quest = false) {   // (quest: long quest A walks in itself while a quest runs)
+  const def = ST.defs[key]; if (!def || ST.going || (!quest && shopBusy())) return false;
   ST.going = true; setTimeout(() => { ST.going = false; }, 2500);
   const d = spot || DOORS[key], far = d.z > 8.5; ST.back[key] = { x: d.x, z: d.z + (far ? -BACK_OUT : BACK_OUT), yaw: far ? Math.PI : 0 };
   fadeIn(); try { G().interiors.enter(def.id, null); } catch (e) { warn('enter shop', e); return false; }

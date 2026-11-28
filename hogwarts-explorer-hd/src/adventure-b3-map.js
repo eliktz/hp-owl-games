@@ -235,6 +235,8 @@ const FREE_API = {
   trapW: () => (curHoney() ? new Vector3(TRAP.x, roomY() + 0.3, TRAP.z) : null),
 };
 try { if (/[?&]debug=1/.test(location.search)) window.__b3honey = FREE_API; } catch { /* ok */ }
+// (long quest A, adventure-big-party-hogsmeade.js) the statue and the shop for another quest: HS.quest turns the free play off
+export const B3HS = { HS, openStatue, curHoney, curStatue, stW, setSweets };
 
 // ---------------- the quest scene ----------------
 function mapScene(ctx) {

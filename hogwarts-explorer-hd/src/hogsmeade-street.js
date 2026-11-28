@@ -53,6 +53,9 @@ function freeBusy() {
   return c.contains('inSpell') || c.contains('inMatch') || c.contains('inFloo') || c.contains('inAdv') || c.contains('modalOn') || c.contains('mmOn') || c.contains('advBus') || !!(window.__game && window.__game.takeover);
 }
 const questOn = () => { try { return !!window.__game.adventures.state().quest; } catch { return false; } };
+// (long quest A) a quest that wants the street lifts the guard for itself only: allow() true -> the Honeydukes north door leads out
+export const STREET_QUEST = { allow: null };
+const questStreet = () => { try { return !!(STREET_QUEST.allow && STREET_QUEST.allow()); } catch { return false; } };
 const tier = () => { try { return window.__game.stats().tier; } catch { return 'high'; } };
 const G = () => window.__game;
 const wrap = (v, a, s) => a + (((v - a) % s) + s) % s;
@@ -291,7 +294,8 @@ function honeyTick(H, dt) {
   if (d > DOOR_SPOT.r + 1.2) H.armed = true;
   if (H.armed && d < DOOR_SPOT.r) {
     H.armed = false;
-    if (questOn()) bubble(QUEST_LINE);
+    if (questStreet()) goStreet({ room: 'b3honey', x: HM_IN.x, z: HM_IN.z, yaw: HM_IN.yaw });
+    else if (questOn()) bubble(QUEST_LINE);
     else if (!freeBusy()) goStreet({ room: 'b3honey', x: HM_IN.x, z: HM_IN.z, yaw: HM_IN.yaw });
   }
 }
@@ -356,7 +360,7 @@ function installTap() {
       const act = g.interiors.active, p = g.player.pos;
       if (act === 'b3honey') {
         const s = c.screen(doorW(_v)); if (!s.on || Math.hypot(s.x - e.clientX, s.y - e.clientY) > tapR() || Math.hypot(p.x - HM_DOOR.x, p.z - HM_DOOR.z) > 9) return;
-        if (questOn()) bubble(QUEST_LINE); else if (!freeBusy()) goStreet({ room: 'b3honey', x: HM_IN.x, z: HM_IN.z, yaw: HM_IN.yaw });
+        if (questStreet()) goStreet({ room: 'b3honey', x: HM_IN.x, z: HM_IN.z, yaw: HM_IN.yaw }); else if (questOn()) bubble(QUEST_LINE); else if (!freeBusy()) goStreet({ room: 'b3honey', x: HM_IN.x, z: HM_IN.z, yaw: HM_IN.yaw });
       } else if (act === 'b3hogsmeade') {
         if (freeBusy() || questOn()) return;
         const s = c.screen(shopW(_v));

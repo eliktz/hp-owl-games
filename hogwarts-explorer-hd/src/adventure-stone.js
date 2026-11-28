@@ -26,6 +26,7 @@ import { B3MAP } from './adventure-b3-map.js';
 import { B3PATRONUS } from './adventure-b3-patronus.js';
 import { B3TIMETURNER } from './adventure-b3-timeturner.js';
 import { B3SAVE } from './adventure-b3-save.js';
+import { BIG_PARTY } from './adventure-big-party.js';
 import { buildChambers, drawMirror, SPOTS, DOOR_Z, zc, sq, BOARD, COLOURS, FLOOR_Y, FONT, N } from './adventure-stone-build.js';
 
 const HERM = { ico: '👧', name: 'הרמיוני' };
@@ -65,6 +66,8 @@ export const QUESTS = [
   B3PATRONUS,
   B3TIMETURNER,
   B3SAVE,
+  // the big adventures shelf (long: true; briefs/2026-11-28-long-quests-decisions.md): open from the start
+  BIG_PARTY,
 ];
 
 // The chambers interior: always registered (built from the quest's progress at build time, or for free play).
