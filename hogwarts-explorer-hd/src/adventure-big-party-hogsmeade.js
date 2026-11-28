@@ -125,6 +125,7 @@ export function makeHogsmeade(K) {
       }
       return false;
     },
+    lineText(step) { if (step === 3) return K.inRoom('b3honey') ? 'בחר את הממתקים מהרשימה 🍬' : null; if (step === 4 && K.inRoom('b3honey')) return 'צא מהדלת לרחוב 🚪'; return null; },
     glow(step, on) { H.glow = !!on; if (step === 3 && H.shelf) H.shelf.glow(H.right, on); },
     together(step, fast) {
       if (step === 3) {

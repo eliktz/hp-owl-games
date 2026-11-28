@@ -519,7 +519,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     const busy = isModal() || tkBusy() || busyBody();
     if (run) {
       try { run.scene.update(dt, run.step, busy); } catch (e) { if (!log.updErr) console.warn('[adventures] scene update failed -', e && e.message || e); log.updErr = (log.updErr || 0) + 1; }
-      if (run) L.sync(run);
+      if (run) { L.sync(run); if (run.q.long && run.intro < 0 && run.scene.lineText) { let t = null; try { t = run.scene.lineText(run.step); } catch { t = null; } const st = run.q.steps[run.step]; t = t || (st ? st.line : ''); if (trackLn.textContent !== t) trackLn.textContent = t; } }   // (a long quest's line follows the step's phase)
       if (run && run.intro < 0 && !busy && !run.hold && run.q.long) L.tick(dt, run);
       else if (run && run.intro < 0 && !busy && !run.hold) {
         run.idle += dt;

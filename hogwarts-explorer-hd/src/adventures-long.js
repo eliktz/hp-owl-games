@@ -82,6 +82,6 @@ export function createLong({ el, guard, sfx, getRun, setStage, helperSay, save, 
       try { const x = cv.getContext('2d'); q.keep(x, cv.width, cv.height); c.dataset.keep = '1'; } catch { /* the keepsake is optional */ }
     }
   }
-  const state = (r) => (isLong(r) ? { rung: r.stage, wrong: L.w, wrong3: L.w3, owls: L.owls, autos: L.autos, jumps: L.jumps, cp: cp(), owl: !!owl.offsetParent } : null);
+  const state = (r) => (isLong(r) ? { rung: r.stage, wrong: L.w, wrong3: L.w3, owls: L.owls, autos: L.autos, jumps: L.jumps, cp: cp(), owl: getComputedStyle(owl).display !== 'none' } : null);
   return { sync, tapOwl, tick, wrong, checkpoint, cp, showWay, card, state, isLong, owl };
 }

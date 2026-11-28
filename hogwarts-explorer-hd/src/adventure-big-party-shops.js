@@ -123,6 +123,7 @@ export function makeShops(K) {
       if (best) { serve(best); return true; }
       return false;
     },
+    lineText(step) { if (step === 5 && !K.inRoom('b3zonko')) return 'לך לחנות התעלולים של זונקו 🎁'; if (step === 6 && !K.inRoom('b3broom')) return 'לך לשלושת המטאטאים ☕'; return null; },
     glow(step, on) { if (step === 5) { Z.glow = !!on; if (Z.pad && Z.mode === 'input') Z.pad.glow(on ? Z.seq[Z.i] : null, on); } if (step === 6) M.glow = !!on; },
     together(step, fast) {
       if (fast) { if (step === 5) { closePanel(); Z.pad = null; } K.done(step); return; }

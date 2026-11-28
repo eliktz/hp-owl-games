@@ -13,7 +13,7 @@ function ensure() {
   #bpPanel.on{display:block;animation:bpIn .35s cubic-bezier(.3,1.5,.5,1)}
   body:has(#fcWheel.on) #bpPanel{display:none}
   @keyframes bpIn{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
-  @media (min-width:701px){#bpPanel{left:50%;right:auto;transform:translateX(-50%);width:min(720px,calc(100vw - 300px));bottom:calc(16px + env(safe-area-inset-bottom))}
+  @media (min-width:701px){#bpPanel{left:calc(130px + env(safe-area-inset-left));right:calc(310px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));max-height:calc(100vh - 300px)}
     #bpPanel.on{animation:none} body.bpOn #advHint{bottom:auto;top:calc(104px + env(safe-area-inset-top))}}
   @media (max-width:700px){body.bpOn #advHint{top:calc(96px + env(safe-area-inset-top));font-size:16px;padding-top:6px;padding-bottom:6px}}
   #bpPanel .tt{font-size:21px;font-weight:bold;margin-bottom:6px}
@@ -31,7 +31,7 @@ function ensure() {
   #bpPanel .clues{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px} #bpPanel .clue{font-size:19px;font-weight:bold;background:#fff8e4;border-radius:12px;padding:4px 10px;border:2px solid #d8b070}
   #bpPanel .more{font-size:18px;font-weight:bold;padding:8px 18px;border-radius:16px;border:3px solid #7a3a12;background:#7a3a12;color:#ffe9a8;min-height:44px}
   #bpPanel .shelf{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:4px 6px 0;border-bottom:10px solid #6a4228;margin:4px 0 6px;min-height:96px}
-  #bpPanel .bk{width:48px;height:92px;border-radius:5px 5px 2px 2px;border:2px solid rgba(0,0,0,.35);padding:0;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:inset -6px 0 0 rgba(0,0,0,.18)}
+  #bpPanel .bk{width:56px;height:92px;border-radius:5px 5px 2px 2px;border:2px solid rgba(0,0,0,.35);padding:0;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:inset -6px 0 0 rgba(0,0,0,.18)}
   #bpPanel .sw{width:92px;height:96px;border-radius:16px;border:3px solid #c8a060;background:#fff8ec;padding:2px}
   #bpPanel .sw canvas{width:84px;height:84px;display:block;margin:auto}
   #bpPanel .bag{font-size:18px;font-weight:bold;margin-top:2px}

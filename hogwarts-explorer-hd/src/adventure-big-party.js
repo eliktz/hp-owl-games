@@ -96,6 +96,8 @@ function partyScene(ctx) {
     fi: () => { try { return window.__game.freecast._internal; } catch { return null; } },
     soon(ok, fn, n = 0) { if (!K.active) return; if (ok()) { try { fn(); } catch (e) { console.warn('[big-party] soon -', e && e.message || e); } return; } if (n < 120) setTimeout(() => K.soon(ok, fn, n + 1), 250); },
     v1: new Vector3(), v2: new Vector3(),
+    // a puzzle panel opens: Harry faces (tx, tz) and the lens sits low behind him, so he and the room show above the panel
+    panelLens(tx, tz, at) { try { if (at) player.teleport(at.x, at.z); K.frame(tx, tz, { pitch: 0.12, dist: K.phone() ? 3.4 : 3.2, side: K.phone() ? 0.25 : 0.55 }); } catch { /* ok */ } },
     spell: null,   // the spell rung 3 pulses (a part may set it per moment)
     dbg: {},
   };
@@ -112,6 +114,8 @@ function partyScene(ctx) {
     glow: (step, on) => call(step, 'glow', on),
     together: (step, fast) => call(step, 'together', fast),
     hintText: (step, n) => call(step, 'hintText', n),
+    lineText: (step) => call(step, 'lineText'),
+
     end(finished) { K.active = false; for (const p of parts) { try { p.end(finished); } catch (e) { console.warn('[big-party] end -', e && e.message || e); } } K.dropTargets(); },
     state() { const o = { room: interiors.active }; for (const p of parts) { try { Object.assign(o, p.state()); } catch { /* ok */ } } return o; },
   };

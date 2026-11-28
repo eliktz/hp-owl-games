@@ -107,6 +107,7 @@ export function makeFinale(K) {
       return false;
     },
     glow(step, on) { F.glow = !!on; },
+    lineText() { if (!K.inRoom('commonroom')) return 'חוזרים לחדר המועדון 🕳️'; return F.phase === 'deco' ? null : 'התחבא מאחורי הספה! 🤫'; },
     hintText(step, n) { if (n !== 3) return null; if (F.phase === 'hide') return 'גש לעיגול הזוהר מאחורי הספה 🤫'; const id = nearest(); return id ? HINT3[DECO[id].spell || 'vase'] : null; },
     together(step, fast) {
       if (fast) { K.done(7); return; }

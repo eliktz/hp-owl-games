@@ -78,6 +78,7 @@ export function makeCastle(K) {
   // ---- step 2: the jigsaw (in the common room) ----
   function openJig() {
     const items = ITEMS.slice(0, C.N);
+    K.panelLens(0, -8.2);
     C.jig = jigsaw(items, C.placed, {
       onPlace: () => { ctx.poke(); ctx.checkpoint({ placed: C.placed.slice() }); try { window.HPFun.sfx.tink(2); } catch { /* ok */ }
         if (C.placed.every(Boolean)) { K.say('הרשימה שלמה! ורגע... כתוב פה: "ספר המסיבות", בספרייה! 📚', 4.5); setTimeout(() => { closePanel(); C.jig = null; K.done(1); }, 2200); } },
@@ -98,6 +99,7 @@ export function makeCastle(K) {
   }
   function openLib() {
     if (!C.lib) C.lib = makeLib();
+    K.panelLens(10.9, 3.0, { x: 7.6, z: 3.0 });   // (by the east bookcases: clear of the globe and the tables)
     const L = C.lib;
     C.shelf = bookshelf(L.books.map(b => ({ c: COLS[b.c][0], s: SIGNS[b.s][0], r: b.r })), L.R, L.clues, L.shown, {
       onMore: (k) => { ctx.poke(); K.say(L.clues[k], 3.5); },
@@ -141,6 +143,7 @@ export function makeCastle(K) {
       return false;
     },
     glow(step, on) { C.glow = !!on; if (step === 1 && C.jig) C.jig.glow(on); if (step === 2 && C.shelf && C.lib) C.shelf.glow(C.lib.target, on); },
+    lineText(step) { if (step === 2) return K.inRoom('library') ? 'מצא את ספר המסיבות במדף 📚' : 'לך לספרייה 📚'; if (step === 1 && !K.inRoom('commonroom')) return 'חזור לחדר המועדון 🧩'; return null; },
     hintText(step, n) { if (step === 0 && n === 3) { const id = nearest(); return id ? SPOTS[id].name + ': ' + SPELL_HINT[SPOTS[id].spell] : null; } return null; },
     together(step, fast) {
       if (fast) { if (step === 0) K.done(0); if (step === 1 || step === 2) { closePanel(); C.jig = null; C.shelf = null; K.done(step); } return; }
