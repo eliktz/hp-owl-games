@@ -452,7 +452,7 @@ function doorsTick(R, dt, busy) {
     if (far || P.t > 10) ST.pend = null;
     else if (P.t > 1.1 && !busy && !ST.hold && !ST.walk) { if (tryEnter(P.k, 'tap')) return; }
   }
-  const want = !busy && near && nd < DOOR_NEAR ? near : null;
+  const want = !busy && near && nd < (R.enterKey === near ? DOOR_NEAR + 0.7 : DOOR_NEAR) ? near : null;   // (a little hysteresis: the button never flickers at the edge)
   if (want !== (R.enterKey || null)) setEnterButton(R, want);
 }
 const ENTER_LABEL = { zonko: '🚪 היכנסו לזונקו', broomsticks: '🚪 היכנסו לפונדק' };
