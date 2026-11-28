@@ -34,6 +34,10 @@ const QUEST_LINE = 'אחרי המשימה נצא לרחוב הוגסמיד 🏘�
 const SIDECAR = 'hm_street_02.json';   // (models.json names the sidecar; this is only the default)
 const NEAR_Z = 5.05;
 // (M2) the named shops: tapping one (free play, the street) walks Harry to its door spot and a kind bubble names it. No interiors.
+const NEAR_WALK_Z = 5.9;   // (hotfix) the near-side walk-to line: the Zonko bay window (collider to z 5.3) no longer stops Harry short of the door
+const DOOR_R = 0.85, DOOR_NEAR = 3.2;   // (hotfix) walking into a shop door enters within DOOR_R of it; the enter button shows within DOOR_NEAR
+// (hotfix) the point at the foot of an enterable shop door (near side: by the house front; far side: on the far pavement by the porch)
+const doorPoint = (d) => ({ x: d.x, z: d.far ? Math.min(d.z + 0.8, 11.5) : NEAR_Z + 0.4 });
 const ENTER = { zonko: true, broomsticks: true };   // (M4) after the bubble, these doors lead inside
 const SHOPS = { broomsticks: 'זה פונדק שלושת המטאטאים!', zonko: 'זו חנות התעלולים של זונקו!', hogshead: 'זה הפונדק ראש החזיר.', fingerpost: 'זה הצריף המצווח. הוא רחוק על הגבעה, אז רק מציצים עליו מכאן.' };
 // (M3) the fingerpost: walk-to spot, tap box round the post (x, z0..z1, half width), Harry then faces the post
@@ -318,6 +322,7 @@ function streetTick(R, dt) {
   const busy = freeBusy() || questOn();
   if (!busy && !R.btn) makeButton(R); else if (busy && R.btn) dropButton(R);
   if (ST.walk) walkTick(ST.walk, dt, busy);
+  try { doorsTick(R, dt, busy); } catch (e) { warn('doors tick', e); }
   const p = g.player.pos, d = Math.hypot(p.x - SHOP_SPOT.x, p.z - SHOP_SPOT.z);
   if (d > SHOP_SPOT.r + 1.2) R.armed = true;
   if (R.armed && d < SHOP_SPOT.r && !busy && !ST.walk) { R.armed = false; goShop(); }   // (not while Harry walks himself to a named shop past it)
@@ -333,14 +338,16 @@ function makeButton(R) {
   back.addEventListener('click', (e) => { e.stopPropagation(); goHome(); });
   R.btn = back; R.css = css;
 }
-function dropButton(R) { try { if (R.btn) R.btn.remove(); if (R.css) R.css.remove(); } catch { /* ok */ } R.btn = null; R.css = null; }
+function dropButton(R) { try { if (R.btn) R.btn.remove(); if (R.css) R.css.remove(); const e = document.getElementById('hmEnter'); if (e) e.remove(); } catch { /* ok */ } R.btn = null; R.css = null; R.enterKey = null; }
 
 // taps: the Honeydukes north door (free play: out; quest: the kind bubble) and the shop door on the street
 const tapR = () => Math.max(46, Math.min(innerWidth, innerHeight) * 0.08) * 1.6;
 function installTap() {
   if (ST.tap) return; const view = document.getElementById('view'); if (!view) return;
   ST.tap = true; let down = null;
-  view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; if (ST.walk) stopWalk(false); }, { passive: true });   // (a new touch = the child steers again)
+  view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; }, { passive: true });
+  // (hotfix) only a joystick drag (left half, moved > 18 px) takes the walk over: a plain tap, however impatient, never cancels it
+  view.addEventListener('pointermove', (e) => { if (ST.walk && down && down.id === e.pointerId && down.x < innerWidth / 2 && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 18) stopWalk(false); }, { passive: true });
   view.addEventListener('pointerup', (e) => {
     const d0 = down; down = null;
     try {
@@ -371,6 +378,7 @@ function shopDoors(side) {
     if (!d || !isFinite(d.x) || !isFinite(d.z)) continue;
     const far = d.z > (w.z0 + w.z1) / 2;
     out[k] = { x: Math.max(w.x0 + 0.5, Math.min(w.x1 - 0.5, d.x)), z: Math.max(z0, Math.min(z1, d.z)), far, from };
+    if (ENTER[k] && !far) out[k].z = Math.max(out[k].z, NEAR_WALK_Z);   // (hotfix) clear of the Zonko bay window: a straight walk along the pavement from Honeydukes reaches it
   }
   if (side.walk && w.x1 > POST.x) out.fingerpost = { ...POST_TAP, far: true, from: 'm3' };   // (M3) the fingerpost (walkable street only: its doors are only used there)
   return out;
@@ -402,7 +410,9 @@ function shopAt(x, y) {
 }
 function startWalk(k) {
   const S = ST.cur, d = S && S.doors && S.doors[k]; if (!d) return false;
-  ST.shopTaps++; stopWalk(false);
+  ST.shopTaps++;
+  try { const p = G().player.pos; if (ENTER[k] && !ST.walk && Math.hypot(p.x - d.x, p.z - d.z) < 1.5) { ST.lastShop = k; if (!ST.pend || ST.pend.k !== k) { bubble(SHOPS[k]); ST.pend = { k, t: 0 }; } return true; } } catch { /* ok */ }
+  stopWalk(false);
   ST.walk = { k, x: d.x, z: d.z, far: d.far, yaw: d.yaw, t: 0, best: 1e9, still: 0 };
   return true;
 }
@@ -411,11 +421,53 @@ function stopWalk(arrived) {
   try { G().walk(0, 0); } catch { /* ok */ }
   if (arrived) { try { G().player.yaw = W.yaw ?? (W.far ? 0 : Math.PI); } catch { /* ok */ } ST.lastShop = W.k; bubble(SHOPS[W.k]); if (ENTER[W.k]) goInside(W); }
 }
-// (M4) about 1 s after the bubble Harry goes in (still on the street, still free play, still by the door)
-function goInside(W) {
-  const d = ST.cur && ST.cur.doors && ST.cur.doors[W.k]; if (!d) return;
-  const go = () => { try { if (ST.hold) { setTimeout(go, 300); return; } const g = G(), p = g.player.pos; if (g.interiors.active !== 'b3hogsmeade' || freeBusy() || questOn() || ST.walk || Math.hypot(p.x - d.x, p.z - d.z) > 1.5) return; ST.shopIn = (ST.shopIn || 0) + 1; enterShop(W.k, { x: d.x, z: d.z }); } catch (e) { warn('enter shop', e); } };
-  setTimeout(go, 1100);
+// (M4) about 1 s after the bubble Harry goes in. (hotfix) a pending enter, retried by the street tick until Harry is at rest by
+// the door (never a silent no-op); it only lapses if he walks away or after 10 s. A repeat tap on the same shop keeps it.
+function goInside(W) { if (ST.cur && ST.cur.doors && ST.cur.doors[W.k]) ST.pend = { k: W.k, t: 0 }; }
+// (hotfix) into the shop, for real: true once the room switch has begun; a refusal (still fading from the last door) is retried by the caller
+function tryEnter(k, how) {
+  const d = ST.cur && ST.cur.doors && ST.cur.doors[k]; if (!d || !ENTER[k]) return false;
+  try {
+    if (G().interiors.active !== 'b3hogsmeade' || freeBusy() || questOn()) return false;
+    stopWalk(false);
+    if (!enterShop(k, { x: d.x, z: d.z })) { ST.enterRefused = (ST.enterRefused || 0) + 1; return false; }
+    ST.shopIn = (ST.shopIn || 0) + 1; ST.lastEnter = { k, how }; ST.pend = null; return true;
+  } catch (e) { warn('enter shop', e); return false; }
+}
+// (hotfix) per frame on the street: the pending enter after a tap, walk-in triggers at both shop doors, the enter button near a door
+function doorsTick(R, dt, busy) {
+  const S = R.S, D = S && S.doors; if (!D) return;
+  const p = G().player.pos; let near = null, nd = 1e9;
+  for (const k of Object.keys(ENTER)) {
+    const d = D[k]; if (!d) continue;
+    const q = doorPoint(d), dd = Math.hypot(p.x - q.x, p.z - q.z), ds = Math.hypot(p.x - d.x, p.z - d.z), m = Math.min(dd, ds);
+    if (m < nd) { nd = m; near = k; }
+    R.arm = R.arm || {};
+    if (dd > DOOR_R + 1.2) R.arm[k] = true;
+    if (R.arm[k] && dd < DOOR_R && !busy && !ST.hold && !ST.walk && !(ST.pend && ST.pend.k === k)) { if (tryEnter(k, 'walk')) { R.arm[k] = false; return; } }
+  }
+  const P = ST.pend;
+  if (P) {
+    P.t += dt; const d = D[P.k], far = !d || Math.hypot(p.x - d.x, p.z - d.z) > 3.2;
+    if (far || P.t > 10) ST.pend = null;
+    else if (P.t > 1.1 && !busy && !ST.hold && !ST.walk) { if (tryEnter(P.k, 'tap')) return; }
+  }
+  const want = !busy && near && nd < DOOR_NEAR ? near : null;
+  if (want !== (R.enterKey || null)) setEnterButton(R, want);
+}
+const ENTER_LABEL = { zonko: '🚪 היכנסו לזונקו', broomsticks: '🚪 היכנסו לפונדק' };
+function setEnterButton(R, k) {
+  R.enterKey = k || null;
+  let b = document.getElementById('hmEnter');
+  if (!k) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('button'); b.id = 'hmEnter';
+    b.style.cssText = `position:fixed;left:50%;transform:translateX(-50%);top:calc(${innerWidth < 560 ? 196 : 84}px + env(safe-area-inset-top));z-index:15;padding:14px 26px;min-height:60px;border-radius:30px;border:3px solid #ffd76a;background:rgba(150,70,20,.94);color:#fff3c8;font:bold ${innerWidth < 560 ? 22 : 28}px ${FONT};cursor:pointer;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap`;
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+    b.addEventListener('click', (e) => { e.stopPropagation(); const key = R.enterKey; if (!key) return; ST.enterClicks = (ST.enterClicks || 0) + 1; if (!tryEnter(key, 'button')) ST.pend = { k: key, t: 1.2 }; });
+    document.body.appendChild(b);
+  }
+  b.textContent = ENTER_LABEL[k] || '🚪 היכנסו'; b.setAttribute('aria-label', 'היכנסו'); b.dataset.k = k;
 }
 // Harry walks himself (the same joystick the child uses, so colliders hold); arrives, or stops if stuck, and the shop is named
 function walkTick(W, dt, busy) {
@@ -443,7 +495,7 @@ export const HM_API = {
       colliders: S && S.cols ? S.cols.length : 0, dropped: S ? S.dropped || 0 : 0, from: ST.from, visits: ST.visits, bubbles: ST.bubbles, busy: freeBusy(), quest: questOn(),
       door: ST.door ? { on: !!ST.door.door && !!ST.door.door.parent, armed: ST.door.armed } : null, button: !!document.getElementById('hmBack'),
       shopSigns: S && S.shopSigns ? { mesh: !!S.shopSigns.mesh && !!S.shopSigns.mesh.parent, keys: S.shopSigns.keys.slice(), faces: S.shopSigns.faces || {}, post: S.shopSigns.post || null } : null,
-      doors: S && S.doors ? JSON.parse(JSON.stringify(S.doors)) : null, walking: ST.walk ? ST.walk.k : null, shopTaps: ST.shopTaps, lastShop: ST.lastShop, lastBubble: ST.lastBubble,
+      doors: S && S.doors ? JSON.parse(JSON.stringify(S.doors)) : null, walking: ST.walk ? ST.walk.k : null, pend: ST.pend ? ST.pend.k : null, lastEnter: ST.lastEnter || null, enterBtn: (document.getElementById('hmEnter') || { dataset: {} }).dataset.k || null, enterRefused: ST.enterRefused || 0, shopTaps: ST.shopTaps, lastShop: ST.lastShop, lastBubble: ST.lastBubble,
       pools: S && S.glows && S.glows.pools ? { n: S.glows.pools.userData.n, opacity: S.glows.pools.material.opacity, visible: S.glows.pools.visible } : null,
       interior: (() => { try { return HONEY_INT_API.state(); } catch { return null; } })(),
       model: ST.model || null, tier: tier(), stars: S && S.stars ? S.stars.userData.n : 0, mist: !!(S && S.mist && S.mist.parent), castle: (() => { try { const f = farState(null); return !!(f.castle && f.castle.visible); } catch { return false; } })(),
