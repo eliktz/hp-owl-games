@@ -572,6 +572,7 @@ export function createQuidditch({ scene, camera, player, heightAt, interiors, re
     if (ROLE.id !== 'all') { st.qStars = st.qStars || {}; st.qStars[ROLE.id] = Math.max(st.qStars[ROLE.id] || 0, stars); }
     if (levelUp) st.qLevel = Math.min(8, st.qLevel + 1); fun.save();
     try { window.HPLessons.progress.bonus(win ? 30 : 10); } catch { /* lessons not loaded */ }
+    try { window.HPWallet && window.HPWallet.match(win); } catch { /* no coins */ }   // Galleons: +5 coins for a win / the Snitch
     S.result = { a: S.a, b: S.b, win, stars, level: st.qLevel, pos: ROLE.id, saves: S.saves, shots: S.shots, t: Math.round(S.t), goals: S.myGoals, passes: S.passes, bonks: S.bonks };
     const extra = ROLE.id === 'keeper' ? '<div class="sc">🧤 ' + S.saves + ' / ' + KEEPER.shots + '</div>'
       : ROLE.id === 'chaser' ? '<div class="sc">🥅 ' + S.myGoals + ' &nbsp; 🤝 ' + S.passes + '</div>'

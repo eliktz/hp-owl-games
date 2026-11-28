@@ -395,6 +395,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
     try { window.HPLessons.progress.bonus(5); } catch { /* lessons not loaded */ }
     sfx('chime'); setTimeout(() => sfx('sparkle'), 180);
     toastLine('✨⭐', '+5 נקודות לבית!', 1600);
+    try { window.HPWallet && window.HPWallet.step(run.q); } catch { /* no coins */ }   // Galleons: +3 per step of a long quest
     run.step++;
     if (run.step >= run.q.steps.length) { setTimeout(() => finish(), 1400); save.cur = null; persist(); refreshTrack(); track.classList.remove('on'); return true; }
     save.cur = { id: run.q.id, step: run.step, lv: run.lv, paused: false }; persist();
@@ -413,6 +414,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
       setTimeout(() => { try { fun.toast('🏆', '+' + q.bonus + ' נקודות לבית!', 2600); } catch { /* ok */ } }, 7200);
     }
     try { window.HPLessons.progress.bonus(q.long ? 20 : 10); } catch { /* lessons not loaded */ }
+    try { window.HPWallet && window.HPWallet.quest(q, run.lv); } catch { /* no coins */ }   // Galleons: 10 / 15 / 20 coins (long: 40 / 50 / 60)
     setTimeout(() => { try { fun.toast('📖⭐', 'כוכב בספר ההרפתקאות!', 2600); } catch { /* ok */ } }, 4400);
     end(true);
   }
