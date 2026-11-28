@@ -15,7 +15,7 @@ function ensure() {
   @keyframes bpIn{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}
   @media (min-width:701px){#bpPanel{left:calc(130px + env(safe-area-inset-left));right:calc(310px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));max-height:calc(100vh - 300px)}
     #bpPanel.on{animation:none} body.bpOn #advHint{bottom:auto;top:calc(104px + env(safe-area-inset-top))}}
-  @media (max-width:700px){body.bpOn #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}
+  @media (max-width:700px){html body.bpOn #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}
     body.bpOn #camctl,body.bpOn #timeBtn,body.bpOn #musicBtn,body.bpOn #voiceBtn,body.bpOn #wandBtn,body.bpOn #fcBtn{visibility:hidden}}
   #bpPanel .tt{font-size:21px;font-weight:bold;margin-bottom:6px}
   #bpPanel .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}
