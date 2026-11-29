@@ -130,7 +130,7 @@ function applyModel(R, model) {
 function tick(R, dt) {
   R.L.apply(); R.T += dt;
   const g = G(), def = R.def, F = def.frame, p = g.player.pos;
-  if (!R.framed) { R.framed = true; try { const C = g.player.cam, ph = innerWidth / innerHeight < 0.8, c = def.cam; if (R.minDist0 === undefined) { R.minDist0 = C.minDist; C.minDist = MIN_DIST; } C.yaw = c.yaw; C.pitch = ph ? c.pitch + 0.04 : c.pitch; C.dist = ph ? c.dist * 0.9 : c.dist; C.userControlled = false; } catch { /* ok */ } }
+  if (!R.framed) { R.framed = true; try { const C = g.player.cam, ph = innerWidth / innerHeight < 0.8, own = ph && def.camPhone, c = own ? def.camPhone : def.cam; if (R.minDist0 === undefined) { R.minDist0 = C.minDist; C.minDist = MIN_DIST; } C.yaw = c.yaw; C.pitch = ph && !own ? c.pitch + 0.04 : c.pitch; C.dist = ph && !own ? c.dist * 0.9 : c.dist; /* (weasleys1) def.camPhone: a shop's own phone lens */ C.userControlled = false; } catch { /* ok */ } }
   const busy = shopBusy();
   if (R.walk) walkTick(R, dt, busy);
   const d = Math.hypot(p.x - def.door.x, p.z - (F.z0 + 0.45));

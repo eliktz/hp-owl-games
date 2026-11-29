@@ -7,7 +7,7 @@ import { W, ITEM, ZONKO } from './galleons-words.js';
 import { icon } from './galleons-icons.js';
 import { usePopper, useTop, wearHat, useBalloon, tickToys, tapTop, toysState, topScreen } from './backpack-toys.js';
 import { WZ_ITEMS, isWz } from './weasley-words.js';   // (weasleys1) Fred and George's items
-import { useWz, wzLabel, tickWz, restoreWz, wzState } from './weasley-items2.js';
+import { useWz, wzLabel, tickWz, wzState } from './weasley-items2.js';   // (tickWz restores the pet / the colour hat on its first frame)
 
 const S = { btn: null, el: null, open: false, sel: null, used: [], opens: 0, refused: 0, lastMsg: '' };
 const H = () => window.HPWallet;
@@ -80,7 +80,6 @@ export function use(id) {
 export function initBackpack({ hooks }) {
   build();
   if (H() && H().worn('hat')) wearHat(true);
-  try { restoreWz(); } catch { /* ok */ }   // (weasleys1) the pet out / the colour hat on, as before the reload
   const view = document.getElementById('view'); let down = null;
   if (view) {
     view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });

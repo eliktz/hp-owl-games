@@ -45,9 +45,11 @@ const head = (k, o) => o.set(TWINS[k].x, roomY() + HEAD_Y, TWINS[k].z);
 // Fred starts, George finishes (1.5 s later)
 export function pair(R, lines) {
   const T = R.twins; if (!T) return false; T.lastPair = lines.slice(); T.pairs.push(lines[0]);
-  say(head('fred', _v), lines[0], 2.4);
-  setTimeout(() => { if (!R.torn) say(head('george', _v), lines[1], 2.8); }, 1500);
-  return true;
+  // (art, 29 Nov) never two bubbles at once: a pair waits for the one before it; Fred 1.6 s, then George 2.4 s
+  const now = performance.now(), at = Math.max(now, T.until || 0); T.until = at + 1700 + 2500;
+  setTimeout(() => { if (!R.torn) say(head('fred', _v), lines[0], 1.6); }, at - now);
+  setTimeout(() => { if (!R.torn) say(head('george', _v), lines[1], 2.4); }, at - now + 1700);
+  return at - now + 4200;
 }
 export function wzOpen(R) {
   const T = R.twins; T.opens++; sfx('tink', 1);
@@ -59,7 +61,7 @@ export function wzOpen(R) {
   return true;
 }
 // a tap on the twins: the two "wow" bubbles first, then the panel
-function tapFred(R) { pair(R, WZ.wow); setTimeout(() => { if (!R.torn && !shopBusy()) wzOpen(R); }, 2900); return true; }
+function tapFred(R) { const ms = pair(R, WZ.wow); setTimeout(() => { if (!R.torn && !shopBusy()) wzOpen(R); }, Math.max(2900, ms - 600)); return true; }
 function tapGeorge(R) {
   const T = R.twins; T.missionAsks++;
   let ok = false; try { const m = window.__wzMission; ok = !!(m && m.offer()); } catch { ok = false; }

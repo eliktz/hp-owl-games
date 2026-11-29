@@ -72,7 +72,9 @@ export function wzLabel(id) {
   if (id === 'wz_hat') return P.hatOn ? GW.takeOff : GW.wear;
   return GW.use;
 }
-export function tickWz(dt) { const ok = shown(); tickItems(dt, ok); tickPet(dt, ok); tickHat(dt, ok); }
+let _restored = false;
+export function tickWz(dt) { if (!_restored) { _restored = true; try { restoreWz(); } catch { /* ok */ } }   // (the game scene exists by the first tick)
+  const ok = shown(); tickItems(dt, ok); tickPet(dt, ok); tickHat(dt, ok); }
 export function restoreWz() {
   if (!H()) return;
   if (H().inv('wz_puff') > 0 && H().worn('wz_puff')) petOut(true);
