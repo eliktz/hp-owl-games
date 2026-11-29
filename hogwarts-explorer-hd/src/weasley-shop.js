@@ -94,7 +94,8 @@ registerShop({
     { type: 'circle', x: COUNTER.x, z: COUNTER.z, r: 0.8 }, { type: 'box', x: 2.45, z: 1.95, hw: 0.8, hd: 0.8 }, { type: 'box', x: -0.35, z: 2.28, hw: 0.26, hd: 0.47 }, { type: 'circle', x: BASKET.x, z: BASKET.z, r: 0.35 },
     { type: 'circle', x: 1.9, z: 1.9, r: 0.4 }, { type: 'circle', x: 2.7, z: 0.9, r: 0.4 }],
   cam: { yaw: -2.35, pitch: 0.3, dist: 3.1 },
-  camPhone: { yaw: -2.15, pitch: 0.66, dist: 3.4 },   // (art, 29 Nov) on a phone from higher up: both twins and the counter over Harry's head
+  camPhone: { yaw: -2.2, pitch: 0.42, dist: 3.4 },
+  spawn: { x: -1.2, z: -0.7, yaw: 1.05 },   // (art, 29 Nov) a step into the room, facing the twins: the lens has room behind him (and the exit door is armed at once)   // (art, 29 Nov) on a phone from higher up: both twins and the counter over Harry's head
   codeBuilt: ['wz-room', 'wz-glow'],
   // (art, 29 Nov) no white hot spot on the floor: the diamond floor (and the paint) stay matte under the room's lights
   onModel: (R) => R.model.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^MAT_Weasley_(Floor|Paint)/.test(m.name || '') && m.roughness !== undefined && !m.userData.wzMatte) { m.userData.wzMatte = true; m.roughness = Math.max(m.roughness, 0.9); m.metalness = 0; m.needsUpdate = true; } }),

@@ -95,7 +95,7 @@ export function registerShop(def) {
     attachModel(R);
     installTap();
     R.tris = triCount(g);
-    const sp = { x: def.door.x, z: F.z0 + 1.6, y: FLOOR_Y, yaw: 0 };
+    const sp = def.spawn ? { ...def.spawn, y: FLOOR_Y } : { x: def.door.x, z: F.z0 + 1.6, y: FLOOR_Y, yaw: 0 };   // (weasleys1) a shop may set its own arrival spot
     return { group: g, colliders: cols, portals: [], spawn: sp, update(dt) { try { tick(R, dt); } catch (e) { warn('tick', e); } } };
   };
 }
