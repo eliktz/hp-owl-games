@@ -6,6 +6,7 @@ import { place, paint, merge } from './adventure-b3-map-build.js';
 import { registerShop } from './hogsmeade-shop.js';
 import { signStar } from './hogsmeade-signs.js';
 import { attachToys, tickToys, toyTaps, toyState, dropToys } from './hogsmeade-zonko-toys.js';
+import { attachZonkoShop, tickZonkoShop, zonkoShopTaps, zonkoShopState } from './hogsmeade-zonko-shop.js';   // Galleons piece 1: the shopkeeper, tags, buying
 
 export const ZONKO_NAME = 'חנות התעלולים של זונקו';
 const F = { x0: -4.5, x1: 4.5, z0: -3.5, z1: 3.5, h: 3.4 };
@@ -94,9 +95,9 @@ registerShop({
   codeBuilt: ['zonko-room', 'zonko-glow'],
   fallback,
   signs: [{ text: ZONKO_NAME, w: 2.7, h: 0.62, x: F.x1 - 0.04, y: 2.62, z: -0.6, ry: -Math.PI / 2, base: '#40284a', dark: '#2a1a32', deco: decoStars, px: 84, pad: 250 }],
-  attach: (R) => attachToys(R),
-  tick: (R, dt, busy) => tickToys(R, dt, busy),
-  taps: (R) => toyTaps(R),
-  state: (R) => toyState(R),
+  attach: (R) => { attachToys(R); attachZonkoShop(R); },
+  tick: (R, dt, busy) => { tickToys(R, dt, busy); tickZonkoShop(R, dt); },
+  taps: (R) => [...toyTaps(R), ...zonkoShopTaps(R)],
+  state: (R) => ({ ...toyState(R), ...zonkoShopState(R) }),
   teardown: (R) => dropToys(R),
 });
