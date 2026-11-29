@@ -23,6 +23,9 @@ import { buildStars, buildMist, tickMist } from './hogsmeade-dusk.js';      // (
 import { enterShop, SHOP_API } from './hogsmeade-shop.js';   // (M4) the enterable shops: Zonko's and the Three Broomsticks
 import './hogsmeade-zonko.js';
 import './hogsmeade-broom.js';
+import { attachFront, tickFront, frontState, frontGlows, WZF } from './weasley-front.js';   // (weasleys1) Fred and George's storefront + the top-hat figure
+import { WZ } from './weasley-words.js';
+import './weasley-shop.js';
 
 export const HM_DOOR = { x: 2.4, z: -4.5 };                 // the door in the Honeydukes north wall (room frame)
 const DOOR_SPOT = { x: 2.4, z: -3.95, r: 0.6 };             // where walking into it takes Harry out
@@ -38,8 +41,8 @@ const NEAR_WALK_Z = 5.9;   // (hotfix) the near-side walk-to line: the Zonko bay
 const DOOR_R = 0.85, DOOR_NEAR = 3.2;   // (hotfix) walking into a shop door enters within DOOR_R of it; the enter button shows within DOOR_NEAR
 // (hotfix) the point at the foot of an enterable shop door (near side: by the house front; far side: on the far pavement by the porch)
 const doorPoint = (d) => ({ x: d.x, z: d.far ? Math.min(d.z + 0.8, 11.5) : NEAR_Z + 0.4 });
-const ENTER = { zonko: true, broomsticks: true };   // (M4) after the bubble, these doors lead inside
-const SHOPS = { broomsticks: 'זה פונדק שלושת המטאטאים!', zonko: 'זו חנות התעלולים של זונקו!', hogshead: 'זה הפונדק ראש החזיר.', fingerpost: 'זה הצריף המצווח. הוא רחוק על הגבעה, אז רק מציצים עליו מכאן.' };
+const ENTER = { zonko: true, broomsticks: true, weasley: true };   // (M4) after the bubble, these doors lead inside
+const SHOPS = { broomsticks: 'זה פונדק שלושת המטאטאים!', zonko: 'זו חנות התעלולים של זונקו!', hogshead: 'זה הפונדק ראש החזיר.', fingerpost: 'זה הצריף המצווח. הוא רחוק על הגבעה, אז רק מציצים עליו מכאן.', weasley: WZ.street };
 // (M3) the fingerpost: walk-to spot, tap box round the post (x, z0..z1, half width), Harry then faces the post
 const POST_TAP = { x: 27.6, z: 10.3, bx: POST.x + POST.shift / 2, bz0: POST.z - 0.5, bz1: POST.z + 0.4, hw: 1.0, yaw: Math.atan2(POST.x - 27.6, POST.z - 10.3) };
 const FAR_FRONT = 12.3, NEAR_FRONT = 4.8, TAP_HW = 1.6, TAP_H = 3.0, TAP_PAD = 22;
@@ -125,7 +128,7 @@ async function buildStreet(mode, src) {
   const S = { g, root, side, kind, mode, body, bow, mats, T: 0 };
   // dressing
   const sky = buildSky(); g.add(sky.g); S.sky = sky;
-  const glows = buildGlows(side, mode, mode === 'street' ? farGlows() : []); g.add(glows.glows, glows.pools); S.glows = glows;
+  const glows = buildGlows(side, mode, (mode === 'street' ? farGlows() : []).concat(frontGlows())); g.add(glows.glows, glows.pools); S.glows = glows;
   // (M2) smoke from the list's first entries only, as in milestone 1 (the v2 sidecar appends a few that are not real chimneys): at most 8
   const smoke = buildSmoke(side, mode === 'window' ? 6 : 8); g.add(smoke.mesh); S.smoke = smoke;
   const low = tier() === 'low';
@@ -134,8 +137,9 @@ async function buildStreet(mode, src) {
   const snow = buildSnow(nSnow); snow.mesh.visible = nSnow > 0; g.add(snow.mesh); S.snow = snow;
   if (low) smoke.mesh.visible = false;
   const signs = buildSigns(side); g.add(signs.g); S.signs = signs;
-  try { const sh = buildShopSigns(side, { post: mode === 'street' }); if (sh.mesh) g.add(sh.mesh); S.shopSigns = sh; } catch (e) { warn('shop signs', e); S.shopSigns = { mesh: null, keys: [] }; }
+  try { const sh = buildShopSigns(side, { post: mode === 'street', extra: WZF.signs }); if (sh.mesh) g.add(sh.mesh); S.shopSigns = sh; } catch (e) { warn('shop signs', e); S.shopSigns = { mesh: null, keys: [] }; }
   S.doors = shopDoors(side);
+  try { S.wz = attachFront(g, mode); } catch (e) { warn('weasley front', e); }   // (weasleys1)
   if (mode === 'window') {
     if (body) body.visible = false;
     if (bow) bow.visible = false;   // (art, 27 Nov) from inside, the bow's jar shelves hid the street: the shop's own window frame is enough
@@ -158,6 +162,7 @@ async function buildStreet(mode, src) {
     const zn = Math.max(w.z0, NEAR_Z);   // the near-side snow drifts stand within z 4.8..5.0: Harry walks from z 5.05
     cols.push({ type: 'box', x: (w.x0 + w.x1) / 2, z: zn - 0.5, hw: (w.x1 - w.x0) / 2 + 1, hd: 0.5, angle: 0 }, { type: 'box', x: (w.x0 + w.x1) / 2, z: w.z1 + 0.5, hw: (w.x1 - w.x0) / 2 + 1, hd: 0.5, angle: 0 });
     cols.push({ type: 'circle', x: POST.x, z: POST.z + 0.1, r: 0.2 });   // (M3) the fingerpost
+    const wc = WZF.col; cols.push({ type: 'box', x: (wc.x0 + wc.x1) / 2, z: (wc.z0 + wc.z1) / 2, hw: (wc.x1 - wc.x0) / 2, hd: (wc.z1 - wc.z0) / 2, angle: 0 });   // (weasleys1) the storefront
     S.cols = cols;
     // one thin pane of glass in the bow (the model has none): a faint cool sheen, cheap (1 draw)
     if (kind === 'glb' && bow) { const gl = quiet(new Mesh(new PlaneGeometry(4.1, 1.66), new MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.12, depthWrite: false }))); gl.name = 'hm-bow-glass'; gl.position.set(0, 1.8, 5.2); g.add(gl); }
@@ -165,6 +170,7 @@ async function buildStreet(mode, src) {
     const blk = new Group(); blk.name = 'hm-cam-blockers';
     const bm = new MeshBasicMaterial();
     for (const c of good) { const b = new Mesh(new BoxGeometry(c.hw * 2, 9, c.hd * 2), bm); b.position.set(c.x, 4.5, c.z); b.visible = false; blk.add(b); }
+    { const b = new Mesh(new BoxGeometry(wc.x1 - wc.x0, 12, wc.z1 - wc.z0), bm); b.position.set((wc.x0 + wc.x1) / 2, 6, (wc.z0 + wc.z1) / 2); b.visible = false; blk.add(b); }   // (weasleys1)
     // and two long walls just behind both rows of house fronts (from the walk box), so the lens never slips into a house
     const L = (w.x1 - w.x0) + 12;
     for (const [z, d] of [[w.z0 - 1.5, 3], [w.z1 + 1.5, 3]]) { const b = new Mesh(new BoxGeometry(L, 12, d), bm); b.position.set((w.x0 + w.x1) / 2, 6, z); b.visible = false; blk.add(b); }
@@ -186,6 +192,7 @@ function tickStreet(S, dt, roomGroup) {
   for (let i = 0; i < Gl.pts.length; i++) { const o = Gl.pts[i], dc = Math.hypot(o.p[0] - cx, o.p[1] - cy, o.p[2] - cz), near = Math.min(1, Math.max(0, (dc - 1.2) / 2.3)) * (o.gate ? o.gate() : 1), k = o.s * (1 + Math.sin(T * 5 + i * 1.7) * 0.05) * near * near * (3 - 2 * near) + 1e-4; _m.compose(_v.set(o.p[0], o.p[1], o.p[2]), cam.quaternion, _s.set(k, k, k)); gm.setMatrixAt(i, _m); }
   gm.instanceMatrix.needsUpdate = true;
   if (S.mist) tickMist(S.mist, cx, cy, cz);
+  if (S.wz) tickFront(S.wz, dt, cx, cy, cz, (k, ...a) => { try { const fi = G().freecast && G().freecast._internal; if (fi && fi[k]) fi[k](...a); } catch { /* ok */ } });   // (weasleys1)
   const Sm = S.smoke;
   if (Sm.mesh.visible) {
     for (let i = 0; i < Sm.list.length; i++) for (let j = 0; j < PUFFS; j++) {
@@ -377,7 +384,7 @@ function shopDoors(side) {
   const out = {}, D = side.doors || {}, P = (side.signs && side.signs.plots) || {}, w = side.walk;
   const z0 = Math.max(w.z0, NEAR_Z) + 0.35, z1 = w.z1 - 0.35;
   for (const k of Object.keys(SHOPS)) {
-    let d = D[k], from = 'doors';
+    let d = D[k] || (k === 'weasley' ? { ...WZF.door } : null), from = D[k] ? 'doors' : 'weasleys1';   // (weasleys1) the new door is not in the street sidecar
     if (!d && P[k]) { d = { x: P[k].x, z: P[k].z > 8.5 ? 11.5 : 5.6 }; from = 'plots'; }
     if (!d || !isFinite(d.x) || !isFinite(d.z)) continue;
     const far = d.z > (w.z0 + w.z1) / 2;
@@ -459,7 +466,7 @@ function doorsTick(R, dt, busy) {
   const want = !busy && near && nd < (R.enterKey === near ? DOOR_NEAR + 0.7 : DOOR_NEAR) ? near : null;   // (a little hysteresis: the button never flickers at the edge)
   if (want !== (R.enterKey || null)) setEnterButton(R, want);
 }
-const ENTER_LABEL = { zonko: '🚪 היכנסו לזונקו', broomsticks: '🚪 היכנסו לפונדק' };
+const ENTER_LABEL = { zonko: '🚪 היכנסו לזונקו', broomsticks: '🚪 היכנסו לפונדק', weasley: WZ.enter };
 function setEnterButton(R, k) {
   R.enterKey = k || null;
   let b = document.getElementById('hmEnter');
@@ -472,6 +479,7 @@ function setEnterButton(R, k) {
     document.body.appendChild(b);
   }
   b.textContent = ENTER_LABEL[k] || '🚪 היכנסו'; b.setAttribute('aria-label', 'היכנסו'); b.dataset.k = k;
+  b.style.fontSize = (innerWidth < 560 ? (b.textContent.length > 20 ? 18 : 22) : 28) + 'px';   // (weasleys1) the long shop name fits a phone
 }
 // Harry walks himself (the same joystick the child uses, so colliders hold); arrives, or stops if stuck, and the shop is named
 function walkTick(W, dt, busy) {
@@ -503,6 +511,7 @@ export const HM_API = {
       pools: S && S.glows && S.glows.pools ? { n: S.glows.pools.userData.n, opacity: S.glows.pools.material.opacity, visible: S.glows.pools.visible } : null,
       interior: (() => { try { return HONEY_INT_API.state(); } catch { return null; } })(),
       model: ST.model || null, tier: tier(), stars: S && S.stars ? S.stars.userData.n : 0, mist: !!(S && S.mist && S.mist.parent), castle: (() => { try { const f = farState(null); return !!(f.castle && f.castle.visible); } catch { return false; } })(),
+      weasley: S && S.wz ? frontState(S.wz) : frontState(null), extraSigns: S && S.shopSigns ? S.shopSigns.extraKeys || [] : [],   // (weasleys1)
       errors: ST.errors, lastErr: ST.lastErr,
     };
   },

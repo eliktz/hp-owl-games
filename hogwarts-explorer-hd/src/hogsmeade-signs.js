@@ -15,8 +15,8 @@ import { Mesh, PlaneGeometry, BoxGeometry, MeshBasicMaterial, CanvasTexture, SRG
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FONT } from './adventure-b3-map-build.js';
 
-export const SHOP_SIGN_KEYS = ['broomsticks_hanging', 'broomsticks_fascia', 'zonko_fascia', 'zonko_hanging', 'hogshead_hanging'];
-const AW = 1024, AH = 880;   // (M3) + the fingerpost board and a plain wood patch below the M2 boards
+export const SHOP_SIGN_KEYS = ['broomsticks_hanging', 'broomsticks_fascia', 'zonko_fascia', 'zonko_hanging', 'hogshead_hanging', 'weasley_fascia', 'weasley_small'];   // (weasleys1) + Fred and George's two boards
+const AW = 1024, AH = 1184;   // (weasleys1) + two rows for Fred and George's boards   // (M3) + the fingerpost board and a plain wood patch below the M2 boards
 const RECT = {
   broomsticks_fascia: { x: 0, y: 0, w: 1024, h: 160 },
   zonko_fascia: { x: 0, y: 168, w: 1024, h: 180 },
@@ -25,6 +25,8 @@ const RECT = {
   hogshead_hanging: { x: 684, y: 356, w: 340, h: 340 },
   fingerpost: { x: 0, y: 704, w: 720, h: 170 },   // (M3) "הצריף המצווח" + an arrow pointing to the viewer's left (east, seen from the street)
   wood: { x: 728, y: 704, w: 296, h: 170 },       // (M3) plain weathered wood for the post and the board's edges
+  weasley_fascia: { x: 0, y: 880, w: 1024, h: 170 },   // (weasleys1) "ויזלי" big, orange and magenta
+  weasley_small: { x: 0, y: 1056, w: 640, h: 120 },    // (weasleys1) "סניף הוגסמיד"
 };
 // (M3) the fingerpost at the east end of the far pavement (street frame): post base (x, z), board top y, board size; faces the street (-z)
 export const POST = { x: 28.6, z: 11.3, top: 2.3, bw: 1.5, bh: 0.38, bd: 0.06, shift: 0.32 };
@@ -122,10 +124,20 @@ export function signAtlas() {
   x.fillStyle = GOLD; x.strokeStyle = 'rgba(30,16,10,.7)'; x.lineWidth = 3; x.beginPath();   // the arrow: to the left (east, as seen from the street)
   const ay = r.y + r.h / 2; x.moveTo(r.x + 30, ay); x.lineTo(r.x + 104, ay - 50); x.lineTo(r.x + 104, ay - 20); x.lineTo(r.x + 168, ay - 20); x.lineTo(r.x + 168, ay + 20); x.lineTo(r.x + 104, ay + 20); x.lineTo(r.x + 104, ay + 50); x.closePath(); x.fill(); x.stroke();
   text(x, 'הצריף המצווח', r.x + 180 + (r.w - 200) / 2, ay + 4, r.w - 230, 92);
+  weasleyBoards(x);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
   _atlas = t; return t;
 }
 
+// (weasleys1) Fred and George's boards: loud orange with a magenta border and gold stars, big cream lettering
+function weasleyBoards(x) {
+  let r = RECT.weasley_fascia; board(x, r, '#c8602a', '#a24a1e', 17);
+  x.strokeStyle = '#a8306a'; x.lineWidth = 10; x.beginPath(); x.roundRect(r.x + 24, r.y + 24, r.w - 48, r.h - 48, 10); x.stroke();
+  for (const [sx, sy, sr, col] of [[70, 62, 30, '#d4b42e'], [128, 118, 18, '#7a3aa8'], [r.w - 70, 62, 30, '#d4b42e'], [r.w - 128, 118, 18, '#7a3aa8']]) star(x, r.x + sx, r.y + sy, sr, col);
+  text(x, 'ויזלי', r.x + r.w / 2, r.y + r.h / 2 + 6, r.w - 320, 128, CREAM);
+  r = RECT.weasley_small; board(x, r, '#5a2a7a', '#3e1a58', 19);
+  text(x, 'סניף הוגסמיד', r.x + r.w / 2, r.y + r.h / 2 + 4, r.w - 80, 70, '#d6be78');
+}
 // ---------------- the merged mesh ----------------
 const _m = new Matrix4(), _q = new Quaternion(), _e = new Euler(), _v = new Vector3(), _o = new Vector3(), _s = new Vector3(1, 1, 1);
 function quad(key, w, h, cx, cy, cz, ry, off) {
@@ -152,7 +164,7 @@ function postParts(parts) {
 }
 // side.signs -> { mesh (or null), keys, faces, post }; opts.post (M3, the walkable street only): the fingerpost too
 export function buildShopSigns(side, opts = {}) {
-  const S = (side && side.signs) || {}, parts = [], keys = [], faces = {};
+  const S = { ...((side && side.signs) || {}), ...(opts.extra || {}) }, parts = [], keys = [], faces = {}, extraKeys = [];   // (weasleys1) opts.extra: boards not in the street sidecar (Fred and George's)
   for (const k of SHOP_SIGN_KEYS) {
     const s = S[k]; if (!s || ![s.x, s.y, s.z, s.w, s.h].every(Number.isFinite)) continue;
     const ry = s.ry || 0;
@@ -163,12 +175,12 @@ export function buildShopSigns(side, opts = {}) {
       parts.push(quad(k, sz, sz, s.x, s.y, s.z, ry, tf), quad(k, sz, sz, s.x, s.y, s.z, ry + Math.PI, tb));
       faces[k] = [face(s, ry, tf, sz), face(s, ry + Math.PI, tb, sz)];
     } else { parts.push(quad(k, s.w * 0.98, s.h * 0.94, s.x, s.y, s.z, ry, 0.012)); faces[k] = [face(s, ry, 0.012, s.w * 0.98)]; }
-    keys.push(k);
+    (opts.extra && opts.extra[k] ? extraKeys : keys).push(k);
   }
   const post = opts.post ? postParts(parts) : null;
-  if (!parts.length) return { mesh: null, keys, faces, post };
+  if (!parts.length) return { mesh: null, keys, faces, post, extraKeys };
   const mesh = new Mesh(mergeGeometries(parts, false), new MeshBasicMaterial({ map: signAtlas() }));
   mesh.name = 'hm-shop-signs'; mesh.frustumCulled = false; mesh.raycast = () => {};
-  return { mesh, keys, faces, post };
+  return { mesh, keys, faces, post, extraKeys };
 }
 export { board as signBoard, text as signText, star as signStar, fan as signFan };   // (M4) the shop interiors paint their own signs in the same hand

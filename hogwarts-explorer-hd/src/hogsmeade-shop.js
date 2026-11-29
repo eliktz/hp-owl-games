@@ -14,7 +14,7 @@ import { signBoard, signText } from './hogsmeade-signs.js';
 import { frameThing } from './hogsmeade-shop-frame.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const DOORS = { zonko: { x: 12.7, z: 5.35 }, broomsticks: { x: 18.0, z: 10.6 } };   // (the v2 sidecar's door spots: only a default)
+const DOORS = { zonko: { x: 12.7, z: 5.35 }, broomsticks: { x: 18.0, z: 10.6 }, weasley: { x: -0.1, z: 10.6 } };   // (weasleys1) + Fred and George's   // (the v2 sidecar's door spots: only a default)
 const LAMP_MAX = 1.1, LOAD_MS = 30000, BACK_OUT = 0.5;   // back on the street 0.5 m out from the door spot (at the spot itself the house front pushed Harry 1 m along)
 const MIN_DIST = 1.3;   // the lens may come this close inside the small shops (camera.js: 2.2, which pushed it through the walls; Harry fades from MIN_DIST + 1.2)
 const ST = { defs: {}, cur: null, tap: false, going: false, paid: {}, back: {}, errors: 0, lastErr: '', enters: 0, leaves: 0, last: '' };
