@@ -85,8 +85,9 @@ export const mark = (key) => { if (S.s && !S.s.earned[key]) { S.s.earned[key] = 
 
 // the hooks' entry points
 const lvOf = (lv) => Math.max(1, Math.min(3, int(lv) || 1)) - 1;
-function quest(q, lv) { if (!q) return false; return earn('quest:' + (q.long ? 'long:' : '') + q.id, (q.long ? PAY.long : PAY.quest)[lvOf(lv)]); }
-function step(q) { return !!(q && q.long) && earn('step:' + q.id, PAY.step); }
+function quest(q, lv) { if (!q) return false; if (q.pay) { const d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); return earn('quest:' + q.id + (q.payDaily ? ':' + day : ''), q.pay[lvOf(lv)], { once: !!q.payDaily }); }   // (weasleys1) a quest's own pay, once per real day
+  return earn('quest:' + (q.long ? 'long:' : '') + q.id, (q.long ? PAY.long : PAY.quest)[lvOf(lv)]); }
+function step(q) { return !!(q && q.long && !q.noStepPay) && earn('step:' + q.id, PAY.step); }
 function match(win) { return !!win && earn('quidditch', PAY.quidditch); }
 function wrapLessons() {
   const P = window.HPLessons && window.HPLessons.progress; if (!P || P.__wallet) return !!P;
@@ -102,7 +103,7 @@ function firstPoll() {
   try { const f = g.freecast; got.spell = !!(f && f.state().casts > 0); } catch { /* ok */ }
   try { const b = g.buckbeak; const s = b && b.state(); got.buckbeak = !!(s && (s.flights > 0 || s.flying)); } catch { /* ok */ }
   got.floo = c.contains('inFloo');
-  try { got.hogsmeade = /^b3(hogsmeade|honey|zonko|broom)$/.test(g.interiors.active || ''); } catch { /* ok */ }
+  try { got.hogsmeade = /^b3(hogsmeade|honey|zonko|broom|weasley)$/.test(g.interiors.active || ''); } catch { /* ok */ }
   const m = document.getElementById('map'); got.map = c.contains('mmOn') || !!(m && m.classList.contains('on'));
   for (const k of FIRST) if (got[k]) earn('first:' + k, PAY.first, { once: true });
 }
