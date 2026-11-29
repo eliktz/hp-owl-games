@@ -13,8 +13,9 @@ import { W, ZONKO, ITEM } from './galleons-words.js';
 
 const KEEP = { x: 4.05, z: -0.9, yaw: -Math.PI / 2 }, SPOT = { x: 2.15, z: -0.9, yaw: Math.PI / 2 };
 // tag: [item, x, y, z, ry] (y = the tag's middle; ry faces it into the shop)
-const TAGS = [['box', -1.55, 0.86, 1.0, 0.6], ['ball', 0.75, 0.12, -0.45, 0.2], ['top', 2.8, 1.16, 0.55, -1.57], ['popper', -0.05, 0.98, -1.17, 0.3],
-  ['wand', 1.35, 0.86, 1.25, 0.4], ['balloon', -1.2, 1.62, 3.0, Math.PI], ['hat', 2.8, 1.16, -1.25, -1.57]];
+const P1 = Math.PI;   // (the tags by the toys face the door side, -z: read from the room, never mirrored)
+const TAGS = [['box', -1.55, 0.86, 1.0, 0.6 + P1], ['ball', 0.75, 0.12, -0.45, 0.2 + P1], ['top', 2.8, 1.16, 0.55, -1.57], ['popper', -0.05, 0.98, -1.17, 0.3 + P1],
+  ['wand', 1.35, 0.86, 1.25, 0.4 + P1], ['balloon', -1.2, 1.62, 3.0, Math.PI], ['hat', 2.8, 1.16, -1.25, -1.57]];
 const TW = 0.26, TH = 0.15, _v = new Vector3();
 const G = () => window.__game, H = () => window.HPWallet;
 function coin(x, cx, cy, r) { const g = x.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 1, cx, cy, r); g.addColorStop(0, '#fff2a8'); g.addColorStop(0.6, '#e8b830'); g.addColorStop(1, '#a8781a'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = '#7a4a10'; x.lineWidth = 3; x.stroke(); }

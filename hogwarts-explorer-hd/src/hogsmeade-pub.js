@@ -4,7 +4,7 @@
 // nearest table, sits on a stool (a simple sit pose), the treat on the table -> tap it: 3 sips / bites, each with its effect
 // (butterbeer: the foam moustache; pumpkin juice: orange lips + a hiccup hop; hot chocolate: rosy cheeks + steam; cake / pie:
 // crumbs + a sparkle; cookie: a crunch star) -> "טעים! 😋" and he stands up. The very first butterbeer ever is on the house.
-import { Vector3, Quaternion } from 'three';
+import { Vector3, PerspectiveCamera } from 'three';
 import { sayHarry, sfx, fx, reward, roomY, headAt, walkTo } from './hogsmeade-shop.js';
 import { frameThing } from './hogsmeade-shop-frame.js';
 import { openShop } from './shop-ui.js';
@@ -14,7 +14,7 @@ import { sitPose } from './sit-pose.js';
 
 const TABLES = [[-2.6, -1.95], [0.4, -2.4], [-3.2, 2.4], [1.6, 0.0]], TOP_Y = 0.765, SEAT_Y = 0.475;
 const FREE_KEY = 'pub:freeButterbeer';
-const _v = new Vector3(), _w = new Vector3(), _a = new Vector3(), _q = new Quaternion();
+const _v = new Vector3(), _w = new Vector3(), _a = new Vector3();
 const G = () => window.__game, H = () => window.HPWallet;
 // Rosmerta's lines share one bubble (a new line replaces the old one, never two on top of each other)
 const rsay = (P, text, sec) => { try { window.HPFun.say(P.rosHead(new Vector3()), text, sec, 'pubRos'); } catch { /* ok */ } };
@@ -75,10 +75,32 @@ function seatDown(R) {
   const s = P.seat; P.st = 'seated'; P.t = 0; P.sat++; P.sitT = 0; const pp = G().player.pos; P.back = { x: pp.x, z: pp.z };
   P.obj.visible = true; P.obj.rotation.set(0, 0, 0); P.obj.position.set(s.tx + (s.sx - s.tx) * 0.42, TOP_Y, s.tz + (s.sz - s.tz) * 0.42);
   if (P.item.kind === 'drink') R.mug.liq.scale.set(1, 1, 1);
-  sideFront(s);
+  G().player.pos.x = s.sx; G().player.pos.z = s.sz; sideFront(s, P.obj.position);
 }
-// the lens from the side-front: his face, the treat and its effect in view (phone: a little closer)
-function sideFront(s) { try { const C = G().player.cam, ph = innerWidth / innerHeight < 0.8; C.yaw = s.yaw + Math.PI + 2.0; C.pitch = ph ? 0.36 : 0.32; C.dist = ph ? 2.3 : 2.6; C.userControlled = false; C.idle = 0; } catch { /* ok */ } }
+// the lens from the side-front (art director, 29 Nov): his face, the treat on the table and its effect in view, the arm never
+// shortened by a wall; on a phone the treat and his head sit left of the button column, above the bottom row (x < 270, y < 470)
+let _pc = null;
+function sideFront(s, item) {
+  try {
+    const g = G(), P = g.player, C = P.cam, gc = g.camera, ph = innerWidth / innerHeight < 0.8;
+    if (!_pc) _pc = new PerspectiveCamera(); _pc.fov = gc.fov; _pc.aspect = gc.aspect; _pc.near = gc.near; _pc.far = gc.far; _pc.updateProjectionMatrix();
+    const head = new Vector3(P.pos.x, P.pos.y + C.headY, P.pos.z), d = new Vector3(), it = new Vector3(item.x, roomY() + TOP_Y + 0.08, item.z), face = new Vector3(s.sx, roomY() + SEAT_Y + 0.75, s.sz);
+    let best = null;
+    for (const side of [1.6, 1.9, 2.2, 2.5, -1.6, -1.9, -2.2, -2.5]) for (const pitch of [0.3, 0.42, 0.54]) for (const dist of [2.4, 2.8, 3.2]) {
+      const yaw = s.yaw + Math.PI + side, cp = Math.cos(pitch);
+      d.set(Math.sin(yaw) * cp, Math.sin(pitch) + C.eyeLift / Math.max(dist, 1), Math.cos(yaw) * cp).normalize();
+      const L = Math.min(dist, C._castArm(head, d, dist)); _pc.position.copy(head).addScaledVector(d, L); _pc.lookAt(head); _pc.updateMatrixWorld();
+      const a = it.clone().project(_pc), f = face.clone().project(_pc); if (a.z > 1 || f.z > 1) continue;
+      const ax = (a.x + 1) / 2 * innerWidth, ay = (1 - a.y) / 2 * innerHeight, fx = (f.x + 1) / 2 * innerWidth, fy = (1 - f.y) / 2 * innerHeight;
+      const okA = ph ? ax > 30 && ax < 270 && ay > 150 && ay < 470 : ax > 0.12 * innerWidth && ax < 0.8 * innerWidth && ay > 0.12 * innerHeight && ay < 0.7 * innerHeight;
+      const okF = ph ? fx > 30 && fx < 270 && fy > 120 && fy < 470 : fy > 0.08 * innerHeight && fy < 0.62 * innerHeight;
+      const score = (L >= dist - 0.01 ? 200 : -400 * (dist - L)) + (okA ? 120 : 0) + (okF ? 120 : 0) - Math.abs(Math.abs(side) - 2.2) * 60 - Math.abs(dist - 2.6) * 20;
+      if (!best || score > best.score) best = { yaw, pitch, dist: L, score };
+    }
+    if (best) { C.yaw = best.yaw; C.pitch = best.pitch; C.dist = best.dist; C.curDist = best.dist; C.userControlled = true; C.idle = 0; }
+    return best;
+  } catch { return null; }
+}
 function sip(R) {
   const P = R.pub; if (P.st !== 'seated') return false;
   P.st = 'sip'; P.t = 0; P.fxDone = false; return true;

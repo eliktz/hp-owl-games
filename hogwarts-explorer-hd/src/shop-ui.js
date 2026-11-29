@@ -16,7 +16,7 @@ function css() {
   const st = document.createElement('style');
   st.textContent = `#gShop{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;background:rgba(10,6,24,.45);direction:rtl;
     font-family:'Rubik','Arial Hebrew',sans-serif;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
-  body.gShopOn #gShop{display:flex}
+  body.gShopOn #gShop{display:flex} body.gShopOn .funBub,body.gBagOn .funBub{visibility:hidden}
   #gShop .card{width:min(94vw,780px);max-height:calc(100% - 8px);overflow:auto;box-sizing:border-box;border-radius:24px;border:4px solid #ffd76a;
     background:linear-gradient(#3a2470,#24164c);box-shadow:0 10px 40px rgba(0,0,0,.6);padding:14px 16px 18px;color:#fff}
   #gShop .hd{display:flex;align-items:center;gap:10px}
