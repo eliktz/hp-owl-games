@@ -62,8 +62,12 @@ function serve(R, it) {
 }
 export function sit(R) {
   const P = R.pub; if (P.st !== 'ready') return false;
-  const p = G().player.pos; let best = null, bd = 1e9;
-  for (const [tx, tz] of TABLES) for (let k = 0; k < 3; k++) { const a = k * 2.094 + tx, sx = tx + Math.cos(a) * 0.78, sz = tz + Math.sin(a) * 0.78, d = Math.hypot(sx - p.x, sz - p.z); if (d < bd) { bd = d; best = { tx, tz, sx, sz }; } }
+  const p = G().player.pos; let best = null, bs = -1e9;   // (art director, 29 Nov) the stool whose side-front view is clear wins; nearer is better
+  for (const [tx, tz] of TABLES) for (let k = 0; k < 3; k++) {
+    const a = k * 2.094 + tx, sx = tx + Math.cos(a) * 0.78, sz = tz + Math.sin(a) * 0.78, c = { tx, tz, sx, sz, yaw: Math.atan2(tx - sx, tz - sz) };
+    const v = sideFront(c, { x: tx + (sx - tx) * 0.42, z: tz + (sz - tz) * 0.42 }, false), sc = (v ? v.score : -1e6) - Math.hypot(sx - p.x, sz - p.z) * 12;
+    if (sc > bs) { bs = sc; best = { tx, tz, sx, sz }; }
+  }
   const dx = best.sx - best.tx, dz = best.sz - best.tz, L = Math.hypot(dx, dz);
   best.yaw = Math.atan2(-dx, -dz); best.ax = best.tx + dx / L * 1.42; best.az = best.tz + dz / L * 1.42;
   P.seat = best; P.st = 'walk'; P.t = 0; sitBtn(false); P.obj.visible = false;
@@ -75,29 +79,31 @@ function seatDown(R) {
   const s = P.seat; P.st = 'seated'; P.t = 0; P.sat++; P.sitT = 0; const pp = G().player.pos; P.back = { x: pp.x, z: pp.z };
   P.obj.visible = true; P.obj.rotation.set(0, 0, 0); P.obj.position.set(s.tx + (s.sx - s.tx) * 0.42, TOP_Y, s.tz + (s.sz - s.tz) * 0.42);
   if (P.item.kind === 'drink') R.mug.liq.scale.set(1, 1, 1);
-  G().player.pos.x = s.sx; G().player.pos.z = s.sz; sideFront(s, P.obj.position);
+  G().player.pos.x = s.sx; G().player.pos.z = s.sz;
+  try { const C = G().player.cam; if (P.headY0 === undefined) { P.headY0 = C.headY; C.headY = C.headY - 0.7; } } catch { /* ok */ }   // the lens aims at the seated Harry and his table, not at a standing head
+  sideFront(s, P.obj.position);
 }
 // the lens from the side-front (art director, 29 Nov): his face, the treat on the table and its effect in view, the arm never
 // shortened by a wall; on a phone the treat and his head sit left of the button column, above the bottom row (x < 270, y < 470)
-let _pc = null;
-function sideFront(s, item) {
+let _pc = null; const LAST = { cam: null };
+function sideFront(s, item, apply = true) {
   try {
     const g = G(), P = g.player, C = P.cam, gc = g.camera, ph = innerWidth / innerHeight < 0.8;
     if (!_pc) _pc = new PerspectiveCamera(); _pc.fov = gc.fov; _pc.aspect = gc.aspect; _pc.near = gc.near; _pc.far = gc.far; _pc.updateProjectionMatrix();
-    const head = new Vector3(P.pos.x, P.pos.y + C.headY, P.pos.z), d = new Vector3(), it = new Vector3(item.x, roomY() + TOP_Y + 0.08, item.z), face = new Vector3(s.sx, roomY() + SEAT_Y + 0.75, s.sz);
+    const head = new Vector3(s.sx, roomY() + (apply ? C.headY : C.headY - 0.7), s.sz), d = new Vector3(), it = new Vector3(item.x, roomY() + TOP_Y + 0.08, item.z), face = new Vector3(s.sx, roomY() + SEAT_Y + 0.75, s.sz);
     let best = null;
-    for (const side of [1.6, 1.9, 2.2, 2.5, -1.6, -1.9, -2.2, -2.5]) for (const pitch of [0.3, 0.42, 0.54]) for (const dist of [2.4, 2.8, 3.2]) {
+    for (const side of [1.6, 1.9, 2.2, 2.5, -1.6, -1.9, -2.2, -2.5]) for (const pitch of apply ? [0.3, 0.42, 0.54, 0.66] : [0.48]) for (const dist of apply ? [2.4, 2.8, 3.2, 3.6] : [2.8]) {   // (choosing a stool: a quick look; seated: the full search)
       const yaw = s.yaw + Math.PI + side, cp = Math.cos(pitch);
       d.set(Math.sin(yaw) * cp, Math.sin(pitch) + C.eyeLift / Math.max(dist, 1), Math.cos(yaw) * cp).normalize();
       const L = Math.min(dist, C._castArm(head, d, dist)); _pc.position.copy(head).addScaledVector(d, L); _pc.lookAt(head); _pc.updateMatrixWorld();
       const a = it.clone().project(_pc), f = face.clone().project(_pc); if (a.z > 1 || f.z > 1) continue;
       const ax = (a.x + 1) / 2 * innerWidth, ay = (1 - a.y) / 2 * innerHeight, fx = (f.x + 1) / 2 * innerWidth, fy = (1 - f.y) / 2 * innerHeight;
-      const okA = ph ? ax > 30 && ax < 270 && ay > 150 && ay < 470 : ax > 0.12 * innerWidth && ax < 0.8 * innerWidth && ay > 0.12 * innerHeight && ay < 0.7 * innerHeight;
-      const okF = ph ? fx > 30 && fx < 270 && fy > 120 && fy < 470 : fy > 0.08 * innerHeight && fy < 0.62 * innerHeight;
-      const score = (L >= dist - 0.01 ? 200 : -400 * (dist - L)) + (okA ? 120 : 0) + (okF ? 120 : 0) - Math.abs(Math.abs(side) - 2.2) * 60 - Math.abs(dist - 2.6) * 20;
-      if (!best || score > best.score) best = { yaw, pitch, dist: L, score };
+      const okA = ph ? ax > 110 && ax < 270 && ay > 150 && ay < 470 : ax > 0.12 * innerWidth && ax < 0.8 * innerWidth && ay > 0.12 * innerHeight && ay < 0.7 * innerHeight;
+      const okF = ph ? fx > 110 && fx < 270 && fy > 120 && fy < 470 : fy > 0.08 * innerHeight && fy < 0.62 * innerHeight;
+      const score = (L >= dist - 0.01 ? 200 : -2000 * (dist - L)) + (okA ? 120 : 0) + (okF ? 120 : 0) - Math.abs(Math.abs(side) - 2.2) * 60 - Math.abs(dist - 2.6) * 20;
+      if (!best || score > best.score) best = { yaw, pitch, dist: L, want: dist, score: Math.round(score), okA, okF, ax: Math.round(ax), ay: Math.round(ay) };
     }
-    if (best) { C.yaw = best.yaw; C.pitch = best.pitch; C.dist = best.dist; C.curDist = best.dist; C.userControlled = true; C.idle = 0; }
+    if (best && apply) { LAST.cam = best; C.yaw = best.yaw; C.pitch = best.pitch; C.dist = best.dist; C.curDist = best.dist; C.userControlled = true; C.idle = 0; }
     return best;
   } catch { return null; }
 }
@@ -159,9 +165,11 @@ export function pubTick(R, dt) {
 }
 function stand(R) {
   const P = R.pub; P.st = 'idle'; P.t = 0; P.again = 2; if (P.obj) { P.obj.visible = false; P.obj.scale.setScalar(1); } sitBtn(false);
+  restoreLens(P);
   try { const pl = G().player; if (P.back) { pl.teleport(P.back.x, P.back.z); P.back = null; } pl.model.position.copy(pl.pos); } catch { /* ok */ }
 }
-export function pubTeardown(R) { sitBtn(false); if (R.pub) R.pub.st = 'idle'; }
+export function pubTeardown(R) { sitBtn(false); if (R.pub) { R.pub.st = 'idle'; restoreLens(R.pub); } }
+function restoreLens(P) { if (P.headY0 === undefined) return; try { G().player.cam.headY = P.headY0; } catch { /* ok */ } P.headY0 = undefined; }
 export const pubTaps = (R) => { const P = R.pub, m = P.MUG, idle = () => P.st === 'idle' && P.again <= 0, spot = { x: 1.4, z: 2.0, yaw: 0 }; return [
   { id: 'rosmerta', on: idle, w: (o) => o.set(1.4, roomY() + 1.9, 3.75), spot, fn: () => pubOrder(R) },
   { id: 'bar', r: 0.8, on: idle, w: (o) => o.set(-0.6, roomY() + 1.0, 2.6), spot, fn: () => pubOrder(R) },
@@ -170,4 +178,4 @@ export const pubTaps = (R) => { const P = R.pub, m = P.MUG, idle = () => P.st ==
   { id: 'treat', r: 1.4, on: () => P.st === 'seated', w: (o) => o.set(P.obj.position.x, roomY() + TOP_Y + 0.1, P.obj.position.z), spot: null, frame: false, fn: () => sip(R) },
 ]; };
 export const pubState = (R) => { const P = R.pub; return { pub: { st: P.st, item: P.item ? P.item.id : null, sips: P.sips, served: P.served, sat: P.sat, eaten: P.eaten, frees: P.frees, freeLeft: freeLeft(), sipsTotal: P.sipsTotal, fx: P.fxLog.slice(),
-  lips: P.face.lips.visible, cheeks: P.face.cheeks.visible, crunch: P.face.crunch.visible, sitBtn: document.body.classList.contains('gSitOn'), seat: P.seat ? { x: P.seat.sx, z: P.seat.sz } : null } }; };
+  lips: P.face.lips.visible, cheeks: P.face.cheeks.visible, crunch: P.face.crunch.visible, sitBtn: document.body.classList.contains('gSitOn'), cam: LAST.cam, seat: P.seat ? { x: P.seat.sx, z: P.seat.sz } : null } }; };
