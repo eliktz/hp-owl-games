@@ -13,6 +13,7 @@ function css() {
   #bpPanel .wzTag{width:76px;height:76px;border-radius:16px;border:3px solid #a8306a;background:#fff3d8;font-size:34px;font-weight:bold;color:#5a2a6a;padding:0}
   #bpPanel .wzTag.gl{box-shadow:0 0 0 5px #ffd76a,0 0 18px #ffd76a} #bpPanel .wzTag.wig{animation:wzWig .4s} #bpPanel .wzTag:disabled{opacity:.35}
   #bpPanel .wzOk{width:76px;height:76px;border-radius:16px;background:#2f8a4a;color:#fff;font-size:30px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  @media (max-width:700px){#bpPanel .wzRow{flex-wrap:wrap;gap:6px;margin:4px 0} #bpPanel .wzSum{width:100%;min-width:0;font-size:24px} #bpPanel .wzTag,#bpPanel .wzOk{flex:none;width:72px;height:72px}}   /* (phone) the sum on its own line, the tags 72 px */
   @keyframes wzWig{0%,100%{transform:none}30%{transform:rotate(-10deg)}70%{transform:rotate(9deg)}}`;
   document.head.appendChild(st);
 }
