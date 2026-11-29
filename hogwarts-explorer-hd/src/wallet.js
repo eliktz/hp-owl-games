@@ -124,5 +124,6 @@ const API = {
     pill: S.el ? S.el.textContent : null }),
   earn: (key, n) => earn(key, n),
   set: (n) => { if (!S.s) return false; S.s.coins = int(n); S.shown = S.s.coins; persist(); const d = pill(); if (d) d.textContent = W.pill(S.shown); return S.s.coins; },
+  forget: (key) => { if (!S.s) return false; delete S.s.earned[key]; persist(); return true; },   // (tests only)
   reset: () => { try { localStorage.removeItem(KEY); } catch { /* ok */ } S.s = load().s; S.shown = 0; const d = pill(); if (d) d.textContent = W.pill(0); return true; },
 };

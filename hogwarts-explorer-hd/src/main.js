@@ -40,6 +40,8 @@ import { createRoam } from './roam.js';
 import { createBuckbeakFree } from './buckbeak-free.js';
 import { initMarauder } from './marauder-map.js';
 import { initWallet } from './wallet.js';
+import { initBackpack } from './backpack.js';
+import { initHiddenCoins } from './hidden-coins.js';
 import { createDogFree } from './dog-free.js';
 import { createTimeTurnerFree } from './timeturner-free.js';
 import { kitStats } from './interior-kit.js';
@@ -321,6 +323,8 @@ async function boot() {
   try { initMarauder(); } catch (e) { console.warn('[marauder-map] disabled -', e && e.message || e); }   // book 3: the 📜 parchment in free play (marauder-map.js)
   let wallet = null;   // Galleons piece 1 (wallet.js): the coin pill, earning; the backpack (backpack.js); any failure -> simply no coins
   try { wallet = initWallet({ hooks }); } catch (e) { console.warn('[wallet] disabled -', e && e.message || e); }
+  try { if (wallet) initBackpack({ hooks }); } catch (e) { console.warn('[backpack] disabled -', e && e.message || e); }
+  try { if (wallet) initHiddenCoins({ hooks, scene, interiors, player, heightAt }); } catch (e) { console.warn('[hidden-coins] disabled -', e && e.message || e); }
   let dog = null;   // book 3: Sirius the big black dog in free play by the hut (dog-free.js): any failure -> simply no dog
   try {
     dog = createDogFree({ scene, camera, player, interiors, fun, freecast, lessons, isModal: () => modal, isTakeover: () => !!takeover,
@@ -421,6 +425,7 @@ async function boot() {
     get dog() { return dog ? dog.api : null; },   // dog-free.js: state() tap() ball() come() hold(on) spots() headScreen() bodyScreen() fast(k) goSpot(i)
     get wallet() { return wallet; },   // wallet.js: state() earn(key, n) set(n) reset()
     get backpack() { return window.HPBackpack ? window.HPBackpack.api : null; },   // backpack.js: state() open() close() use(id)
+    get hiddenCoins() { return window.HPHiddenCoins || null; },   // hidden-coins.js: state() spots() goto(i)
     get hogsmeade() { return window.__hmApi || null; },
     get honeyInt() { return window.__honeyIntApi || null; },   // honeydukes-interior.js: state() -> { interior: 'model' | 'fallback' | 'loading', tris, draws, shellShown }   // hogsmeade-street.js: state() doorW() shopDoorW() farW() start() home() side()
     get timeturner() { return timeturner ? timeturner.api : null; },   // timeturner-free.js: state() spin() hold(on) path()
