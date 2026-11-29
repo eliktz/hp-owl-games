@@ -19,7 +19,7 @@ function css() {
   const st = document.createElement('style');
   st.textContent = `#bagBtn{right:calc(114px + env(safe-area-inset-right));bottom:calc(224px + env(safe-area-inset-bottom));font-size:38px;padding:0;cursor:pointer;touch-action:manipulation}
   @media (max-width:900px){#bagBtn{bottom:calc(320px + env(safe-area-inset-bottom))}}
-  @media (max-width:560px){#bagBtn{right:auto;left:calc(18px + env(safe-area-inset-left));bottom:calc(424px + env(safe-area-inset-bottom))}}
+  @media (max-width:560px){#bagBtn{right:calc(18px + env(safe-area-inset-right));left:auto;bottom:calc(512px + env(safe-area-inset-bottom))}}   /* (art, 29 Nov) phone: the free slot of the right column between 🚪 and ⏳; on the left it sat over the 3D view where a shop toy is tapped */
   body.inSpell #bagBtn,body.inAdv #bagBtn,body.inMatch #bagBtn,body.inFloo #bagBtn,body.modalOn #bagBtn,body.mmOn #bagBtn,body.advBus #bagBtn,body.gShopOn #bagBtn,body.bpOn #bagBtn{display:none !important}
   #gBag{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;background:rgba(10,6,24,.45);direction:rtl;font-family:'Rubik','Arial Hebrew',sans-serif;
     padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
