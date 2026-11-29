@@ -46,10 +46,10 @@ const head = (k, o) => o.set(TWINS[k].x, roomY() + HEAD_Y, TWINS[k].z);
 export function pair(R, lines) {
   const T = R.twins; if (!T) return false; T.lastPair = lines.slice(); T.pairs.push(lines[0]);
   // (art, 29 Nov) never two bubbles at once: a pair waits for the one before it; Fred 1.6 s, then George 2.4 s
-  const now = performance.now(), at = Math.max(now, T.until || 0); T.until = at + 1700 + 2500;
-  setTimeout(() => { if (!R.torn) say(head('fred', _v), lines[0], 1.6); }, at - now);
-  setTimeout(() => { if (!R.torn) say(head('george', _v), lines[1], 2.4); }, at - now + 1700);
-  return at - now + 4200;
+  // (game time, not wall time: on a slow frame rate a bubble lives longer in wall time)
+  const now = R.T, at = Math.max(now, T.until || 0); T.until = at + 1.9 + 2.6;
+  T.q = (T.q || []).concat([{ at, k: 'fred', text: lines[0], sec: 1.6 }, { at: at + 1.9, k: 'george', text: lines[1], sec: 2.4 }]);
+  return at - now + 4.5;
 }
 export function wzOpen(R) {
   const T = R.twins; T.opens++; sfx('tink', 1);
@@ -61,7 +61,7 @@ export function wzOpen(R) {
   return true;
 }
 // a tap on the twins: the two "wow" bubbles first, then the panel
-function tapFred(R) { const ms = pair(R, WZ.wow); setTimeout(() => { if (!R.torn && !shopBusy()) wzOpen(R); }, Math.max(2900, ms - 600)); return true; }
+function tapFred(R) { const sec = pair(R, WZ.wow); R.twins.openAt = R.T + Math.max(3.0, sec - 0.6); return true; }   // (the panel after George's half, game time)
 function tapGeorge(R) {
   const T = R.twins; T.missionAsks++;
   let ok = false; try { const m = window.__wzMission; ok = !!(m && m.offer()); } catch { ok = false; }
@@ -71,6 +71,8 @@ function tapGeorge(R) {
 export function tickTwins(R, dt) {
   const T = R.twins; if (!T) return; const L = lookAt(), p = L || G().player.pos;   // (they turn to look at the distraction toy)
   if (!T.greeted && R.T > 1.4 && !shopBusy()) { T.greeted = true; pair(R, WZ.hello); }
+  while (T.q && T.q.length && R.T >= T.q[0].at) { const b = T.q.shift(); say(head(b.k, _v), b.text, b.sec); }
+  if (T.openAt && R.T >= T.openAt) { T.openAt = 0; if (!shopBusy()) wzOpen(R); }
   for (const k of ['fred', 'george']) {
     const f = T[k], s = TWINS[k]; animateChibi(f.userData.rig, dt, { moving: false });
     const dx = p.x - s.x, dz = p.z - s.z, want = Math.hypot(dx, dz) < 6 ? Math.atan2(dx, dz) : s.yaw;
