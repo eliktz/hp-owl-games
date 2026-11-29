@@ -6,6 +6,8 @@
 import { W, ITEM, ZONKO } from './galleons-words.js';
 import { icon } from './galleons-icons.js';
 import { usePopper, useTop, wearHat, useBalloon, tickToys, tapTop, toysState, topScreen } from './backpack-toys.js';
+import { WZ_ITEMS, isWz } from './weasley-words.js';   // (weasleys1) Fred and George's items
+import { useWz, wzLabel, tickWz, restoreWz, wzState } from './weasley-items2.js';
 
 const S = { btn: null, el: null, open: false, sel: null, used: [], opens: 0, refused: 0, lastMsg: '' };
 const H = () => window.HPWallet;
@@ -48,7 +50,7 @@ function build() {
   d.querySelector('.x').addEventListener('click', () => close()); d.addEventListener('click', (e) => { if (e.target === d) close(); });
   document.body.appendChild(d); S.el = d;
 }
-const list = () => { const inv = H() ? H().items() : {}; return ZONKO.filter(i => inv[i.id] > 0).map(i => ({ ...i, n: inv[i.id] })); };
+const list = () => { const inv = H() ? H().items() : {}; return [...ZONKO, ...WZ_ITEMS].filter(i => inv[i.id] > 0).map(i => ({ ...i, n: inv[i.id] })); };
 function render() {
   const d = S.el; d.querySelector('.have').textContent = W.pill(H() ? H().coins() : 0);
   const g = d.querySelector('.grid'), L = list(); g.innerHTML = '';
@@ -59,13 +61,14 @@ function render() {
   const it = S.sel && L.find(i => i.id === S.sel); if (!it) return;
   if (!it.play) { a.innerHTML = '<div class="msg">' + W.soon + '</div>'; return; }
   const busy = bagBusy(), btn = document.createElement('button');
-  btn.textContent = it.wear ? (H().worn(it.id) ? W.takeOff : W.wear) : W.use; btn.disabled = busy; btn.addEventListener('click', () => use(it.id)); a.appendChild(btn);
+  btn.textContent = isWz(it.id) ? wzLabel(it.id) : it.wear ? (H().worn(it.id) ? W.takeOff : W.wear) : W.use; btn.disabled = busy; btn.addEventListener('click', () => use(it.id)); a.appendChild(btn);
   if (busy) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = W.bagBusy; a.appendChild(m); }
 }
 function select(id) { S.sel = id; render(); return id; }
 export function open() { build(); S.open = true; S.opens++; S.sel = null; render(); document.body.classList.add('gBagOn'); return true; }
 export function close() { if (!S.open) return false; S.open = false; document.body.classList.remove('gBagOn'); return true; }
 export function use(id) {
+  if (isWz(id)) { if (!H() || H().inv(id) <= 0) return false; if (bagBusy()) { S.refused++; return false; } const r = useWz(id); if (!r) return false; S.used.push(id); if (r === 'stay') { if (S.open) render(); return 'stay'; } close(); return true; }   // (weasleys1)
   const it = ITEM[id]; if (!it || !H() || H().inv(id) <= 0 || !it.play) return false;
   if (bagBusy()) { S.refused++; return false; }
   if (id === 'popper') { if (!H().useUp('popper')) return false; usePopper(); }
@@ -77,13 +80,14 @@ export function use(id) {
 export function initBackpack({ hooks }) {
   build();
   if (H() && H().worn('hat')) wearHat(true);
+  try { restoreWz(); } catch { /* ok */ }   // (weasleys1) the pet out / the colour hat on, as before the reload
   const view = document.getElementById('view'); let down = null;
   if (view) {
     view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
     view.addEventListener('pointerup', (e) => { const d0 = down; down = null; try { if (d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 18 && performance.now() - d0.t < 900) tapTop(e.clientX, e.clientY); } catch { /* never break the game's taps */ } }, { passive: true });
   }
-  hooks.push((dt) => { try { tickToys(dt); } catch { /* ok */ } });
+  hooks.push((dt) => { try { tickToys(dt); } catch { /* ok */ } try { tickWz(dt); } catch { /* ok */ } });
   window.HPBackpack = { open, close, use, api: API };
 }
-const API = { state: () => ({ open: S.open, sel: S.sel, items: list().map(i => ({ id: i.id, n: i.n })), used: S.used.slice(), opens: S.opens, refused: S.refused, busy: bagBusy(), ...toysState(),
+const API = { state: () => ({ open: S.open, sel: S.sel, items: list().map(i => ({ id: i.id, n: i.n })), used: S.used.slice(), opens: S.opens, refused: S.refused, busy: bagBusy(), ...toysState(), wz: wzState(),
   btn: S.btn ? getComputedStyle(S.btn).display !== 'none' : false }), open, close, use, select: (id) => (S.open ? select(id) : null), topScreen };

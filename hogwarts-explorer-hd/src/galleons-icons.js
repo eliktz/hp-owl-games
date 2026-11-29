@@ -1,7 +1,8 @@
 // Galleons piece 1: the item pictures for the shop panel and the backpack. Plain emoji where a fitting, friendly one
 // exists; small canvas drawings for the rest (butterbeer: a glass mug with foam, never a beer emoji; pumpkin juice,
 // the spinning top, the bouncy ball, the party hat). icon(id) -> HTML for a 56 px picture.
-const EMO = { cocoa: '☕', cake: '🍰', pie: '🥧', cookie: '🍪', popper: '🎉', wand: '🪄', box: '🎁', balloon: '🎈' };
+const EMO = { cocoa: '☕', cake: '🍰', pie: '🥧', cookie: '🍪', popper: '🎉', wand: '🪄', box: '🎁', balloon: '🎈',
+  wz_nose: '🍬', wz_ear: '👂', wz_decoy: '📯', wz_fireworks: '🎆', wz_hat: '🎩', wz_quill: '🪶', wz_bubbles: '🫧' };   // (weasleys1) Fred and George's items (the fluffy pet is drawn)
 const cache = {};
 function draw(id, x) {
   x.lineJoin = 'round'; x.lineCap = 'round';
@@ -18,6 +19,10 @@ function draw(id, x) {
     x.fillStyle = '#d8402a'; x.fillRect(57, 10, 8, 26);
     for (let i = 0; i < 4; i++) { x.fillStyle = c[i]; x.beginPath(); x.ellipse(61, 44 + i * 13, 46 - i * 9, 12, 0, 0, 7); x.fill(); }
     x.fillStyle = '#5a3a8a'; x.beginPath(); x.moveTo(30, 90); x.lineTo(92, 90); x.lineTo(61, 116); x.fill();
+  } else if (id === 'wz_puff') {   // (weasleys1) the pink fluffy ball
+    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; x.fillStyle = i % 2 ? '#f08ac8' : '#f8b0dc'; x.beginPath(); x.arc(64 + Math.cos(a) * 40, 66 + Math.sin(a) * 38, 16, 0, 7); x.fill(); }
+    x.fillStyle = '#f08ac8'; x.beginPath(); x.arc(64, 66, 42, 0, 7); x.fill(); x.fillStyle = '#1a1018'; for (const s of [-1, 1]) { x.beginPath(); x.arc(64 + s * 15, 58, 8, 0, 7); x.fill(); }
+    x.fillStyle = '#fff'; for (const s of [-1, 1]) { x.beginPath(); x.arc(61 + s * 15, 55, 3, 0, 7); x.fill(); }
   } else if (id === 'ball') {
     const c = ['#d8402a', '#ece0c8', '#2a7ad8', '#e0b830'];
     for (let i = 0; i < 4; i++) { x.fillStyle = c[i]; x.beginPath(); x.moveTo(64, 64); x.arc(64, 64, 46, i * Math.PI / 2, (i + 1) * Math.PI / 2); x.fill(); }
