@@ -5,7 +5,7 @@
 import { Group, Mesh, ConeGeometry, SphereGeometry, TorusGeometry, CylinderGeometry, LatheGeometry, MeshStandardMaterial, Vector2, Vector3, Color, BufferAttribute } from 'three';
 import { place, paint, merge } from './adventure-b3-map-build.js';
 import { headAt } from './hogsmeade-shop.js';
-import { frameThing } from './hogsmeade-shop-frame.js';
+import { thingBox } from './hogsmeade-shop-frame.js';
 
 const HAT_S = 12, TOP_S = 8, BALLOON_S = 60, TOP_KEEP = 90;
 const COLS = [0xd8402a, 0x2a7ad8, 0xe0b830, 0x3aa84a, 0xd84a9a, 0x8a4ad8];
@@ -33,11 +33,21 @@ export function usePopper() {
   try { window.HPFun.confetti(['🎉', '🎊', '✨', '⭐'], 26); window.HPFun.sfx.tada && window.HPFun.sfx.tada(); } catch { /* ok */ }
   T.hatT = HAT_S; return true;
 }
+// the top goes down where the child can see and tap it: a free spot round Harry that shows inside the clear screen box
+// (phone: left of the button column, above the bottom row), else just in front of him
 export function useTop() {
-  build(); T.uses.top++; const pl = G().player, p = pl.pos, f = 0.95;
-  T.topAt = new Vector3(p.x + Math.sin(pl.yaw) * f, p.y, p.z + Math.cos(pl.yaw) * f); T.topRoom = room(); T.topLife = TOP_KEEP; spinTop();
-  try { frameThing(new Vector3(T.topAt.x, T.topAt.y + 0.2, T.topAt.z)); } catch { /* ok */ }   // the lens shows the top clear of Harry (phone: left of the buttons)
-  return true;
+  build(); T.uses.top++; const g = G(), pl = g.player, p = pl.pos, B = thingBox(), c = g.adventures && g.adventures._ctx;
+  let best = null, bs = -1e9;
+  for (let k = 0; k < 12; k++) for (const r of [1.0, 1.4, 1.8]) {
+    const a = pl.yaw + k * Math.PI / 6, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
+    try { if (pl._blocked(x, z, 0.25)) continue; } catch { /* ok */ }
+    let sc = -k * 0.01 - r * 5;
+    if (c) { const q = c.screen(_w.set(x, p.y + 0.15, z), { x: 0, y: 0, on: false }); if (!q.on) continue; const inB = q.x >= B.x0 && q.x <= B.x1 && q.y >= B.y0 && q.y <= B.y1 + 60; sc += (inB ? 1000 : 0) - Math.hypot(q.x - B.ix, q.y - (B.iy + 120)) * 0.5; }
+    if (sc > bs) { bs = sc; best = { x, z }; }
+  }
+  if (!best) best = { x: p.x + Math.sin(pl.yaw) * 0.95, z: p.z + Math.cos(pl.yaw) * 0.95 };
+  let y = p.y; try { if (!g.interiors.active) y = g.heightAt(best.x, best.z); } catch { /* ok */ }
+  T.topAt = new Vector3(best.x, y, best.z); T.topRoom = room(); T.topLife = TOP_KEEP; spinTop(); return true;
 }
 export function spinTop() { if (!T.topAt) return false; T.topT = 0; T.top.visible = true; try { window.HPFun.sfx.tink && window.HPFun.sfx.tink(2); } catch { /* ok */ } return true; }
 export function wearHat(on) { build(); T.worn = !!on; if (on) T.uses.hat++; return T.worn; }
