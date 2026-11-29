@@ -93,15 +93,36 @@ export function buildRosmerta() {
   curls.push(paint(place(new TorusGeometry(0.06, 0.012, 5, 10, Math.PI), 0, -0.12, 0.285, 0, 0, Math.PI), 0xa83a3a));   // the smile
   for (const sx of [-1, 1]) curls.push(paint(place(new SphereGeometry(0.05, 8, 6), sx * 0.17, -0.07, 0.24, 0, 0, 0, 1, 0.6, 0.4), 0xe8a090));   // rosy cheeks
   const apron = [paint(place(new CylinderGeometry(0.31, 0.47, 0.5, 16, 1, true, -0.9, 1.8), 0, 0.81, 0.012), CREAM), paint(place(new BoxGeometry(0.34, 0.3, 0.04), 0, 1.12, 0.24), CREAM)];
-  const node = (parent, extra) => {
+  mergeFigure(fig, { head: curls, body: apron, noFringe: true });
+  fig.name = 'broom-rosmerta'; return fig;
+}
+// the figure builder shared by Madam Rosmerta and Zonko's shopkeeper (Galleons piece 1): a chibi figure (the roaming teachers'
+// builder) with its parts merged per rig node (6 draws instead of ~25); extra: { head: [geos], body: [geos], noFringe }
+export function mergeFigure(fig, extra = {}) {
+  const rig = fig.userData.rig;
+  const node = (parent, more) => {
     const list = parent.children.filter(o => o.isMesh), P = [];
-    for (const o of list) { if (parent === rig.head && o.geometry.type === 'BoxGeometry') { parent.remove(o); continue; }   // (the boys' straight fringe: curls instead)
+    for (const o of list) { if (extra.noFringe && parent === rig.head && o.geometry.type === 'BoxGeometry') { parent.remove(o); continue; }   // (the boys' straight fringe: curls / a hat instead)
       o.updateMatrix(); const geo = o.geometry.clone().applyMatrix4(o.matrix); P.push(paint(geo, o.material.color.getHex())); parent.remove(o); }
-    for (const e of extra || []) P.push(e);
+    for (const e of more || []) P.push(e);
     if (P.length) { const m = new Mesh(merge(P), new MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })); m.raycast = () => {}; m.frustumCulled = false; parent.add(m); }
   };
-  node(rig.head, curls); node(fig, apron); for (const k of ['armL', 'armR', 'legL', 'legR']) node(rig[k]);
-  fig.name = 'broom-rosmerta'; return fig;
+  node(rig.head, extra.head); node(fig, extra.body); for (const k of ['armL', 'armR', 'legL', 'legR']) node(rig[k]);
+  return fig;
+}
+// Zonko's shopkeeper: a friendly round man in a purple waistcoat and a tall striped hat (no invented name: "המוכר של זונקו")
+export function buildShopkeeper() {
+  const fig = buildChibi({ robe: 0x4a3a6a, trim: 0x3a2a54, skin: 0xf0c8a8, hair: 0x6a4a2a, house: 0xe8d8b0, scale: 1.12 });
+  const H = [], B = [];
+  for (let i = 0; i < 7; i++) { const c = i % 2 ? 0xe8d8b0 : 0x7a3ab8; H.push(paint(place(new CylinderGeometry(0.2 - i * 0.004, 0.2 - (i + 1) * 0.004, 0.075, 16), 0, 0.3 + i * 0.075, -0.02), c)); }
+  H.push(paint(place(new CylinderGeometry(0.33, 0.33, 0.03, 18), 0, 0.29, -0.02), 0x5a2a8a), paint(place(new SphereGeometry(0.05, 8, 6), 0, 0.85, -0.02), 0xe0b830));
+  H.push(paint(place(new TorusGeometry(0.07, 0.014, 5, 10, Math.PI), 0, -0.12, 0.285, 0, 0, Math.PI), 0xa83a3a));   // the smile
+  for (const sx of [-1, 1]) H.push(paint(place(new SphereGeometry(0.05, 8, 6), sx * 0.17, -0.07, 0.24, 0, 0, 0, 1, 0.6, 0.4), 0xe8a090));
+  H.push(paint(place(new SphereGeometry(0.06, 8, 6), 0, -0.2, 0.25, 0, 0, 0, 1.6, 0.5, 0.6), 0x6a4a2a));   // a round moustache
+  B.push(paint(place(new SphereGeometry(0.36, 16, 10), 0, 0.92, 0.04, 0, 0, 0, 1.05, 1.0, 0.95), 0x7a3ab8));   // the round purple waistcoat
+  for (let i = 0; i < 3; i++) B.push(paint(place(new SphereGeometry(0.025, 6, 4), 0, 1.06 - i * 0.12, 0.38), 0xe0b830));
+  mergeFigure(fig, { head: H, body: B, noFringe: true });
+  fig.name = 'zonko-shopkeeper'; return fig;
 }
 export function buildMug() {
   const g = new Group(); g.name = 'broom-mug'; g.rotation.order = 'YXZ';
