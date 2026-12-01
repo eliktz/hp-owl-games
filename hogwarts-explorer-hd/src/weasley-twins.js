@@ -61,7 +61,7 @@ export function wzOpen(R) {
   return true;
 }
 // a tap on the twins: the two "wow" bubbles first, then the panel
-function tapFred(R) { const sec = pair(R, WZ.wow); R.twins.openAt = R.T + Math.max(3.0, sec - 0.6); return true; }   // (the panel after George's half, game time)
+function tapFred(R) { const T = R.twins; T.q = []; T.until = R.T; pair(R, WZ.wow); T.openAt = R.T + 3.1; return true; }   // (a tap drops bubbles still waiting; the panel opens while George speaks: game time)   // (the panel after George's half, game time)
 function tapGeorge(R) {
   const T = R.twins; T.missionAsks++;
   let ok = false; try { const m = window.__wzMission; ok = !!(m && m.offer()); } catch { ok = false; }
