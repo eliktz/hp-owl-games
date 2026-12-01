@@ -28,7 +28,7 @@ export function shopBusy() {
   return false;
 }
 export const roomY = () => { try { const r = G().interiors.room; return r && r.group ? r.group.position.y : FLOOR_Y; } catch { return FLOOR_Y; } };
-export function say(pos, text, sec = 3.2) { ST.last = text; try { window.HPFun.say(pos, text, sec); } catch { /* ok */ } }
+export function say(pos, text, sec = 3.2, key = null) { ST.last = text; try { window.HPFun.say(pos, text, sec, key); } catch { /* ok */ } }   // (key: one shared bubble that changes its text and place)
 export function sayLow(text, sec = 3.2) { const p = G().player.pos; say(_v.set(p.x, p.y + 0.85, p.z), text, sec); }   // (by Harry's middle: clear of the thing above / beside him)
 export function sayHarry(text, sec = 3.2) { const p = G().player.pos; say(_v.set(p.x, p.y + 2.2, p.z), text, sec); }
 export const fx = (k, ...a) => { try { const fi = G().freecast && G().freecast._internal; if (fi && fi[k]) fi[k](...a); } catch { /* ok */ } };

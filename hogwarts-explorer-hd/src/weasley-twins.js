@@ -71,7 +71,7 @@ function tapGeorge(R) {
 export function tickTwins(R, dt) {
   const T = R.twins; if (!T) return; const L = lookAt(), p = L || G().player.pos;   // (they turn to look at the distraction toy)
   if (!T.greeted && R.T > 1.4 && !shopBusy()) { T.greeted = true; pair(R, WZ.hello); }
-  while (T.q && T.q.length && R.T >= T.q[0].at) { const b = T.q.shift(); say(head(b.k, _v), b.text, b.sec); }
+  while (T.q && T.q.length && R.T >= T.q[0].at) { const b = T.q.shift(); say(head(b.k, _v), b.text, b.sec, 'wz-twins'); }   // (one shared bubble: fun.js keeps any bubble at least 3 s, so two separate ones overlapped; this one hops from Fred to George)
   if (T.openAt && R.T >= T.openAt) { T.openAt = 0; if (!shopBusy()) wzOpen(R); }
   for (const k of ['fred', 'george']) {
     const f = T[k], s = TWINS[k]; animateChibi(f.userData.rig, dt, { moving: false });
