@@ -39,11 +39,11 @@ function css() {
   #wzBar.on{display:flex}
   #wzBar button{pointer-events:auto;min-height:64px;padding:12px 24px;border-radius:32px;border:3px solid #ffd76a;color:#fff6d8;font:bold 26px ${FONT};cursor:pointer;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap}
   #wzBuy{background:rgba(176,42,106,.96)} #wzAdv{background:rgba(74,42,154,.96)}
-  .wzTag{position:fixed;z-index:14;display:none;transform:translate(-50%,-100%);padding:5px 14px;border-radius:16px;border:2px solid #ffd76a;color:#fff6d8;font:bold 22px ${FONT};direction:rtl;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.45)}   /* display only: a touch goes through to the twin (or the counter) behind it */
-  .wzTag.on{display:block} #wzTagF{background:rgba(176,42,106,.94)} #wzTagG{background:rgba(74,42,154,.94)}
+  .wzHead{position:fixed;z-index:14;display:none;transform:translate(-50%,-100%);padding:5px 14px;border-radius:16px;border:2px solid #ffd76a;color:#fff6d8;font:bold 22px ${FONT};direction:rtl;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.45)}   /* display only: a touch goes through to the twin (or the counter) behind it */
+  .wzHead.on{display:block} #wzTagF{background:rgba(176,42,106,.94)} #wzTagG{background:rgba(74,42,154,.94)}
   /* phone: low on the left, between the camera buttons and the right-hand columns: clear of the upper-middle box where the lens frames the counter and the twins (a tap meant for them must never land on a button) */
   @media (max-width:700px){#wzBar{flex-direction:column;gap:4px;top:auto;bottom:calc(312px + env(safe-area-inset-bottom));left:calc(78px + env(safe-area-inset-left));transform:none;align-items:stretch;width:200px}
-    #wzBar button{font-size:18px;line-height:1.15;min-height:58px;padding:6px 10px;white-space:normal} .wzTag{font-size:17px;padding:4px 10px}}`;
+    #wzBar button{font-size:18px;line-height:1.15;min-height:58px;padding:6px 10px;white-space:normal} .wzHead{font-size:17px;padding:4px 10px}}`;
   document.head.appendChild(s); U.css = s;
 }
 function mk(tag, id, text, fn) {
@@ -57,7 +57,7 @@ export function attachUx(R) {
   const bar = document.createElement('div'); bar.id = 'wzBar';
   bar.append(mk('button', 'wzBuy', WZ.uxBuy, () => uxBuy()), mk('button', 'wzAdv', WZ.uxAdv, () => uxAdventure()));
   const tf = mk('div', 'wzTagF', WZ.uxTagF, () => uxBuy()), tg = mk('div', 'wzTagG', WZ.uxTagG, () => uxAdventure());
-  tf.className = tg.className = 'wzTag';
+  tf.className = tg.className = 'wzHead';
   document.body.append(bar, tf, tg); U.bar = bar; U.tags = { fred: tf, george: tg };
   // (the room's tick stops when the room is torn down: a slow watchdog removes the buttons then)
   if (!U.iv) U.iv = setInterval(() => { if (!U.bar) return; let here = false; try { here = U.R && !U.R.torn && G().interiors.active === 'b3weasley'; } catch { here = false; } if (!here) dropUx(); }, 400);
@@ -80,7 +80,7 @@ export function tickUx(R) {
     const ok = show && _v.z > -1 && _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05;
     el.classList.toggle('on', ok); if (!ok) continue;
     const hw = el.offsetWidth / 2 + 6, x = (_v.x * 0.5 + 0.5) * innerWidth, y = (-_v.y * 0.5 + 0.5) * innerHeight;
-    el.style.left = Math.max(hw, Math.min(innerWidth - hw, x)) + 'px'; el.style.top = Math.max(120, y) + 'px';
+    el.style.left = Math.max(hw, Math.min(innerWidth - hw, x)) + 'px'; el.style.top = Math.max(innerWidth > 700 ? 196 : 120, y) + 'px';   // (wide screens: below the button row at the top)
   }
 }
 const rect = (e) => { if (!e) return null; const r = e.getBoundingClientRect(), c = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), on: r.width > 0 && getComputedStyle(e).display !== 'none', top: c === e || (!!c && e.contains(c)) }; };
