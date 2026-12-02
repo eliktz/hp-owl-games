@@ -79,7 +79,7 @@ function pickLine() {
   for (const off of [0.5, -0.5, 0.8, -0.8, 0.25, -0.25, 1.1, -1.1, 0, 1.5, -1.5]) for (const D of [4.0, 3.5, 3.0, 2.5, 2.0, 1.6]) {
     const dx = Math.sin(yaw + off), dz = Math.cos(yaw + off);
     if (!lineFree(p.x, p.z, dx, dz, D)) continue;
-    let sc = D * 10 - Math.abs(off) * 4;
+    let sc = D * 10 - Math.abs(off) * 4 + (D >= 3 ? 350 : 0);   // (3 to 4 m first: where it then stops along the line keeps it tappable)
     if (c) {
       const q = c.screen(_v.set(p.x + dx * REST, p.y + 0.1, p.z + dz * REST), { x: 0, y: 0, on: false });
       if (!q.on) sc -= 500; else { if (hs && Math.abs(q.x - hs.x) < half) sc -= 200; if (freeAt(q)) sc += 300; }
@@ -148,7 +148,12 @@ export function tapToys2(x, y) {
 }
 export function useBall() { return throwBall(); }
 export function putBox() { if (!toyShown()) return false; slotTake('box'); const r = useBox(freeAt); if (r) showToy(boxAt()); return r; }
-export function tickToys2(dt) { const ok = toyShown(); tickBall(dt, ok); tickBox(dt, ok); }
+export function tickToys2(dt) {
+  const ok = toyShown(); tickBall(dt, ok); tickBox(dt, ok);
+  // the box: once a second, still free to tap? else the lens comes round to it (at most every 4 s)
+  B2.bt = (B2.bt || 0) + dt; B2.bw = (B2.bw || 9) + dt;
+  if (B2.bt > 1 && ok) { B2.bt = 0; const b = boxScreen(); if (b && !freeAt(b) && B2.bw > 4) { B2.bw = 0; showToy(boxAt()); } }
+}
 export const toys2State = () => ({ ball: B.on ? { phase: B.phase, bounces: B.bounces, throws: B.throws, taps: B.taps, dog: B.dog, D: +B.D.toFixed(2), x: +B.x.toFixed(2), y: +B.y.toFixed(2), z: +B.z.toFixed(2), visible: !!(B.mesh && B.mesh.visible), life: +B.life.toFixed(1), boxed: B.blockedHits } : null,
   ballThrows: B.throws, framed: B2.framed, lastTap: B2.lastTap || null, box: boxState() });
 export const toys2Screens = () => ({ ball: ballScreen(), box: boxScreen() });

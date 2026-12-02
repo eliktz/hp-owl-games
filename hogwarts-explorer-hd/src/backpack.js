@@ -80,8 +80,8 @@ export function use(id) {
   if (id === 'popper') { if (!H().useUp('popper')) return false; usePopper(); }
   else if (id === 'balloon') { if (!H().useUp('balloon')) return false; useBalloon(); }
   else if (id === 'top') { slotTake('top'); useTop(); }
-  else if (id === 'ball') { if (!useBall()) return false; }
-  else if (id === 'box') { if (!putBox()) return false; }
+  else if (id === 'ball') { close(); if (!useBall()) return false; }   // (the panel goes first: a ground toy picks a spot the child can tap, which the open panel would cover)
+  else if (id === 'box') { close(); if (!putBox()) return false; }
   else if (id === 'wand') { if (!armWand()) return false; }   // (armed: the bag closes so the 🪄 button is free; opened again it shows "מוכן! הטיל קסם 🌸")
   else if (it.fx && HONEY.includes(it)) { if (!H().useUp(id)) return false; eatSweet(it.fx); }
   else if (id === 'hat') { const on = !H().worn('hat'); H().worn('hat', on); wearHat(on); if (S.open) render(); S.used.push(id); return on ? 'on' : 'off'; }
