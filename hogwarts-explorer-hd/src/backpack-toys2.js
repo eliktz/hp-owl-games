@@ -10,7 +10,7 @@ import { groundSpot, floorY, putAwayTop } from './backpack-toys.js';
 import { putAwayBox, useBox, tapBox, tickBox, boxState, boxScreen } from './backpack-box.js';
 
 export { groundSpot, floorY };
-const BALL_R = 0.11, LIFE = 90, REST = 0.8, ROLL_V = 1.9;
+const BALL_R = 0.11, LIFE = 90, REST = 1.2, ROLL_V = 1.9;
 const SEG = [[0.55, 1.35, 0.75], [0.3, 0.55, 0.5], [0.15, 0.22, 0.32]];   // [share of the throw, arc height m, seconds]: three bounces, lower each time
 const _v = new Vector3(), _a = new Vector3(), _c = new Color();
 const G = () => window.__game;
@@ -42,15 +42,21 @@ function lineFree(px, pz, dx, dz, D) {
   for (let s = 0.4; s <= D + 1e-3; s += 0.2) { try { if (pl._blocked(px + dx * s, pz + dz * s, 0.16)) return false; } catch { return true; } }
   return true;
 }
+// the throw line: free of colliders all the way; preferred where the ball, back at rest 1.2 m out, shows on screen clear of
+// Harry's body (the lens is usually behind him: straight ahead it would rest hidden behind his legs)
 function pickLine() {
   const g = G(), pl = g.player, p = pl.pos, c = g.adventures && g.adventures._ctx, yaw = pl.model ? pl.model.rotation.y : pl.yaw;
-  for (const Ds of [[4.0, 3.5, 3.0], [2.5, 2.0, 1.5]]) for (const off of [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.5, -1.5]) for (const D of Ds) {
+  const hs = c ? c.screen(_v.set(p.x, p.y + 0.9, p.z), { x: 0, y: 0, on: false }) : null, half = Math.max(50, innerHeight * 0.07);
+  let best = null, bs = -1e9;
+  for (const off of [0.5, -0.5, 0.8, -0.8, 0.25, -0.25, 1.1, -1.1, 0, 1.5, -1.5]) for (const D of [4.0, 3.5, 3.0, 2.5, 2.0, 1.6]) {
     const dx = Math.sin(yaw + off), dz = Math.cos(yaw + off);
     if (!lineFree(p.x, p.z, dx, dz, D)) continue;
-    if (c && off !== 0) { const q = c.screen(_v.set(p.x + dx * D, p.y + 0.2, p.z + dz * D), { x: 0, y: 0, on: false }); if (!q.on) continue; }
-    return { dx, dz, D };
+    let sc = D * 10 - Math.abs(off) * 4;
+    if (c) { const q = c.screen(_v.set(p.x + dx * REST, p.y + 0.1, p.z + dz * REST), { x: 0, y: 0, on: false }); if (!q.on) sc -= 500; else if (hs && Math.abs(q.x - hs.x) < half) sc -= 200; }
+    if (sc > bs) { bs = sc; best = { dx, dz, D }; }
+    break;   // (the longest free D for this direction)
   }
-  return null;
+  return best;
 }
 export function throwBall() {
   if (!toyShown()) return false;

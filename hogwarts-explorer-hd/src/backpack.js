@@ -82,7 +82,7 @@ export function use(id) {
   else if (id === 'top') { slotTake('top'); useTop(); }
   else if (id === 'ball') { if (!useBall()) return false; }
   else if (id === 'box') { if (!putBox()) return false; }
-  else if (id === 'wand') { if (!armWand()) return false; if (S.open) render(); S.used.push(id); return 'armed'; }
+  else if (id === 'wand') { if (!armWand()) return false; }   // (armed: the bag closes so the 🪄 button is free; opened again it shows "מוכן! הטיל קסם 🌸")
   else if (it.fx && HONEY.includes(it)) { if (!H().useUp(id)) return false; eatSweet(it.fx); }
   else if (id === 'hat') { const on = !H().worn('hat'); H().worn('hat', on); wearHat(on); if (S.open) render(); S.used.push(id); return on ? 'on' : 'off'; }
   S.used.push(id); close(); return true;
