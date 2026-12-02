@@ -18,10 +18,10 @@ const FONT = "'Rubik','Arial Hebrew','Noto Sans Hebrew','Heebo',Arial,sans-serif
 const BRANCH = [-12, 45], LAKE_C = [-90, -10];
 // post bases (nudged clear of the path ribbon, colliders, star / letter spots and quest props); boards: [label, 'ahead' | 'back' | 'glass']
 export const POSTS = [
-  { id: 'a', x: -3.7, z: 54.2, from: [0, 60], to: [-14, 50], boards: [['toLake', 'ahead']] },                              // (art director, 2 Dec) 7 m from the spawn (0, 60), in the spawn camera's view
+  { id: 'a', x: -2.8, z: 52.0, from: [0, 60], to: [-14, 49], boards: [['toLake', 'ahead']] },   // (art director, 2 Dec) 8 m from the spawn (0, 60), inside the spawn lens even on an iPhone held upright
   { id: 'a2', x: -4.5, z: 43.4, from: [-0.5, 50], boards: [['toLake', 'ahead']] },                             // by the courtyard, where the lantern stones start
   { id: 'b', x: -12.6, z: 42.7, boards: [['toLake', 'ahead'], ['toGlass', 'glass']] },        // the branch from the glasshouse path
-  { id: 'c', x: -43.2, z: 27.4, boards: [['toLake', 'ahead'], ['toCastle', 'back']] },        // the bend
+  { id: 'c', x: -43.2, z: 27.4, boards: [['toLake', 'ahead', [-60, 8]], ['toCastle', 'back']] },   // the bend: towards the water the child can already see
   { id: 'd', x: -46.0, z: 2.2, boards: [['lake', 'ahead'], ['toCastle', 'back']] },           // the shore
 ];
 const SHORE = { x: -44.5, z: -4, r: 7.5 };   // "arrived": within r of this, having walked along the way
@@ -47,9 +47,9 @@ export function createLakePath({ scene, camera, player, interiors, fun, nature, 
     const n = nearest(p.x, p.z);
     // the walker's heading when coming up to the post (towards the lake; the 'back' boards: coming from the lake)
     const tg = at(n.s + 1), tb = at(n.s - 1), V = p.from ? unit(p.x - p.from[0], p.z - p.from[1]) : unit(tg[0] - tb[0], tg[1] - tb[1]);
-    const boards = p.boards.map(([k, how]) => {
+    const boards = p.boards.map(([k, how, to]) => {
       let t;
-      if (p.to) t = p.to;
+      if (to || p.to) t = to || p.to;
       else if (how === 'glass') t = glass[Math.min(glass.length - 1, cut + 7)];
       else if (k === 'lake') t = [LAKE_C[0], LAKE_C[1]];   // the shore post points at the water
       else t = at(n.s + (how === 'ahead' ? 7 : -7));
