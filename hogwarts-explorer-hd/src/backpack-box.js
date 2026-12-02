@@ -56,7 +56,8 @@ function pose(k) {
 }
 export function putAwayBox() { if (!X.on) return false; X.on = false; X.open = false; X.k = 0; X.lookT = 0; if (X.mesh) X.mesh.visible = false; return true; }
 export function useBox(okScreen = null) {
-  build(); X.at = groundSpot([1.2, 1.6, 2.0], 0.3, okScreen ? (q) => okScreen({ x: q.x, y: q.y - 20, on: q.on }) : null);   // (okScreen: the box's middle, ~20 px above its foot, must be free to tap) X.room = room(); X.life = LIFE; X.on = true; X.open = false; X.k = 0; X.t = 0; pose(0);
+  // (okScreen: the box's middle, ~20 px above its foot, must be free to tap)
+  build(); X.at = groundSpot([1.2, 1.6, 2.0], 0.3, okScreen ? (q) => okScreen({ x: q.x, y: q.y - 20, on: q.on }) : null); X.room = room(); X.life = LIFE; X.on = true; X.open = false; X.k = 0; X.t = 0; pose(0);
   const p = G().player.pos; X.mesh.position.copy(X.at); X.mesh.rotation.set(0, Math.atan2(p.x - X.at.x, p.z - X.at.z), 0);
   fx('burst', X.at.x, X.at.y + 0.2, X.at.z, 0xd8b0ff, 10, 0.9, 0.5, 0.12, -0.4); sfx('tink', 1);
   return true;

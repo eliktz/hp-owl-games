@@ -29,7 +29,8 @@ export function showToy(v) {
 // where along its free line the ball stops: the nearest point from 1.2 m out whose screen point is free to tap
 function restAt() {
   const c = G().adventures && G().adventures._ctx; if (!c) return REST;
-  for (let s = REST; s <= Math.max(REST, B.D) + 1e-3; s += 0.3) { const x = B.ox + B.dx * s, z = B.oz + B.dz * s; if (freeAt(c.screen(_v.set(x, floorY(x, z) + BALL_R, z), { x: 0, y: 0, on: false }))) return s; }
+  for (let s = REST; s <= Math.max(REST, B.D) + 1e-3; s += 0.3) {   // (from Harry outwards)
+ const x = B.ox + B.dx * s, z = B.oz + B.dz * s; if (freeAt(c.screen(_v.set(x, floorY(x, z) + BALL_R, z), { x: 0, y: 0, on: false }))) return s; }
   return REST;
 }
 const BALL_R = 0.11, LIFE = 90, REST = 1.2, ROLL_V = 1.9;
@@ -75,7 +76,11 @@ function pickLine() {
     const dx = Math.sin(yaw + off), dz = Math.cos(yaw + off);
     if (!lineFree(p.x, p.z, dx, dz, D)) continue;
     let sc = D * 10 - Math.abs(off) * 4;
-    if (c) { const q = c.screen(_v.set(p.x + dx * REST, p.y + 0.1, p.z + dz * REST), { x: 0, y: 0, on: false }); if (!q.on) sc -= 500; else if (hs && Math.abs(q.x - hs.x) < half) sc -= 200; }
+    if (c) {
+      const q = c.screen(_v.set(p.x + dx * REST, p.y + 0.1, p.z + dz * REST), { x: 0, y: 0, on: false });
+      if (!q.on) sc -= 500; else { if (hs && Math.abs(q.x - hs.x) < half) sc -= 200; if (freeAt(q)) sc += 300; }
+      const l = c.screen(_v.set(p.x + dx * D * 0.6, p.y + 0.4, p.z + dz * D * 0.6), { x: 0, y: 0, on: false }); if (!l.on) sc -= 150;   // (the bounces seen too)
+    }
     if (sc > bs) { bs = sc; best = { dx, dz, D }; }
     break;   // (the longest free D for this direction)
   }
@@ -112,11 +117,16 @@ function tickBall(dt, ok) {
     }
   } else if (B.phase === 'roll') {
     if (B.rest === undefined) B.rest = restAt();
-    const s = Math.max(B.rest, B.s - ROLL_V * dt * Math.min(1, 0.35 + (B.s - B.rest) / 1.2)), x = px(s), z = pz(s);
+    const gap = B.rest - B.s, s = B.s + Math.sign(gap) * Math.min(Math.abs(gap), ROLL_V * dt * Math.min(1, 0.35 + Math.abs(gap) / 1.2)), x = px(s), z = pz(s);
     _a.set(B.dz, 0, -B.dx); B.mesh.rotateOnWorldAxis(_a, -(B.s - s) / BALL_R);
     B.s = s; B.x = x; B.z = z; B.y = floorY(x, z) + BALL_R;
-    if (s <= B.rest + 1e-3) { B.phase = 'rest'; B.t = 0; B.rest = undefined; showToy(_v.set(B.x, B.y, B.z)); }
-  } else if (B.phase === 'rest') { B.y = floorY(B.x, B.z) + BALL_R; }
+    if (Math.abs(s - B.rest) < 1e-3) { B.phase = 'rest'; B.t = 0; B.rest = undefined; B.chk = 0; showToy(_v.set(B.x, B.y, B.z)); }
+  } else if (B.phase === 'rest') {
+    B.y = floorY(B.x, B.z) + BALL_R;
+    // every second: still free to tap? (the lens may have moved) else roll along its free line to a spot that is, else frame it
+    B.chk = (B.chk || 0) + dt;
+    if (B.chk > 1 && ok) { B.chk = 0; const c = G().adventures && G().adventures._ctx; if (c && !freeAt(c.screen(_v.set(B.x, B.y, B.z), { x: 0, y: 0, on: false }))) { const r = B.D > 0 ? restAt() : B.s; if (Math.abs(r - B.s) > 0.05) { B.rest = r; B.phase = 'roll'; } else if (B.t > 4) { B.t = 0; showToy(_v.set(B.x, B.y, B.z)); } } }
+  }
   place();
 }
 export function ballScreen() {
