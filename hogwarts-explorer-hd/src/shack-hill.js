@@ -14,6 +14,7 @@ import { buildStars } from './hogsmeade-dusk.js';
 import { fallbackHill, buildGround, buildVillage, attachCastle, tickSnow } from './shack-hill-build.js';
 import { makeDoorEnter } from './door-enter.js';
 import { SK } from './shack-words.js';
+import { TUNNEL_API } from './shack-tunnel.js';   // (task 4) the secret tunnel + the frozen willow on the grounds
 import { toShack, skBusy, skFade, SHACK_API } from './shack-rooms.js';
 
 export const HILL = 'b3shackhill';
@@ -112,4 +113,4 @@ export const HILL_API = {
   state: () => { const S = HS.cur, on = !!(S && G().interiors.active === HILL); return { room: G().interiors.active, kind: HS.kind, failed: HS.failed, visits: HS.visits, backs: HS.backs, draws: on ? drawCount(S.g) : 0, tris: on ? triCount(S.g) : 0, castle: !!(S && S.castle), door: S ? S.door : null, enterBtn: (document.getElementById('skEnter') || { dataset: {} }).dataset.k || null, backBtn: !!document.getElementById('skBack'), pend: HS.pend ? HS.pend.k : null, lastEnter: HS.lastEnter, enterRefused: HS.enterRefused || 0, lastBubble: HS.lastBubble, errors: HS.errors, lastErr: HS.lastErr }; },
   go: () => goHill(), back: () => goStreet(),
 };
-window.__shackApi = Object.assign({}, SHACK_API, { hill: () => HILL_API.state(), hillGo: () => goHill(), hillBack: () => goStreet() });
+window.__shackApi = Object.assign({}, SHACK_API, { hill: () => HILL_API.state(), hillGo: () => goHill(), hillBack: () => goStreet(), tunnel: () => TUNNEL_API.state(), tunnelApi: TUNNEL_API });

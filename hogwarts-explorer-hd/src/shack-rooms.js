@@ -93,7 +93,7 @@ function attachModel(R, node) {
 function tick(R, dt) {
   R.T += dt; const g = G(), p = g.player.pos, busy = skBusy();
   if (!R.framed) { R.framed = true; try { const C = g.player.cam, ph = innerWidth / innerHeight < 0.8; if (R.minDist0 === undefined) { R.minDist0 = C.minDist; C.minDist = MIN_DIST; }
-    const atDoor = R.floor === 'ground' && p.z > 2; C.yaw = atDoor ? 0.45 : Math.PI / 2 + 0.55; C.pitch = ph ? 0.42 : 0.34; C.dist = ph ? 3.2 : 3.0; C.userControlled = false; } catch { /* ok */ } }
+    const atDoor = R.floor === 'ground' && p.z > 2; C.yaw = R.floor === 'upper' ? 0.25 : atDoor ? Math.PI - 0.6 : -Math.PI / 2 + 0.3;   /* the lens on the open room side, never squeezed against a wall (Harry would fade) */ C.pitch = ph ? 0.42 : 0.34; C.dist = ph ? 3.2 : 3.0; C.userControlled = false; } catch { /* ok */ } }
   try { tickLight(R, dt); } catch (e) { warn('light tick', e); }
   try { tickLife(R, dt, busy); } catch (e) { warn('life tick', e); }
   for (const h of SKR.hooks) { try { h(R, dt, busy); } catch (e) { warn('hook', e); } }
