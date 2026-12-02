@@ -16,7 +16,8 @@ function load() {
   const fresh = !s || typeof s !== 'object';
   if (fresh) s = {};
   s = { v: 1, coins: int(s.coins), earned: s.earned && typeof s.earned === 'object' ? s.earned : {}, inv: s.inv && typeof s.inv === 'object' ? s.inv : {},
-    worn: s.worn && typeof s.worn === 'object' ? s.worn : {}, log: Array.isArray(s.log) ? s.log.slice(-20) : [] };
+    worn: s.worn && typeof s.worn === 'object' ? s.worn : {}, log: Array.isArray(s.log) ? s.log.slice(-20) : [],
+    buys: s.buys !== undefined ? int(s.buys) : (Array.isArray(s.log) ? s.log.filter(e => e && /^buy:/.test(e.k)).length : 0), quizDay: typeof s.quizDay === 'string' ? s.quizDay : '' };   // (galleons2) purchases ever (a piece-1 save: counted from its log), the day the picker last paid
   for (const k of Object.keys(s.inv)) { s.inv[k] = int(s.inv[k]); if (!s.inv[k]) delete s.inv[k]; }
   return { s, fresh };
 }
@@ -70,7 +71,7 @@ export function earn(key, n, { once = false, from = null } = {}) {
 }
 export function spend(n, what) {
   n = int(n); if (!S.s || n > S.s.coins) return false;
-  S.s.coins -= n; note({ k: 'buy:' + what, n: -n, t: Date.now() }); persist();
+  S.s.coins -= n; if (n > 0) S.s.buys++; note({ k: 'buy:' + what, n: -n, t: Date.now() }); persist();
   S.shown = Math.min(S.shown, S.s.coins); const d = pill(); if (d) d.textContent = W.pill(S.shown);
   return true;
 }
@@ -81,6 +82,10 @@ export function add(item, k = 1) { if (!S.s) return; S.s.inv[item] = inv(item) +
 export function useUp(item) { if (!S.s || !inv(item)) return false; S.s.inv[item]--; if (!S.s.inv[item]) delete S.s.inv[item]; persist(); return true; }
 export function worn(item, on) { if (!S.s) return false; if (on !== undefined) { if (on) S.s.worn[item] = true; else delete S.s.worn[item]; persist(); } return !!S.s.worn[item]; }
 export const items = () => (S.s ? { ...S.s.inv } : {});
+// (galleons2) the "how many are left?" picker: purchases ever; a right pick pays 1 coin at most once per real (local) day
+export const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+export const buys = () => (S.s ? S.s.buys : 0);
+export function quizPay(from) { if (!S.s || S.s.quizDay === today()) return false; S.s.quizDay = today(); persist(); return earn('quiz', 1, { from }); }
 export const mark = (key) => { if (S.s && !S.s.earned[key]) { S.s.earned[key] = true; persist(); } };
 
 // the hooks' entry points
@@ -117,14 +122,16 @@ export function initWallet({ hooks }) {
   const { s, fresh } = load(); S.s = s; S.shown = s.coins; css(); pill(); wrapLessons();
   hooks.push((dt) => { try { tick(dt); } catch { S.errors++; } });
   if (fresh || !s.earned.welcome) setTimeout(() => { if (earn('welcome', PAY.welcome, { once: true })) note2(W.welcome, 3200); }, 2500);
-  window.HPWallet = { earn, spend, coins, inv, add, useUp, worn, items, has, mark, quest, step, match, note: note2, api: API };
+  window.HPWallet = { earn, spend, coins, inv, add, useUp, worn, items, has, mark, quest, step, match, note: note2, buys, quizPay, today, api: API };
   return API;
 }
 const API = {
-  state: () => ({ coins: coins(), shown: S.shown, earned: S.s ? { ...S.s.earned } : {}, inv: items(), worn: S.s ? { ...S.s.worn } : {}, log: S.s ? S.s.log.slice() : [], flies: S.flies, lastEarn: S.lastEarn, errors: S.errors,
+  state: () => ({ coins: coins(), shown: S.shown, buys: buys(), quizDay: S.s ? S.s.quizDay : '', earned: S.s ? { ...S.s.earned } : {}, inv: items(), worn: S.s ? { ...S.s.worn } : {}, log: S.s ? S.s.log.slice() : [], flies: S.flies, lastEarn: S.lastEarn, errors: S.errors,
     pill: S.el ? S.el.textContent : null }),
   earn: (key, n) => earn(key, n),
   set: (n) => { if (!S.s) return false; S.s.coins = int(n); S.shown = S.s.coins; persist(); const d = pill(); if (d) d.textContent = W.pill(S.shown); return S.s.coins; },
+  setBuys: (n) => { if (!S.s) return false; S.s.buys = int(n); persist(); return S.s.buys; },   // (tests only)
+  quizDay: (d) => { if (!S.s) return null; if (d !== undefined) { S.s.quizDay = String(d); persist(); } return S.s.quizDay; },   // (tests only)
   forget: (key) => { if (!S.s) return false; delete S.s.earned[key]; persist(); return true; },   // (tests only)
   reset: () => { try { localStorage.removeItem(KEY); } catch { /* ok */ } S.s = load().s; S.shown = 0; const d = pill(); if (d) d.textContent = W.pill(0); return true; },
 };

@@ -28,6 +28,13 @@ export const W = {
   sit: '🪑 לשבת', yum: 'טעים! 😋', hic: 'היק! 😄',
   // Zonko's
   seller: 'המוכר של זונקו', zonkoTitle: 'החנות של זונקו', zonkoGreet: 'ברוך הבא! מה תרצה לקנות?', zonkoThanks: 'תהנה! זה בתיק שלך.',
+  // (galleons2) the ball, the trick wand, the surprise box
+  put: 'לשים', wandReady: 'מוכן! הטיל קסם 🌸', flowers: 'הפתעה! פרחים! 🌸', haha: 'חה חה! 😄',
+  // (galleons2) the Honeydukes counter
+  honeyTitle: 'הדובשנרייה', honeyBtn: '🍬 לקנות ממתקים', honeyGreet: 'ממתקים טעימים! מה תרצה?',
+  // (galleons2) "how many are left?"
+  quizAsk: 'כמה יישאר לך?', quizRight: 'נכון! 🎉', quizWrong: 'כמעט! בוא נספור יחד:',
+  quizSpoken: (have, cost) => 'יש לך ' + W.spokenN(have) + '. זה עולה ' + W.spokenN(cost) + '. כמה יישאר לך?',
 };
 // the pub menu (board + panel): id -> name, price, kind (drink: the mug, food: a plate), the sip / bite effect
 export const PUB = [
@@ -42,12 +49,18 @@ export const PUB = [
 export const ZONKO = [
   { id: 'popper', name: 'זיקוק קונפטי', price: 2, kept: false, play: true },
   { id: 'top', name: 'סביבון קסום', price: 4, kept: true, play: true },
-  { id: 'ball', name: 'כדור קופצני', price: 3, kept: true, play: false },
-  { id: 'wand', name: 'שרביט תעלולים', price: 5, kept: true, play: false },
-  { id: 'box', name: 'קופסת הפתעות', price: 6, kept: true, play: false },
+  { id: 'ball', name: 'כדור קופצני', price: 3, kept: true, play: true },
+  { id: 'wand', name: 'שרביט תעלולים', price: 5, kept: true, play: true },
+  { id: 'box', name: 'קופסת הפתעות', price: 6, kept: true, play: true },
   { id: 'balloon', name: 'בלון מעופף', price: 1, kept: false, play: true },
   { id: 'hat', name: 'כובע מסיבה', price: 3, kept: true, play: true, wear: true },
 ];
-export const ITEM = Object.fromEntries([...PUB, ...ZONKO].map(i => [i.id, i]));
+// (galleons2) the Honeydukes counter: three sweets, used up (×1 / ×3); eaten from the backpack (honey-sweets-fx.js)
+export const HONEY = [
+  { id: 'sw_straw', name: 'סוכריית תות', price: 1, kept: false, play: true, fx: 'cheeks' },
+  { id: 'sw_choc', name: 'שוקולד קופצני', price: 2, kept: false, play: true, fx: 'hop' },
+  { id: 'sw_gum', name: 'מסטיק צבעוני', price: 3, kept: false, play: true, fx: 'puffs' },
+];
+export const ITEM = Object.fromEntries([...PUB, ...ZONKO, ...HONEY].map(i => [i.id, i]));
 // earning (the decisions table)
 export const PAY = { quest: [10, 15, 20], long: [40, 50, 60], step: 3, lesson: 5, course: 5, quidditch: 5, first: 3, hidden: 2, welcome: 10 };

@@ -1,7 +1,7 @@
 // Galleons piece 1: the item pictures for the shop panel and the backpack. Plain emoji where a fitting, friendly one
 // exists; small canvas drawings for the rest (butterbeer: a glass mug with foam, never a beer emoji; pumpkin juice,
 // the spinning top, the bouncy ball, the party hat). icon(id) -> HTML for a 56 px picture.
-const EMO = { cocoa: '☕', cake: '🍰', pie: '🥧', cookie: '🍪', popper: '🎉', wand: '🪄', box: '🎁', balloon: '🎈',
+const EMO = { sw_straw: '🍓', sw_choc: '🍫', sw_gum: '🍬', cocoa: '☕', cake: '🍰', pie: '🥧', cookie: '🍪', popper: '🎉', wand: '🪄', box: '🎁', balloon: '🎈',
   wz_nose: '🍬', wz_ear: '👂', wz_decoy: '📯', wz_fireworks: '🎆', wz_hat: '🎩', wz_quill: '🪶', wz_bubbles: '🫧' };   // (weasleys1) Fred and George's items (the fluffy pet is drawn)
 const cache = {};
 function draw(id, x) {

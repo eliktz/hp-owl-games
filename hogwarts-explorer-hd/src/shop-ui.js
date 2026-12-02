@@ -2,13 +2,14 @@
 // (>= 72 px), read aloud by the narrator voice. Tiles: picture, name, price "3 🪙"; what he cannot afford is dimmed with
 // "חסרים לך עוד 2 🪙" (never an error). A tile -> the sum as three big numbers, spoken: "יש לך 12 🪙. זה עולה 3 🪙.
 // יישארו לך 9 🪙." + "קונים! ✅" / "לא עכשיו"; used-up things also ×1 / ×2 / ×3 ("3 × 2 = 6"). Only "קונים!" spends.
-// (The "כמה יישאר?" picker is piece 2.) openShop({ title, who, greet, items [{ id, name, price, kept, owned, multi, note }],
+// (galleons2) After 5 purchases ever the confirm step first asks "כמה יישאר לך?" (shop-quiz.js). openShop({ title, who, greet, items [{ id, name, price, kept, owned, multi, note }],
 // onBuy(item, qty), onClose }). body.gShopOn while open. Debug: window.HPShopUI.state() / tap(id) / buy() / close().
 import { W } from './galleons-words.js';
 import { icon } from './galleons-icons.js';
 import { speak } from './voice.js';
+import { quizBox, showQuiz, quizWanted, quizState } from './shop-quiz.js';
 
-const S = { el: null, open: false, view: 'grid', def: null, item: null, qty: 1, spoken: [], buys: 0, opens: 0, refused: 0 };
+const S = { el: null, open: false, view: 'grid', def: null, item: null, qty: 1, spoken: [], buys: 0, opens: 0, refused: 0, pre: '', quizPaid: 0 };
 const H = () => window.HPWallet;
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function say(text, spoken) { S.spoken.push(text); if (S.spoken.length > 12) S.spoken.shift(); try { speak(spoken || text); } catch { /* no voice */ } }
@@ -44,6 +45,7 @@ function css() {
   #gShop .eq{font-size:26px;font-weight:bold;color:#ffe9a8;direction:ltr}
   #gShop .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
   #gShop .btns button{min-height:76px;min-width:150px;border-radius:22px;border:4px solid #ffd76a;font-weight:bold;font-size:26px;font-family:inherit;cursor:pointer;padding:0 18px}
+  #gShop .pre{font-size:28px;font-weight:bold;color:#9af0b8;text-align:center} #gShop .pre:empty{display:none}
   #gShop .yes{background:#2f8a4a;color:#fff} #gShop .no{background:rgba(60,40,120,.9);color:#ffe9a8}`;
   document.head.appendChild(st);
 }
@@ -51,18 +53,19 @@ function build() {
   if (S.el) return S.el; css();
   const d = document.createElement('div'); d.id = 'gShop';
   d.innerHTML = '<div class="card"><div class="hd"><div class="ttl"></div><div class="have"></div><button class="x" aria-label="' + W.close + '">✖</button></div><div class="who"></div><div class="grid"></div>'
-    + '<div class="conf"><div class="ci"></div><div class="nums"></div><div class="mult"></div><div class="eq"></div><div class="btns"><button class="yes">' + W.buy + '</button><button class="no">' + W.later + '</button></div></div></div>';
+    + '<div class="conf"><div class="pre"></div><div class="ci"></div><div class="nums"></div><div class="mult"></div><div class="eq"></div><div class="btns"><button class="yes">' + W.buy + '</button><button class="no">' + W.later + '</button></div></div></div>';
   for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'click']) d.addEventListener(ev, (e) => e.stopPropagation());
   d.querySelector('.x').addEventListener('click', () => closeShop());
   d.querySelector('.no').addEventListener('click', () => grid());
   d.querySelector('.yes').addEventListener('click', () => buy());
+  quizBox(d.querySelector('.card'), () => grid());
   d.addEventListener('click', (e) => { if (e.target === d) closeShop(); });
   document.body.appendChild(d); S.el = d; return d;
 }
 const coins = () => (H() ? H().coins() : 0);
 const priceOf = (it) => Math.max(0, it.price | 0);
 function grid() {
-  const d = build(), def = S.def, c = coins(); S.view = 'grid'; S.item = null; d.classList.remove('cf');
+  const d = build(), def = S.def, c = coins(); S.view = 'grid'; S.item = null; d.classList.remove('cf', 'qz');
   d.querySelector('.have').textContent = W.pill(c);
   const g = d.querySelector('.grid'); g.innerHTML = '';
   for (const it of def.items) {
@@ -77,17 +80,25 @@ function tapTile(id) {
   const p = priceOf(it), c = coins();
   if (it.owned) { say(W.owned); return 'owned'; }
   if (p > c) { S.refused++; say(W.missing(p - c), W.missingSpoken(p - c)); return 'poor'; }
-  S.item = it; S.qty = 1; S.view = 'confirm'; conf(true); return 'confirm';
+  S.item = it; S.qty = 1; S.pre = '';
+  if (quizWanted()) { S.view = 'quiz'; showQuiz(build(), { it, have: c, cost: p, say, onPick: (right) => pick(right) }); return 'quiz'; }
+  S.view = 'confirm'; conf(true); return 'confirm';
+}
+// (galleons2) the picker's answer: right = "נכון! 🎉" (+1 coin once a day), wrong = "כמעט! בוא נספור יחד:"; then the normal sum
+function pick(right) {
+  if (S.view !== 'quiz' || !S.item) return false;
+  if (right) { try { if (H() && H().quizPay()) S.quizPaid++; } catch { /* ok */ } }
+  S.pre = right ? W.quizRight : W.quizWrong; S.view = 'confirm'; conf(true); return true;
 }
 function conf(speakIt) {
   const d = build(), it = S.item, p = priceOf(it), c = coins(), q = S.qty, cost = p * q, left = c - cost;
-  d.classList.add('cf');
+  d.classList.remove('qz'); d.classList.add('cf'); d.querySelector('.pre').textContent = S.pre;
   d.querySelector('.ci').innerHTML = icon(it.id, 72) + '<div style="font-size:26px;font-weight:bold;text-align:center">' + esc(it.name) + (it.note ? ' · ' + esc(it.note) : '') + '</div>';
   d.querySelector('.nums').innerHTML = '<div class="n"><b>' + c + ' ' + W.ico + '</b><span>' + W.have + '</span></div><div class="n"><b>' + cost + ' ' + W.ico + '</b><span>' + W.costs + '</span></div><div class="n l"><b>' + left + ' ' + W.ico + '</b><span>' + W.left + '</span></div>';
   const m = d.querySelector('.mult'); m.innerHTML = '';
-  if (it.multi && p > 0) for (const k of [1, 2, 3]) { const b = document.createElement('button'); b.textContent = '×' + k; b.className = k === q ? 'on' : ''; b.disabled = p * k > c; b.addEventListener('click', () => { S.qty = k; conf(true); }); m.appendChild(b); }
+  if (it.multi && p > 0) for (const k of [1, 2, 3]) { const b = document.createElement('button'); b.textContent = '×' + k; b.className = k === q ? 'on' : ''; b.disabled = p * k > c; b.addEventListener('click', () => { S.qty = k; S.pre = ''; conf(true); }); m.appendChild(b); }
   d.querySelector('.eq').textContent = it.multi && q > 1 ? W.times(p, q) : '';
-  if (speakIt) say(W.sum(c, cost, left), W.sumSpoken(c, cost, left));
+  if (speakIt) say((S.pre ? S.pre + ' ' : '') + W.sum(c, cost, left), (S.pre ? S.pre + ' ' : '') + W.sumSpoken(c, cost, left));
 }
 function buy() {
   const it = S.item; if (!it || S.view !== 'confirm') return false;
@@ -112,7 +123,7 @@ export function closeShop(bought = false) {
 export const shopOpen = () => S.open;
 export const SHOP_UI = {
   state: () => ({ open: S.open, view: S.view, title: S.def ? S.def.title : null, item: S.item ? S.item.id : null, qty: S.qty, spoken: S.spoken.slice(), last: S.spoken[S.spoken.length - 1] || null,
-    buys: S.buys, opens: S.opens, refused: S.refused, tiles: S.def ? S.def.items.map(i => ({ id: i.id, price: priceOf(i), poor: priceOf(i) > coins(), owned: !!i.owned })) : [] }),
-  tap: (id) => tapTile(id), qty: (k) => { if (S.view !== 'confirm') return false; S.qty = k; conf(true); return true; }, buy: () => buy(), later: () => grid(), close: () => closeShop(),
+    buys: S.buys, opens: S.opens, refused: S.refused, quiz: quizState(), quizPaid: S.quizPaid, pre: S.pre, tiles: S.def ? S.def.items.map(i => ({ id: i.id, price: priceOf(i), poor: priceOf(i) > coins(), owned: !!i.owned })) : [] }),
+  tap: (id) => tapTile(id), qty: (k) => { if (S.view !== 'confirm') return false; S.qty = k; S.pre = ''; conf(true); return true; }, buy: () => buy(), later: () => grid(), close: () => closeShop(),
 };
 window.HPShopUI = SHOP_UI;
