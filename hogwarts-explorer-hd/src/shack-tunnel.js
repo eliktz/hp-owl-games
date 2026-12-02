@@ -72,7 +72,7 @@ function buildGrounds() {
   const ho = buildHollow(); ho.position.set(2.6, 0.1, 1.2); root.add(ho);
   g.scene.add(root); try { g.registerOutdoor(root); } catch { /* ok */ }
   cols.push({ type: 'circle', x: s.x, z: s.z, r: 1.5 });
-  T.exit = { x: s.x + 2.6, z: s.z + 2.6, yaw: Math.atan2(-2.6, -2.6) + Math.PI };
+  T.exit = { x: s.x + 4.4, z: s.z + 2.4, yaw: Math.atan2(4.4, 2.4) };   // beside the hollow, facing away from the tree (the lens then looks past Harry at it)
 }
 // ---------------- the walk through ----------------
 function tunnelFx(ms) {
@@ -92,7 +92,7 @@ export function goTunnel(how = 'walk') {
     try { g.interiors.exit(); } catch { /* ok */ }
     buildGrounds();
     const e = T.exit || { x: 4, z: 46, yaw: 0 };
-    try { g.player.yaw = e.yaw; g.player.teleport(e.x, e.z); } catch { /* ok */ }
+    try { g.player.yaw = e.yaw; g.player.teleport(e.x, e.z); const C = g.player.cam; C.yaw = e.yaw; C.pitch = 0.22; C.dist = 5.5; C.userControlled = false; } catch { /* ok */ }
     setTimeout(() => { T.going = false; try { const p = g.player.pos; window.HPFun.say(new Vector3(p.x, p.y + 2.2, p.z), T.spot ? SK.outHere : SK.hollow, 3.5); } catch { /* ok */ } if (T.cb) try { T.cb(); } catch { /* ok */ } }, 900);
   }, 1500);
   return true;

@@ -5,13 +5,14 @@
 //  - hidden coins, 1 each, once ever (the wallet): behind the piano, under the four-poster, in the closet, and on the beam
 //    (Accio brings it down; a tap works after two tries, so it is never stuck). Walking up to a coin (or a tap) collects it.
 // One owl mesh, one mouse mesh, one coin InstancedMesh + one glow (<= 5 draws). Free play and the Shack's own mission.
-import { Mesh, Group, InstancedMesh, SphereGeometry, ConeGeometry, CylinderGeometry, TorusGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, AdditiveBlending, Color, Object3D, Vector3 } from 'three';
+import { CanvasTexture, SRGBColorSpace, Mesh, Group, InstancedMesh, SphereGeometry, ConeGeometry, CylinderGeometry, TorusGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, AdditiveBlending, Color, Object3D, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { place, paint, merge, softTex } from './adventure-b3-map-build.js';
 import { SK } from './shack-words.js';
 
 // [key, floor, x, y, z, how] (room frame; y = the coin's centre)
 export const COINS = [['piano', 'ground', -3.75, 0.3, -2.05, 'walk'], ['beam', 'ground', 1.2, 2.74, 0.4, 'accio'], ['bed', 'upper', -1.4, 0.14, -1.2, 'walk'], ['closet', 'upper', -4.2, 0.55, 2.4, 'walk']];
+const NOTE = { x: 0.95, y: 1.45, z: 3.43 };   // the mission's note, pinned inside by the door (a tap offers it)
 const OWL = { x: -1.5, y: 2.6, z: 0.4 }, HOLE = { x: 2.0, z: -3.5 }, HINGE = { x: -4.0, z: 2.8 };
 const BEAM_LAND = { x: 1.3, y: 0.25, z: -0.2 }, R_GET = 1.3;
 const _o = new Object3D(), _v = new Vector3(), _w = new Vector3();
@@ -52,7 +53,9 @@ function coinMeshes(n) {
 export function attachLife(R) {
   const S = R.life = { T: 0, coins: COINS.filter(c => c[1] === R.floor).map(c => ({ k: c[0], x: c[2], y: c[3], z: c[4], how: c[5], fall: 0, down: false })), owl: null, mouse: null, doorK: 0, doorOn: false, peekT: 5, hootT: 6, said: {} };
   const cm = coinMeshes(Math.max(1, S.coins.length)); R.g.add(cm.im, cm.gl); S.cm = cm;
-  if (R.floor === 'ground') { S.owl = owlMesh(); S.owl.g.position.set(OWL.x, OWL.y, OWL.z); R.g.add(S.owl.g); addAccio(R, S); }
+  if (R.floor === 'ground') { const t = document.createElement('canvas'); t.width = 96; t.height = 120; const x = t.getContext('2d'); x.fillStyle = '#e8dcb8'; x.fillRect(6, 6, 84, 108); x.fillStyle = '#7a5a3a'; for (let i = 0; i < 6; i++) x.fillRect(16, 26 + i * 13, 64 - (i % 3) * 12, 4); x.fillStyle = '#b03030'; x.beginPath(); x.arc(48, 14, 6, 0, 7); x.fill();
+    const tex = new CanvasTexture(t); tex.colorSpace = SRGBColorSpace; const n = new Mesh(new PlaneGeometry(0.32, 0.4), new MeshBasicMaterial({ map: tex })); n.position.set(NOTE.x, NOTE.y, NOTE.z); n.rotation.y = Math.PI; n.name = 'sk-note'; n.raycast = () => {}; R.g.add(n);
+    S.owl = owlMesh(); S.owl.g.position.set(OWL.x, OWL.y, OWL.z); R.g.add(S.owl.g); addAccio(R, S); }
   else { S.mouse = mouseMesh(); S.mouse.position.set(HOLE.x, 0, HOLE.z + 0.02); S.mouse.visible = false; R.g.add(S.mouse); }
   R.onModel = (R2) => { S.door = R2.model.getObjectByName('Shack_Upper_Door') || null; };
   installTap();
@@ -120,6 +123,7 @@ export function tapAt(R, x, y) {
   for (const q of S.coins) { if (has(q.k) || (q.k === 'closet' && S.doorK < 0.6)) continue; if (near(_v.set(q.x, y0 + q.y, q.z)) < rad) {
     L.taps++; if (q.k === 'beam' && !q.down) { L.beamTaps++; if (L.beamTaps >= 2) drop(q); else sayHarry(SK.beam); return 'beam'; }
     if (Math.hypot(p.x - q.x, p.z - q.z) < 3.2) { collect(R, q); return q.k; } return null; } }
+  if (R.floor === 'ground' && near(_v.set(NOTE.x, y0 + NOTE.y, NOTE.z)) < rad) { L.taps++; L.note = (L.note || 0) + 1; try { const A = G().adventures; if (A && !A.state().quest) A.start('shack-secrets'); } catch { /* ok */ } return 'note'; }
   if (S.owl && near(_v.set(OWL.x, y0 + OWL.y + 0.3, OWL.z)) < rad) { L.taps++; sayAt(OWL.x, y0 + OWL.y + 0.8, OWL.z, SK.owlHi, 2.8); return 'owl'; }
   return null;
 }

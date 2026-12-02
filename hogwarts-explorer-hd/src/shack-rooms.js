@@ -97,6 +97,7 @@ function tick(R, dt) {
   try { tickLight(R, dt); } catch (e) { warn('light tick', e); }
   try { tickLife(R, dt, busy); } catch (e) { warn('life tick', e); }
   for (const h of SKR.hooks) { try { h(R, dt, busy); } catch (e) { warn('hook', e); } }
+  const q = skQuest(); if (q !== R.qOn) { R.qOn = q; dropBtns(R); }   // (the quest's bar sits at the top: the buttons move below it)
   if (R.floor === 'ground') {
     if (!busy && !R.btn) R.btn = button('skOut', SK.out, 'top', () => toHill()); else if (busy && R.btn) { R.btn.remove(); R.btn = null; }
     if (trig(R, 'out', OUT_SPOT, p, busy)) { toHill(); return; }
@@ -117,7 +118,7 @@ function stairBtn(R, busy, s, label, fn) {
 function button(id, label, where, fn) {
   const old = document.getElementById(id); if (old) old.remove();
   const ph = innerWidth < 560, b = document.createElement('button'); b.id = id; b.textContent = label; b.setAttribute('aria-label', label);
-  const top = where === 'top' ? (ph ? 124 : 10) : (ph ? 196 : 84);
+  const top = (where === 'top' ? (ph ? 124 : 10) : (ph ? 196 : 84)) + (skQuest() ? 92 : 0);
   b.style.cssText = `position:fixed;left:50%;transform:translateX(-50%);top:calc(${top}px + env(safe-area-inset-top));z-index:15;padding:12px 24px;min-height:60px;border-radius:28px;border:3px solid #ffd76a;background:${where === 'top' ? 'rgba(40,60,120,.9)' : 'rgba(150,70,20,.94)'};color:#fff3c8;font:bold ${ph ? 21 : 26}px ${FONT};cursor:pointer;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap`;
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
   b.addEventListener('click', (e) => { e.stopPropagation(); if (!skBusy()) fn(); });
