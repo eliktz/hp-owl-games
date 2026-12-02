@@ -2,7 +2,7 @@
 // while the b3-map quest or any other quest runs; SWEET_SPOTS, the quest sweets and the free +5 are untouched). Tapping the
 // counter (not a free sweet lying on it: that stays the sweet game's tap) or the "🍬 לקנות ממתקים" button opens the shared shop
 // panel, title "הדובשנרייה", 0.3 s after the touch (the touch's own click must never land on a tile). The button is DOM (0 draw
-// calls): iPad at the top middle, phone low on the left (bottom 312 px, x 78..278: below the box x 56..260, y 170..410 where the
+// calls): iPad low in the middle above the camera row, phone low on the left (bottom 312 px, x 78..278: below the box x 56..260, y 170..410 where the
 // lens frames the counter); shown while Harry is within 4.5 m of the counter. Bought sweets go to the backpack (used up, ×1..×3).
 // Debug: window.HPHoneyCounter.state() / open().
 import { Vector3 } from 'three';
@@ -39,10 +39,10 @@ export function honeyOpen(src = 'debug') {
 }
 function css() {
   if (S.css) return; S.css = true; const st = document.createElement('style');
-  st.textContent = `#hcBuy{position:fixed;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));z-index:15;display:none;min-height:64px;padding:12px 26px;border-radius:32px;
+  st.textContent = `#hcBuy{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:15;display:none;min-height:64px;padding:12px 26px;border-radius:32px;
     border:3px solid #ffd76a;background:rgba(176,52,110,.96);color:#fff6d8;font:bold 26px ${FONT};cursor:pointer;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap;direction:rtl}
   #hcBuy.on{display:block}
-  @media (max-width:700px){#hcBuy{top:auto;transform:none;bottom:calc(312px + env(safe-area-inset-bottom));left:calc(78px + env(safe-area-inset-left));width:200px;font-size:20px;min-height:60px;padding:6px 10px;white-space:normal}}`;
+  @media (max-width:700px){#hcBuy{transform:none;bottom:calc(312px + env(safe-area-inset-bottom));left:calc(78px + env(safe-area-inset-left));width:200px;font-size:20px;min-height:60px;padding:6px 10px;white-space:normal}}`;
   document.head.appendChild(st);
 }
 function button() {

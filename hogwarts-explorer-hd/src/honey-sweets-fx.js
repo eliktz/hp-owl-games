@@ -15,8 +15,10 @@ const E = { cheeks: null, cheeksT: 0, hops: 0, hopT: 0, hopsDone: 0, puffs: 0, p
 const shown = () => { const g = G(), c = document.body.classList; return !!(g && g.player.model.visible && !g.takeover && !c.contains('inSpell') && !c.contains('inMatch') && !c.contains('inFloo')); };
 const yawOf = () => { const pl = G().player; return pl.model ? pl.model.rotation.y : pl.yaw; };
 
+// the lens swings round to his face (cheeks and puffs are on his face: from behind they would not show); walls shorten the arm as always
+function faceLens() { try { const C = G().player.cam; C.yaw = yawOf() + 0.5; C.pitch = 0.16; C.dist = 2.6; C.curDist = 2.6; C.userControlled = true; C.idle = 0; } catch { /* ok */ } }
 export function eatSweet(kind) {
-  sfx('munch');
+  sfx('munch'); if (kind !== 'hop') faceLens();
   if (kind === 'cheeks') {
     if (!E.cheeks) { const m = new Mesh(merge([-1, 1].map(s => paint(place(new SphereGeometry(0.045, 10, 6), s * 0.09, 0, 0, 0, 0, 0, 1, 0.65, 0.35), 0xf07a90))), new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true, opacity: 0.85 }));
       m.name = 'bag-cheeks'; m.raycast = () => {}; m.frustumCulled = false; m.visible = false; G().scene.add(m); E.cheeks = m; }
