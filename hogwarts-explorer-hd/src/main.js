@@ -46,6 +46,7 @@ import { WZ } from './weasley-words.js';   // (weasleys1) the room label
 import { initHiddenCoins } from './hidden-coins.js';
 import { createDogFree } from './dog-free.js';
 import { createTimeTurnerFree } from './timeturner-free.js';
+import { createLakePath } from './lake-path.js';   // (lakepath1) walking to the lake: posts, glow lights, the trail button
 import { kitStats } from './interior-kit.js';
 import { FLOOR_Y } from './rooms.js';
 
@@ -327,6 +328,11 @@ async function boot() {
   try { wallet = initWallet({ hooks }); } catch (e) { console.warn('[wallet] disabled -', e && e.message || e); }
   try { if (wallet) initBackpack({ hooks }); } catch (e) { console.warn('[backpack] disabled -', e && e.message || e); }
   try { if (wallet) initHiddenCoins({ hooks, scene, interiors, player, heightAt }); } catch (e) { console.warn('[hidden-coins] disabled -', e && e.message || e); }
+  let lakePath = null;   // (lakepath1) walking to the lake without the map (lake-path.js): any failure -> simply the plain footpath
+  try {
+    if (nature) { lakePath = createLakePath({ scene, camera, player, interiors, fun, nature, heightAt, colliders, registerOutdoor: (o) => outdoorRoots.push(o), tier: () => quality.tier, env });
+      hooks.push((dt) => { try { lakePath.update(dt); } catch (e) { if (!lakePath.err) console.warn('[lakepath] update failed -', e && e.message || e); lakePath.err = (lakePath.err || 0) + 1; } }); }
+  } catch (e) { console.warn('[lakepath] disabled -', e && e.message || e); lakePath = null; }
   let dog = null;   // book 3: Sirius the big black dog in free play by the hut (dog-free.js): any failure -> simply no dog
   try {
     dog = createDogFree({ scene, camera, player, interiors, fun, freecast, lessons, isModal: () => modal, isTakeover: () => !!takeover,
@@ -432,6 +438,7 @@ async function boot() {
     get shack() { return window.__shackApi || null; },   // (shack1) the Shrieking Shack: hill, two floors, life, mission
     get honeyInt() { return window.__honeyIntApi || null; },   // honeydukes-interior.js: state() -> { interior: 'model' | 'fallback' | 'loading', tris, draws, shellShown }   // hogsmeade-street.js: state() doorW() shopDoorW() farW() start() home() side()
     get timeturner() { return timeturner ? timeturner.api : null; },   // timeturner-free.js: state() spin() hold(on) path()
+    get lakePath() { return lakePath ? lakePath.api : null; },   // (lakepath1) lake-path.js: state() signs() way() trail(on) resetSession()
     get nature() { return nature; },   // grounds-nature.js: .stats() (trees per kind, draw calls, colliders, tri budget), .keepOuts, .counts, .jetty
     give(type, n) { quests.bonus(n || 1); }, cheer() {},
     registerOutdoor: (o) => outdoorRoots.push(o),
