@@ -15,10 +15,11 @@ import { buildSigns, buildLights } from './lake-path-build.js';
 import { LP, PAY_WALK } from './lake-path-words.js';
 
 const FONT = "'Rubik','Arial Hebrew','Noto Sans Hebrew','Heebo',Arial,sans-serif";
-const BRANCH = [-12, 45];
+const BRANCH = [-12, 45], LAKE_C = [-90, -10];
 // post bases (nudged clear of the path ribbon, colliders, star / letter spots and quest props); boards: [label, 'ahead' | 'back' | 'glass']
 export const POSTS = [
-  { id: 'a', x: -4.5, z: 43.4, boards: [['toLake', 'ahead']] },                              // by the courtyard, seen from the approach
+  { id: 'a', x: -3.7, z: 54.2, from: [0, 60], to: [-14, 50], boards: [['toLake', 'ahead']] },                              // (art director, 2 Dec) 7 m from the spawn (0, 60), in the spawn camera's view
+  { id: 'a2', x: -4.5, z: 43.4, from: [-0.5, 50], boards: [['toLake', 'ahead']] },                             // by the courtyard, where the lantern stones start
   { id: 'b', x: -12.6, z: 42.7, boards: [['toLake', 'ahead'], ['toGlass', 'glass']] },        // the branch from the glasshouse path
   { id: 'c', x: -43.2, z: 27.4, boards: [['toLake', 'ahead'], ['toCastle', 'back']] },        // the bend
   { id: 'd', x: -46.0, z: 2.2, boards: [['lake', 'ahead'], ['toCastle', 'back']] },           // the shore
@@ -44,12 +45,22 @@ export function createLakePath({ scene, camera, player, interiors, fun, nature, 
   // ---- the posts: boards point along the way (ahead / back) or down the glasshouse path ----
   const signs = POSTS.map(p => {
     const n = nearest(p.x, p.z);
+    // the walker's heading when coming up to the post (towards the lake; the 'back' boards: coming from the lake)
+    const tg = at(n.s + 1), tb = at(n.s - 1), V = p.from ? unit(p.x - p.from[0], p.z - p.from[1]) : unit(tg[0] - tb[0], tg[1] - tb[1]);
     const boards = p.boards.map(([k, how]) => {
       let t;
-      if (how === 'glass') t = glass[Math.min(glass.length - 1, cut + 7)];
-      else if (k === 'lake') t = at(L);   // the shore post points at the jetty
+      if (p.to) t = p.to;
+      else if (how === 'glass') t = glass[Math.min(glass.length - 1, cut + 7)];
+      else if (k === 'lake') t = [LAKE_C[0], LAKE_C[1]];   // the shore post points at the water
       else t = at(n.s + (how === 'ahead' ? 7 : -7));
-      const [dx, dz] = unit(t[0] - p.x, t[1] - p.z); return { k, dx, dz };
+      let [dx, dz] = unit(t[0] - p.x, t[1] - p.z);
+      // (art director, 2 Dec) a board seen end-on cannot be read: keep it >= 50 degrees off the walker's line of sight,
+      // turned towards the side the goal really lies on (the arrow then points that way on screen)
+      const vx = how === 'back' ? -V[0] : V[0], vz = how === 'back' ? -V[1] : V[1];
+      let th = Math.atan2(vx * dz - vz * dx, vx * dx + vz * dz); const sg = th < 0 ? -1 : 1, MIN = 50 * Math.PI / 180;
+      if (Math.abs(th) < MIN) th = sg * MIN; else if (Math.abs(th) > Math.PI - MIN) th = sg * (Math.PI - MIN);
+      [dx, dz] = unit(vx * Math.cos(th) - vz * Math.sin(th), vx * Math.sin(th) + vz * Math.cos(th));
+      return { k, dx, dz };
     });
     return { id: p.id, x: p.x, z: p.z, y: groundAt(p.x, p.z), boards, s: n.s };
   });
@@ -126,7 +137,7 @@ export function createLakePath({ scene, camera, player, interiors, fun, nature, 
     st.T += dt; const inside = !!interiors.active, low = tier() === 'low';
     // the lights: a slow twinkle and a wave running down the way every 6 s (HIGH / MEDIUM); brighter at dusk and night
     if (!inside) {
-      const tm = env && env.time, k0 = tm === 'night' ? 1.15 : tm === 'dusk' ? 1.0 : 0.8;
+      const tm = env && env.time, k0 = tm === 'night' ? 0.95 : tm === 'dusk' ? 0.85 : 1.1;
       st.wave = ((st.T % 6) / 6) * (L + 30) - 15;
       const ps = st.trail ? nearest(player.pos.x, player.pos.z).s : -99;
       if (!low || st.lowSet !== k0) {
@@ -138,6 +149,12 @@ export function createLakePath({ scene, camera, player, interiors, fun, nature, 
         }
         LG.im.instanceColor.needsUpdate = true; st.lowSet = low ? k0 : null;
       }
+      if (!low) {   // (art director, 2 Dec) cap the near cards' size on screen: shrink within 6 m of the lens
+        const cp = camera.position;
+        for (let i = 0; i < lights.length; i++) { const l = lights[i], d = Math.hypot(l.x - cp.x, l.y - cp.y, l.z - cp.z), sc = (l.lamp ? 0.85 : 1) * Math.max(0.3, Math.min(1, d / 8));
+          if (Math.abs(sc - (l.sc || 0)) < 0.02) continue; l.sc = sc; o.position.set(l.x, l.y, l.z); o.rotation.set(0, (i * 1.7) % 3.14, 0); o.scale.setScalar(sc); o.updateMatrix(); LG.im.setMatrixAt(i, o.matrix); st.mDirty = true; }
+        if (st.mDirty) { LG.im.instanceMatrix.needsUpdate = true; st.mDirty = false; }
+      }
       SG.mat.emissiveIntensity = tm === 'night' ? 0.5 : tm === 'dusk' ? 0.4 : 0.22;
     }
     const p = player.pos, b = busy(); st.busy = b;
@@ -146,7 +163,7 @@ export function createLakePath({ scene, camera, player, interiors, fun, nature, 
     st.lastPos = { x: p.x, z: p.z };
     if (inside) { show(null); return; }
     const n = nearest(p.x, p.z);
-    if (n.d < 8 && n.s < L - 40) st.walked = true;
+    if (n.d < 8 && n.s < L - 34) st.walked = true;
     const dShore = Math.hypot(p.x - SHORE.x, p.z - SHORE.z);
     if (!st.arrived && st.walked && dShore < SHORE.r && !b) arrive();
     if (st.trail && (n.d > 25 || dShore < SHORE.r)) st.trail = false;

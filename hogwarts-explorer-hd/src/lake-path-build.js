@@ -11,7 +11,7 @@ import { signBoard, signText } from './hogsmeade-signs.js';
 import { softTex } from './adventure-b3-map-build.js';
 import { LP } from './lake-path-words.js';
 
-const AW = 1024, AH = 1024, CW = 512, CH = 132;
+const AW = 1024, AH = 1024, CW = 512, CH = 144;
 export const LABELS = ['toLake', 'lake', 'toCastle', 'toGlass'];
 const ICON = { toLake: 'wave', lake: 'wave', toCastle: 'castle', toGlass: 'leaf' };
 // cell of label k, arrow side (0 = right, 1 = left): label rows 0..3, columns = side
@@ -35,10 +35,10 @@ function icon(x, kind, cx, cy, s) {
   x.restore();
 }
 function arrow(x, r, right) {
-  const ay = r.y + r.h / 2, tip = right ? r.x + r.w - 26 : r.x + 26, d = right ? -1 : 1;
+  const ay = r.y + r.h / 2, tip = right ? r.x + r.w - 22 : r.x + 22, d = right ? -1 : 1;
   x.fillStyle = '#ffd76a'; x.strokeStyle = 'rgba(30,16,10,.75)'; x.lineWidth = 3; x.beginPath();
-  x.moveTo(tip, ay); x.lineTo(tip + d * 62, ay - 42); x.lineTo(tip + d * 62, ay - 17); x.lineTo(tip + d * 112, ay - 17);
-  x.lineTo(tip + d * 112, ay + 17); x.lineTo(tip + d * 62, ay + 17); x.lineTo(tip + d * 62, ay + 42); x.closePath(); x.fill(); x.stroke();
+  x.lineWidth = 4; x.moveTo(tip, ay); x.lineTo(tip + d * 56, ay - 50); x.lineTo(tip + d * 56, ay - 20); x.lineTo(tip + d * 96, ay - 20);
+  x.lineTo(tip + d * 96, ay + 20); x.lineTo(tip + d * 56, ay + 20); x.lineTo(tip + d * 56, ay + 50); x.closePath(); x.fill(); x.stroke();
 }
 let _atlas = null;
 export function signAtlas() {
@@ -49,8 +49,9 @@ export function signAtlas() {
     for (const side of [0, 1]) {
       const r = cell(k, side); signBoard(x, r, '#5a4434', '#46342a', 21 + i * 2 + side); arrow(x, r, side === 0);
       // text in the middle, the icon on the side away from the arrow
-      const ix = side === 0 ? r.x + 66 : r.x + r.w - 66, tx = side === 0 ? r.x + 120 + (r.w - 260) / 2 : r.x + 140 + (r.w - 260) / 2;
-      icon(x, ICON[k], ix, r.y + r.h / 2, 46); signText(x, words, tx, r.y + r.h / 2 + 4, r.w - 290, 70);
+      // (art director, 2 Dec) big bold cream lettering, a big icon and arrow: icon 64 px | text ~300 px | arrow 100 px
+      const ix = side === 0 ? r.x + 58 : r.x + r.w - 58, tx = side === 0 ? r.x + 100 + (r.w - 220) / 2 : r.x + 120 + (r.w - 220) / 2;
+      icon(x, ICON[k], ix, r.y + r.h / 2, 54); signText(x, words, tx, r.y + r.h / 2 + 5, r.w - 226, 92, '#fff0c4');
     }
   });
   let r = PATCH.wood; { const g = x.createLinearGradient(r.x, r.y, r.x + r.w, r.y); g.addColorStop(0, '#5a4636'); g.addColorStop(1, '#4a3828'); x.fillStyle = g; x.fillRect(r.x, r.y, r.w, r.h);
@@ -64,7 +65,7 @@ export function signAtlas() {
 const _m = new Matrix4(), _q = new Quaternion(), _e = new Euler(), _v = new Vector3(), _s = new Vector3(1, 1, 1);
 function uvTo(g, r, pad = 3) { const uv = g.attributes.uv; const u0 = (r.x + pad) / AW, u1 = (r.x + r.w - pad) / AW, v0 = 1 - (r.y + r.h - pad) / AH, v1 = 1 - (r.y + pad) / AH; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); return g; }
 const put = (g, x, y, z, ry = 0) => g.applyMatrix4(_m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, ry, 0)), _s));
-export const BOARD = { w: 1.4, h: 0.36, d: 0.06, post: 0.13, top: 2.15 };
+export const BOARD = { w: 1.5, h: 0.42, d: 0.06, post: 0.14, top: 2.6 };   // (art director, 2 Dec) ~1.6x the first boards
 // signs: [{ x, z, y, boards: [{ k, dx, dz }] }] (dx, dz: the unit pointing direction); stones: [{ x, z, y }]
 // returns { geo, faces } (faces: per sign, per board: the board centre, its pointing direction, the two face normals)
 export function signGeometry(signs, stones) {
@@ -74,7 +75,7 @@ export function signGeometry(signs, stones) {
     parts.push(put(uvTo(new BoxGeometry(B.post, B.top + 0.2, B.post), PATCH.wood), s.x, s.y + (B.top + 0.2) / 2 - 0.2, s.z));
     parts.push(put(uvTo(new BoxGeometry(B.post * 1.5, 0.08, B.post * 1.5), PATCH.wood), s.x, s.y + B.top + 0.02, s.z));   // a little cap
     s.boards.forEach((b, i) => {
-      const ry = Math.atan2(-b.dz, b.dx), cx = s.x + b.dx * (B.w / 2 + B.post / 2), cz = s.z + b.dz * (B.w / 2 + B.post / 2), cy = s.y + B.top - 0.22 - i * 0.44;
+      const ry = Math.atan2(-b.dz, b.dx), cx = s.x + b.dx * (B.w / 2 + B.post / 2), cz = s.z + b.dz * (B.w / 2 + B.post / 2), cy = s.y + B.top - 0.25 - i * 0.5;
       parts.push(put(uvTo(new BoxGeometry(B.w, B.h, B.d), PATCH.wood), cx, cy, cz, ry));
       const nx = Math.sin(ry), nz = Math.cos(ry), off = B.d / 2 + 0.004;
       parts.push(put(uvTo(new PlaneGeometry(B.w * 0.98, B.h * 0.94), cell(b.k, 0)), cx + nx * off, cy, cz + nz * off, ry));
@@ -101,10 +102,10 @@ export function buildSigns(signs, stones) {
 
 // one glow light: a soft flat card on the ground (dimmer) + a small crossed sparkle floating above it
 export function lightGeometry() {
-  const ground = new PlaneGeometry(1.15, 1.15).rotateX(-Math.PI / 2).translate(0, 0.07, 0);
-  const a = new PlaneGeometry(0.34, 0.34).translate(0, 0.42, 0), b = new PlaneGeometry(0.34, 0.34).rotateY(Math.PI / 2).translate(0, 0.42, 0);
+  const ground = new PlaneGeometry(0.95, 0.95).rotateX(-Math.PI / 2).translate(0, 0.07, 0);
+  const a = new PlaneGeometry(0.4, 0.4).translate(0, 0.45, 0), b = new PlaneGeometry(0.4, 0.4).rotateY(Math.PI / 2).translate(0, 0.45, 0);
   const parts = [ground, a, b].map(g => g.toNonIndexed());
-  parts.forEach((g, i) => { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(i === 0 ? 0.55 : 1.0); g.setAttribute('color', new BufferAttribute(c, 3)); });
+  parts.forEach((g, i) => { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(i === 0 ? 0.32 : 1.0); g.setAttribute('color', new BufferAttribute(c, 3)); });
   return mergeGeometries(parts, false);
 }
 export function buildLights(n) {
