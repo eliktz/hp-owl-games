@@ -33,22 +33,27 @@ export function usePopper() {
   try { window.HPFun.confetti(['🎉', '🎊', '✨', '⭐'], 26); window.HPFun.sfx.tada && window.HPFun.sfx.tada(); } catch { /* ok */ }
   T.hatT = HAT_S; return true;
 }
-// the top goes down where the child can see and tap it: a free spot round Harry that shows inside the clear screen box
-// (phone: left of the button column, above the bottom row), else just in front of him
-export function useTop() {
-  build(); T.uses.top++; const g = G(), pl = g.player, p = pl.pos, B = thingBox(), c = g.adventures && g.adventures._ctx;
+// a ground toy goes down where the child can see and tap it: a free spot round Harry that shows inside the clear screen box
+// (phone: left of the button column, above the bottom row), else just in front of him. (galleons2: shared by the ball and the box)
+export function groundSpot(radii = [1.0, 1.4, 1.8], pad = 0.25) {
+  const g = G(), pl = g.player, p = pl.pos, B = thingBox(), c = g.adventures && g.adventures._ctx;
   let best = null, bs = -1e9;
-  for (let k = 0; k < 12; k++) for (const r of [1.0, 1.4, 1.8]) {
+  for (let k = 0; k < 12; k++) for (const r of radii) {
     const a = pl.yaw + k * Math.PI / 6, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
-    try { if (pl._blocked(x, z, 0.25)) continue; } catch { /* ok */ }
+    try { if (pl._blocked(x, z, pad)) continue; } catch { /* ok */ }
     let sc = -k * 0.01 - r * 5;
     if (c) { const q = c.screen(_w.set(x, p.y + 0.15, z), { x: 0, y: 0, on: false }); if (!q.on) continue; const inB = q.x >= B.x0 && q.x <= B.x1 && q.y >= B.y0 && q.y <= B.y1 + 60; sc += (inB ? 1000 : 0) - Math.hypot(q.x - B.ix, q.y - (B.iy + 120)) * 0.5; }
     if (sc > bs) { bs = sc; best = { x, z }; }
   }
   if (!best) best = { x: p.x + Math.sin(pl.yaw) * 0.95, z: p.z + Math.cos(pl.yaw) * 0.95 };
-  let y = p.y; try { if (!g.interiors.active) y = g.heightAt(best.x, best.z); } catch { /* ok */ }
-  T.topAt = new Vector3(best.x, y, best.z); T.topRoom = room(); T.topLife = TOP_KEEP; spinTop(); return true;
+  return new Vector3(best.x, floorY(best.x, best.z), best.z);
 }
+export function floorY(x, z) { const g = G(); try { if (!g.interiors.active && g.player.heightAt) return g.player.heightAt(x, z); } catch { /* ok */ } return g.player.pos.y; }
+export function useTop() {
+  build(); T.uses.top++; T.topAt = groundSpot(); T.topRoom = room(); T.topLife = TOP_KEEP; spinTop(); return true;
+}
+// (galleons2) one ground toy at a time: the ball or the box going down puts the top away
+export function putAwayTop() { if (!T.topAt) return false; T.topAt = null; T.topT = -1; if (T.top) T.top.visible = false; return true; }
 export function spinTop() { if (!T.topAt) return false; T.topT = 0; T.top.visible = true; try { window.HPFun.sfx.tink && window.HPFun.sfx.tink(2); } catch { /* ok */ } return true; }
 export function wearHat(on) { build(); T.worn = !!on; if (on) T.uses.hat++; return T.worn; }
 export function useBalloon() { build(); T.uses.balloon++; T.balloonT = BALLOON_S; return true; }

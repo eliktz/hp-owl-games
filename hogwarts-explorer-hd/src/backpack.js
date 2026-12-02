@@ -1,11 +1,16 @@
 // Galleons piece 1: the backpack 🎒 (briefs/2026-11-28-galleons-decisions.md). A round button (iPad: beside 📖; between 561 and
 // 900 px wide: beside 📜; phone portrait: the left column above the camera buttons) and the coin pill open a panel: big
 // pictures, Hebrew names, counts ("×3"), the coin total on top. An item: "להשתמש" (popper, top, balloon) / "ללבוש" / "להוריד"
-// (the party hat); used-up things count down. Things for piece 2 show "בקרוב אפשר לשחק בזה". While a quest, a lesson, a
+// (the party hat); used-up things count down. (galleons2) The ball, the trick wand (armed: "מוכן! הטיל קסם 🌸"), the surprise box
+// ("לשים") and the three Honeydukes sweets; the top, the ball and the box share one ground slot (backpack-toys2.js). While a quest, a lesson, a
 // course, Quidditch or the Floo runs the panel can be looked at, nothing can be used. Debug: __game.backpack.
-import { W, ITEM, ZONKO } from './galleons-words.js';
+import { W, ITEM, ZONKO, HONEY } from './galleons-words.js';
 import { icon } from './galleons-icons.js';
 import { usePopper, useTop, wearHat, useBalloon, tickToys, tapTop, toysState, topScreen } from './backpack-toys.js';
+import { useBall, putBox, slotTake, tapToys2, tickToys2, toys2State, toys2Screens } from './backpack-toys2.js';
+import { armWand, armed, tickWand, wandState } from './trick-wand.js';
+import { eatSweet, tickSweets, sweetsState } from './honey-sweets-fx.js';
+import { initHoneyCounter } from './honey-counter.js';
 import { WZ_ITEMS, isWz } from './weasley-words.js';   // (weasleys1) Fred and George's items
 import { useWz, wzLabel, tickWz, wzState } from './weasley-items2.js';   // (tickWz restores the pet / the colour hat on its first frame)
 
@@ -50,7 +55,7 @@ function build() {
   d.querySelector('.x').addEventListener('click', () => close()); d.addEventListener('click', (e) => { if (e.target === d) close(); });
   document.body.appendChild(d); S.el = d;
 }
-const list = () => { const inv = H() ? H().items() : {}; return [...ZONKO, ...WZ_ITEMS].filter(i => inv[i.id] > 0).map(i => ({ ...i, n: inv[i.id] })); };
+const list = () => { const inv = H() ? H().items() : {}; return [...ZONKO, ...HONEY, ...WZ_ITEMS].filter(i => inv[i.id] > 0).map(i => ({ ...i, n: inv[i.id] })); };
 function render() {
   const d = S.el; d.querySelector('.have').textContent = W.pill(H() ? H().coins() : 0);
   const g = d.querySelector('.grid'), L = list(); g.innerHTML = '';
@@ -60,8 +65,9 @@ function render() {
   const a = d.querySelector('.act'); a.innerHTML = '';
   const it = S.sel && L.find(i => i.id === S.sel); if (!it) return;
   if (!it.play) { a.innerHTML = '<div class="msg">' + W.soon + '</div>'; return; }
+  if (it.id === 'wand' && armed()) { a.innerHTML = '<div class="msg">' + W.wandReady + '</div>'; return; }
   const busy = bagBusy(), btn = document.createElement('button');
-  btn.textContent = isWz(it.id) ? wzLabel(it.id) : it.wear ? (H().worn(it.id) ? W.takeOff : W.wear) : W.use; btn.disabled = busy; btn.addEventListener('click', () => use(it.id)); a.appendChild(btn);
+  btn.textContent = isWz(it.id) ? wzLabel(it.id) : it.id === 'box' ? W.put : it.wear ? (H().worn(it.id) ? W.takeOff : W.wear) : W.use; btn.disabled = busy; btn.addEventListener('click', () => use(it.id)); a.appendChild(btn);
   if (busy) { const m = document.createElement('div'); m.className = 'msg'; m.textContent = W.bagBusy; a.appendChild(m); }
 }
 function select(id) { S.sel = id; render(); return id; }
@@ -73,7 +79,11 @@ export function use(id) {
   if (bagBusy()) { S.refused++; return false; }
   if (id === 'popper') { if (!H().useUp('popper')) return false; usePopper(); }
   else if (id === 'balloon') { if (!H().useUp('balloon')) return false; useBalloon(); }
-  else if (id === 'top') useTop();
+  else if (id === 'top') { slotTake('top'); useTop(); }
+  else if (id === 'ball') { if (!useBall()) return false; }
+  else if (id === 'box') { if (!putBox()) return false; }
+  else if (id === 'wand') { if (!armWand()) return false; if (S.open) render(); S.used.push(id); return 'armed'; }
+  else if (it.fx && HONEY.includes(it)) { if (!H().useUp(id)) return false; eatSweet(it.fx); }
   else if (id === 'hat') { const on = !H().worn('hat'); H().worn('hat', on); wearHat(on); if (S.open) render(); S.used.push(id); return on ? 'on' : 'off'; }
   S.used.push(id); close(); return true;
 }
@@ -83,10 +93,11 @@ export function initBackpack({ hooks }) {
   const view = document.getElementById('view'); let down = null;
   if (view) {
     view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
-    view.addEventListener('pointerup', (e) => { const d0 = down; down = null; try { if (d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 18 && performance.now() - d0.t < 900) tapTop(e.clientX, e.clientY); } catch { /* never break the game's taps */ } }, { passive: true });
+    view.addEventListener('pointerup', (e) => { const d0 = down; down = null; try { if (d0 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 18 && performance.now() - d0.t < 900) { if (!tapToys2(e.clientX, e.clientY)) tapTop(e.clientX, e.clientY); } } catch { /* never break the game's taps */ } }, { passive: true });
   }
-  hooks.push((dt) => { try { tickToys(dt); } catch { /* ok */ } try { tickWz(dt); } catch { /* ok */ } });
+  try { initHoneyCounter({ hooks }); } catch (e) { console.warn('[honey-counter] disabled -', e && e.message || e); }
+  hooks.push((dt) => { try { tickToys(dt); } catch { /* ok */ } try { tickWz(dt); } catch { /* ok */ } try { tickToys2(dt); } catch { /* ok */ } try { tickWand(dt); } catch { /* ok */ } try { tickSweets(dt); } catch { /* ok */ } });
   window.HPBackpack = { open, close, use, api: API };
 }
-const API = { state: () => ({ open: S.open, sel: S.sel, items: list().map(i => ({ id: i.id, n: i.n })), used: S.used.slice(), opens: S.opens, refused: S.refused, busy: bagBusy(), ...toysState(), wz: wzState(),
-  btn: S.btn ? getComputedStyle(S.btn).display !== 'none' : false }), open, close, use, select: (id) => (S.open ? select(id) : null), topScreen };
+const API = { state: () => ({ open: S.open, sel: S.sel, items: list().map(i => ({ id: i.id, n: i.n })), used: S.used.slice(), opens: S.opens, refused: S.refused, busy: bagBusy(), ...toysState(), ...toys2State(), wand: wandState(), sweets: sweetsState(), wz: wzState(),
+  btn: S.btn ? getComputedStyle(S.btn).display !== 'none' : false }), open, close, use, select: (id) => (S.open ? select(id) : null), topScreen, screens: toys2Screens };

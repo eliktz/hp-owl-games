@@ -275,6 +275,9 @@ export function createDogFree({ scene, camera, player, interiors, fun, freecast,
       if (D.rest > 0) { D.rest -= dt; if (D.rest <= 0) D.throwsLeft = THROWS; }
       if (dp > LEAVE_R) { D.nearT += dt; if (D.nearT > 3) { D.nearT = 0; D.mode = 'trot'; nearestSpot(); D.t = 0; } }
       else { D.nearT = 0; if (dp > 3.2 && D.t > 1.5) { D.mode = 'come'; D.t = 0; } }
+    } else if (D.mode === 'toy') {   // (galleons2) Harry's own bouncy ball from the backpack: run to it, sit and wag, then back by Harry
+      const at = moveTo(D.tx, D.tz, 3.6, dt, 0.9);
+      if (!at && D.t < 6) play('Run', 0.25, 0.85); else { if (!D.wagT) { D.wagT = D.t; woof(fun, 1); } play('Sit_Wag', 0.3); faceHarry(dt * 0.3); if (D.t - D.wagT > 3) { D.wagT = 0; D.mode = 'withHarry'; D.t = 0; } }
     } else if (D.mode === 'fetch') {
       play('Run', 0.25, 1);
       if (D.ballFly) { D.bvy -= 9.8 * dt; D.bx += D.bvx * dt; D.by += D.bvy * dt; D.bz += D.bvz * dt; const g = groundAt(D.bx, D.bz) + 0.11; if (D.by <= g && D.bvy < 0) { D.by = g; D.ballFly = false; sfx('boing'); } D.ball.position.set(D.bx, D.by, D.bz); }
@@ -314,6 +317,7 @@ export function createDogFree({ scene, camera, player, interiors, fun, freecast,
   }
   const api = {
     state, tap: () => tapDog(), ball: () => throwBall(), come: () => come(),
+    chase: (x, z) => { if (!ready() || D.mode === 'fetch' || D.mode === 'return' || D.ballOn) return false; D.mode = 'toy'; D.tx = x; D.tz = z; D.t = 0; D.wagT = 0; log.chases = (log.chases || 0) + 1; return true; },   // (galleons2) backpack-toys2.js
     hold: (on = true) => { debugHold = !!on; return debugHold; },
     spots: () => DOG_SPOTS.map(s => ({ x: s[0], z: s[1], yaw: s[2] })),
     headScreen: () => { if (!D.dog) return null; headW(v1); const s = screen(v1); return { x: Math.round(s.x), y: Math.round(s.y), on: s.on }; },
