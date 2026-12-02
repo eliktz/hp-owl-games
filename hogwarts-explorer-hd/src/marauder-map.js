@@ -9,6 +9,7 @@
 //   * manage: "תם ונשלם הקונדס" (Mischief managed): the ink fades and the parchment closes.
 // Free play: a round 📜 button above the 📖 one opens it (hidden while an adventure, a lesson / course, Quidditch, the Floo
 // or a modal runs). The existing 🗺️ travel map is untouched. Debug: window.__b3mm (state(), feet(), passageScreen(), ...).
+import { SK } from './shack-words.js';   // (shack1)
 import { speak as voiceSpeak } from './voice.js';
 
 const FONT = "'Rubik','Arial Hebrew','Noto Sans Hebrew','Heebo',Arial,sans-serif";
@@ -27,6 +28,7 @@ const ROOMS = {
   hut: { r: [18, 714, 180, 86], t: 'הבקתה של האגריד' },
   paddock: { r: [228, 714, 184, 86], t: 'יצורי הפלא' },
   b3honey: { r: [446, 606, 176, 194], t: 'הדובשנרייה', shop: true },
+  b3shack: { r: [446, 64, 160, 128], t: SK.shack, half: [4, 3.5] },   // (shack1) the Shrieking Shack (both floors + its hill), in the plan's empty north-east corner
 };
 const STATUE = [404, 366];
 const SLOTS = [[0.2, 0.4], [0.5, 0.4], [0.8, 0.4], [0.2, 0.62], [0.5, 0.62], [0.8, 0.62], [0.2, 0.84], [0.5, 0.84], [0.8, 0.84]];   // free spots in a crowded room   // the one-eyed witch in the staircase hall (south-east corner of the hall)
@@ -188,7 +190,7 @@ function readFeet() {
   if (rs && rs.on !== false) for (const id of Object.keys(rs)) { const q = rs[id]; if (!q || !q.place) continue; out.push({ id, place: q.place, x: q.x, z: q.z, local: true, teacher: true }); }
   return out;
 }
-function roomFor(place) { if (place === 'greathall_w') return 'greathall'; return ROOMS[place] ? place : null; }
+function roomFor(place) { if (place === 'greathall_w') return 'greathall'; if (place === 'b3shack2' || place === 'b3shackhill') return 'b3shack'; return ROOMS[place] ? place : null; }
 function spotOf(f, i) {
   const room = roomFor(f.place); if (!room) return null;
   const R = ROOMS[room], [rx, ry, rw, rh] = R.r;

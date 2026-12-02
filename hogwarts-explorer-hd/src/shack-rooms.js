@@ -11,7 +11,7 @@ import { loadModel, modelInfo, MODELS_BASE } from './models.js';
 import { triCount, drawCount, FONT } from './adventure-b3-map-build.js';
 import { F, fallbackGround, fallbackUpper } from './shack-rooms-build.js';
 import { attachLight, tickLight, lightState } from './shack-light.js';
-import { attachLife, tickLife, lifeState } from './shack-life.js';
+import { attachLife, tickLife, lifeState, LIFE, tapAt as lifeTap } from './shack-life.js';
 import { SK } from './shack-words.js';
 
 export const SK_QUEST = 'shack-secrets';
@@ -129,5 +129,6 @@ BUILDERS[UPPER] = build(UPPER, 'upper');
 
 export const SHACK_API = {
   state: () => { const R = ST.cur, on = !!(R && G().interiors.active === R.id); return { room: G().interiors.active, floor: on ? R.floor : null, kind: on ? R.kind : null, failed: ST.failed, draws: on ? drawCount(R.g) : 0, tris: on ? triCount(R.g) : 0, colliders: on ? R.cols.length : 0, enters: ST.enters, ups: ST.ups, downs: ST.downs, outs: ST.outs, outBtn: !!document.getElementById('skOut'), stairBtn: (document.getElementById('skStair') || {}).textContent || null, busy: skBusy(), light: on ? lightState(R) : null, life: on ? lifeState(R) : null, errors: ST.errors, lastErr: ST.lastErr }; },
+  coinW: (k) => LIFE.coinW(ST.cur, k), owlW: () => (ST.cur ? LIFE.owlW(ST.cur) : null), tap: (x, y) => (ST.cur ? lifeTap(ST.cur, x, y) : null),
   cur: () => ST.cur, go: (room, at) => toShack(room || GROUND, at), hold: (on) => { if (ST.cur) ST.cur.hold = !!on; return !!on; },
 };
