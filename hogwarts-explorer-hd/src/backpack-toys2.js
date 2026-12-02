@@ -46,7 +46,7 @@ function lineFree(px, pz, dx, dz, D) {
 // Harry's body (the lens is usually behind him: straight ahead it would rest hidden behind his legs)
 function pickLine() {
   const g = G(), pl = g.player, p = pl.pos, c = g.adventures && g.adventures._ctx, yaw = pl.model ? pl.model.rotation.y : pl.yaw;
-  const hs = c ? c.screen(_v.set(p.x, p.y + 0.9, p.z), { x: 0, y: 0, on: false }) : null, half = Math.max(50, innerHeight * 0.07);
+  const hs = c ? c.screen(_v.set(p.x, p.y + 0.9, p.z), { x: 0, y: 0, on: false }) : null, half = Math.max(90, innerHeight * 0.12);
   let best = null, bs = -1e9;
   for (const off of [0.5, -0.5, 0.8, -0.8, 0.25, -0.25, 1.1, -1.1, 0, 1.5, -1.5]) for (const D of [4.0, 3.5, 3.0, 2.5, 2.0, 1.6]) {
     const dx = Math.sin(yaw + off), dz = Math.cos(yaw + off);

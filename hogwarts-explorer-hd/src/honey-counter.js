@@ -14,7 +14,7 @@ import { openShop, shopOpen } from './shop-ui.js';
 import { W, HONEY } from './galleons-words.js';
 
 const COUNTER = { x: 3.4, z: 0.6 }, NEAR = 4.5, OPEN_MS = 300;
-const PTS = [[2.85, 0.95, -0.7], [2.85, 0.95, 0.6], [2.85, 0.95, 1.9], [3.3, 1.08, 0.0], [3.3, 1.08, 1.3]];   // the counter's front and top (room-local)
+const PTS = [[2.85, 0.95, -0.7], [2.85, 0.95, 0.6], [2.85, 0.95, 1.9], [3.3, 1.08, 0.0], [3.3, 1.08, 1.3], [2.85, 0.55, -0.4], [2.85, 0.55, 0.6], [2.85, 0.55, 1.6]];   // the counter's front (high, low) and top (room-local)
 const S = { btn: null, css: false, opens: 0, taps: 0, btnTaps: 0, pend: 0, bought: [], lastOpenAt: 0, lastTouchAt: 0, refused: 0 };
 const _v = new Vector3();
 const G = () => window.__game, H = () => window.HPWallet;
@@ -57,7 +57,7 @@ const tapR = () => Math.max(46, Math.min(innerWidth, innerHeight) * 0.08) * 1.6;
 function tapAt(x, y) {
   if (!counterFree()) return false; const c = G().adventures && G().adventures._ctx; if (!c) return false;
   const oy = roomY(), R = tapR();
-  try { const B = B3HS.curHoney(); if (B) for (let i = 0; i < SWEET_SPOTS.length; i++) { if (!B.shown[i] || B.got[i]) continue; const s = SWEET_SPOTS[i], q = c.screen(_v.set(s[0], oy + s[1] + 0.14, s[2]), { x: 0, y: 0, on: false }); if (q.on && Math.hypot(q.x - x, q.y - y) < R) return false; } } catch { /* ok */ }
+  try { const B = B3HS.curHoney(); if (B) for (let i = 0; i < SWEET_SPOTS.length; i++) { if (!B.shown[i] || B.got[i]) continue; const s = SWEET_SPOTS[i], q = c.screen(_v.set(s[0], oy + s[1] + 0.14, s[2]), { x: 0, y: 0, on: false }); if (q.on && Math.hypot(q.x - x, q.y - y) < R * 0.55) return false; } } catch { /* ok */ }   // (a finger right on a free sweet: that is the sweet game's tap)
   let bd = 1e9; for (const p of PTS) { const q = c.screen(_v.set(p[0], oy + p[1], p[2]), { x: 0, y: 0, on: false }); if (q.on) bd = Math.min(bd, Math.hypot(q.x - x, q.y - y)); }
   if (bd > R * 0.9) return false;
   S.taps++; return honeyOpen('counter');
