@@ -85,6 +85,8 @@ set small.
 - `hm_street_02_low.glb` (+ `hm_street_02_low_webp.glb`): the same High Street model as `hm_street_02.glb` with every texture at 512 px, for the LOW quality tier; same sources and licences as `hm_street_02.glb`.
 - `hm_zonko_int_01.glb` (+ `_webp.glb`): the interior of Zonko's joke shop, our own geometry made in our art workspace; oak texture oak_veneer_01 by Poly Haven (CC0); colours and AO in vertex colours.
 - `hm_broom_int_01.glb` (+ `_webp.glb`): the interior of the Three Broomsticks, our own geometry made in our art workspace; textures oak_veneer_01, dark_wooden_planks and stone_wall_04 by Poly Haven (CC0, https://polyhaven.com/a/<slug>); colours and AO in vertex colours.
+- `hm_weasley_front_01.glb`: the storefront of Fred and George's shop on the High Street, entirely our own geometry made in our art workspace, vertex colours only, no textures.
+- `hm_weasley_int_01.glb` (+ `_webp.glb`): the interior of Fred and George's shop, our own geometry made in our art workspace; oak texture oak_veneer_01 by Poly Haven (CC0); colours and AO in vertex colours.
 
 ## Not published
 
