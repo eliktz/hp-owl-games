@@ -26,6 +26,9 @@ import './hogsmeade-broom.js';
 import { attachFront, tickFront, frontState, frontGlows, WZF } from './weasley-front.js';   // (weasleys1) Fred and George's storefront + the top-hat figure
 import { WZ } from './weasley-words.js';
 import './weasley-shop.js';
+import { makeDoorEnter } from './door-enter.js';   // (shack1) the shared door mechanism
+import { SK } from './shack-words.js';
+import { goHill } from './shack-hill.js';   // (shack1) the Shrieking Shack's hill room
 
 export const HM_DOOR = { x: 2.4, z: -4.5 };                 // the door in the Honeydukes north wall (room frame)
 const DOOR_SPOT = { x: 2.4, z: -3.95, r: 0.6 };             // where walking into it takes Harry out
@@ -41,8 +44,8 @@ const NEAR_WALK_Z = 5.9;   // (hotfix) the near-side walk-to line: the Zonko bay
 const DOOR_R = 0.85, DOOR_NEAR = 3.2;   // (hotfix) walking into a shop door enters within DOOR_R of it; the enter button shows within DOOR_NEAR
 // (hotfix) the point at the foot of an enterable shop door (near side: by the house front; far side: on the far pavement by the porch)
 const doorPoint = (d) => ({ x: d.x, z: d.far ? Math.min(d.z + 0.8, 11.5) : NEAR_Z + 0.4 });
-const ENTER = { zonko: true, broomsticks: true, weasley: true };   // (M4) after the bubble, these doors lead inside
-const SHOPS = { broomsticks: 'זה פונדק שלושת המטאטאים!', zonko: 'זו חנות התעלולים של זונקו!', hogshead: 'זה הפונדק ראש החזיר.', fingerpost: 'זה הצריף המצווח. הוא רחוק על הגבעה, אז רק מציצים עליו מכאן.', weasley: WZ.street };
+const ENTER = { zonko: true, broomsticks: true, weasley: true, fingerpost: true };   // (shack1) the fingerpost leads on to the Shack's hill   // (M4) after the bubble, these doors lead inside
+const SHOPS = { broomsticks: 'זה פונדק שלושת המטאטאים!', zonko: 'זו חנות התעלולים של זונקו!', hogshead: 'זה הפונדק ראש החזיר.', fingerpost: SK.post, weasley: WZ.street };
 // (M3) the fingerpost: walk-to spot, tap box round the post (x, z0..z1, half width), Harry then faces the post
 const POST_TAP = { x: 27.6, z: 10.3, bx: POST.x + POST.shift / 2, bz0: POST.z - 0.5, bz1: POST.z + 0.4, hw: 1.0, yaw: Math.atan2(POST.x - 27.6, POST.z - 10.3) };
 const FAR_FRONT = 12.3, NEAR_FRONT = 4.8, TAP_HW = 1.6, TAP_H = 3.0, TAP_PAD = 22;
@@ -435,52 +438,25 @@ function stopWalk(arrived) {
 // (M4) about 1 s after the bubble Harry goes in. (hotfix) a pending enter, retried by the street tick until Harry is at rest by
 // the door (never a silent no-op); it only lapses if he walks away or after 10 s. A repeat tap on the same shop keeps it.
 function goInside(W) { if (ST.cur && ST.cur.doors && ST.cur.doors[W.k]) ST.pend = { k: W.k, t: 0 }; }
-// (hotfix) into the shop, for real: true once the room switch has begun; a refusal (still fading from the last door) is retried by the caller
-function tryEnter(k, how) {
-  const d = ST.cur && ST.cur.doors && ST.cur.doors[k]; if (!d || !ENTER[k]) return false;
-  try {
-    if (G().interiors.active !== 'b3hogsmeade' || freeBusy() || questOn()) return false;
-    stopWalk(false);
-    if (!enterShop(k, { x: d.x, z: d.z })) { ST.enterRefused = (ST.enterRefused || 0) + 1; return false; }
-    ST.shopIn = (ST.shopIn || 0) + 1; ST.lastEnter = { k, how }; ST.pend = null; return true;
-  } catch (e) { warn('enter shop', e); return false; }
-}
-// (hotfix) per frame on the street: the pending enter after a tap, walk-in triggers at both shop doors, the enter button near a door
-function doorsTick(R, dt, busy) {
-  const S = R.S, D = S && S.doors; if (!D) return;
-  const p = G().player.pos; let near = null, nd = 1e9;
-  for (const k of Object.keys(ENTER)) {
-    const d = D[k]; if (!d) continue;
-    const q = doorPoint(d), dd = Math.hypot(p.x - q.x, p.z - q.z), ds = Math.hypot(p.x - d.x, p.z - d.z), m = Math.min(dd, ds);
-    if (m < nd) { nd = m; near = k; }
-    R.arm = R.arm || {};
-    if (dd > DOOR_R + 1.2) R.arm[k] = true;
-    if (R.arm[k] && dd < DOOR_R && !busy && !ST.hold && !ST.walk && !(ST.pend && ST.pend.k === k)) { if (tryEnter(k, 'walk')) { R.arm[k] = false; return; } }
-  }
-  const P = ST.pend;
-  if (P) {
-    P.t += dt; const d = D[P.k], far = !d || Math.hypot(p.x - d.x, p.z - d.z) > 3.2;
-    if (far || P.t > 10) ST.pend = null;
-    else if (P.t > 1.1 && !busy && !ST.hold && !ST.walk) { if (tryEnter(P.k, 'tap')) return; }
-  }
-  const want = !busy && near && nd < (R.enterKey === near ? DOOR_NEAR + 0.7 : DOOR_NEAR) ? near : null;   // (a little hysteresis: the button never flickers at the edge)
-  if (want !== (R.enterKey || null)) setEnterButton(R, want);
-}
-const ENTER_LABEL = { zonko: '🚪 היכנסו לזונקו', broomsticks: '🚪 היכנסו לפונדק', weasley: WZ.enter };
-function setEnterButton(R, k) {
-  R.enterKey = k || null;
-  let b = document.getElementById('hmEnter');
-  if (!k) { if (b) b.remove(); return; }
-  if (!b) {
-    b = document.createElement('button'); b.id = 'hmEnter';
-    b.style.cssText = `position:fixed;left:50%;transform:translateX(-50%);top:calc(${innerWidth < 560 ? 196 : 84}px + env(safe-area-inset-top));z-index:15;padding:14px 26px;min-height:60px;border-radius:30px;border:3px solid #ffd76a;background:rgba(150,70,20,.94);color:#fff3c8;font:bold ${innerWidth < 560 ? 22 : 28}px ${FONT};cursor:pointer;touch-action:manipulation;box-shadow:0 4px 16px rgba(0,0,0,.5);white-space:nowrap`;
-    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) b.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
-    b.addEventListener('click', (e) => { e.stopPropagation(); const key = R.enterKey; if (!key) return; ST.enterClicks = (ST.enterClicks || 0) + 1; if (!tryEnter(key, 'button')) ST.pend = { k: key, t: 1.2 }; });
-    document.body.appendChild(b);
-  }
-  b.textContent = ENTER_LABEL[k] || '🚪 היכנסו'; b.setAttribute('aria-label', 'היכנסו'); b.dataset.k = k;
-  b.style.fontSize = (innerWidth < 560 ? (b.textContent.length > 20 ? 18 : 22) : 28) + 'px';   // (weasleys1) the long shop name fits a phone
-}
+// (hotfix) into the shop, for real; (shack1) the shared door helper (door-enter.js) runs the walk-in triggers, the pending enter
+// after a tap and the enter button for the shop doors AND the way out east to the Shrieking Shack's hill (the 'fingerpost' door)
+const EAST = { x: 29.2, z0: 8.6, z1: 11.8 };   // (shack1) the walk-in edge beyond the fingerpost
+const DOORS = makeDoorEnter({
+  st: ST, id: 'hmEnter', r: DOOR_R, near: DOOR_NEAR, warn,
+  doors: () => (ST.cur && ST.cur.doors) || null, keys: () => Object.keys(ENTER), point: (d) => doorPoint(d),
+  walkD: (k, d, p) => (k === 'fingerpost' ? (p.z >= EAST.z0 && p.z <= EAST.z1 ? Math.max(0, EAST.x - p.x) : 9) : Math.hypot(p.x - doorPoint(d).x, p.z - doorPoint(d).z)),
+  rOf: (k) => (k === 'fingerpost' ? 0.02 : DOOR_R),
+  nearD: (k, d, p) => (k === 'fingerpost' ? Math.hypot(p.x - POST.x, p.z - POST.z) : Math.min(Math.hypot(p.x - doorPoint(d).x, p.z - doorPoint(d).z), Math.hypot(p.x - d.x, p.z - d.z))),
+  nearR: (k) => (k === 'fingerpost' ? 3.5 : DOOR_NEAR),
+  can: () => G().interiors.active === 'b3hogsmeade' && !freeBusy() && !questOn(),
+  stop: () => stopWalk(false),
+  enter: (k, d) => (k === 'fingerpost' ? goHill() : enterShop(k, { x: d.x, z: d.z })),
+  hold: () => !!ST.hold, walking: () => !!ST.walk,
+  label: (k) => ENTER_LABEL[k], aria: (k) => (k === 'fingerpost' ? SK.shack : 'היכנסו'),
+});
+const tryEnter = (k, how) => DOORS.tryEnter(k, how);
+function doorsTick(R, dt, busy) { DOORS.tick(R, dt, busy); }
+const ENTER_LABEL = { zonko: '🚪 היכנסו לזונקו', broomsticks: '🚪 היכנסו לפונדק', weasley: WZ.enter, fingerpost: SK.toShack };
 // Harry walks himself (the same joystick the child uses, so colliders hold); arrives, or stops if stuck, and the shop is named
 function walkTick(W, dt, busy) {
   if (busy) { stopWalk(false); return; }

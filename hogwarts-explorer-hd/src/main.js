@@ -1,5 +1,6 @@
 // Entry point: builds the scene, wires the HUD/quests/map/interiors, runs the loop, and
 // exposes window.__game test hooks.
+import { SK } from './shack-words.js';   // (shack1) room labels
 import { Scene, PerspectiveCamera, Vector3, Raycaster, Frustum, Matrix4, Sphere } from 'three';
 import { createRenderer, backendName } from './renderer.js';
 import { setRenderer as setModelRenderer, modelStatus } from './models.js';
@@ -428,6 +429,7 @@ async function boot() {
     get backpack() { return window.HPBackpack ? window.HPBackpack.api : null; },   // backpack.js: state() open() close() use(id)
     get hiddenCoins() { return window.HPHiddenCoins || null; },   // hidden-coins.js: state() spots() goto(i)
     get hogsmeade() { return window.__hmApi || null; },
+    get shack() { return window.__shackApi || null; },   // (shack1) the Shrieking Shack: hill, two floors, life, mission
     get honeyInt() { return window.__honeyIntApi || null; },   // honeydukes-interior.js: state() -> { interior: 'model' | 'fallback' | 'loading', tris, draws, shellShown }   // hogsmeade-street.js: state() doorW() shopDoorW() farW() start() home() side()
     get timeturner() { return timeturner ? timeturner.api : null; },   // timeturner-free.js: state() spin() hold(on) path()
     get nature() { return nature; },   // grounds-nature.js: .stats() (trees per kind, draw calls, colliders, tri budget), .keepOuts, .counts, .jetty
@@ -500,7 +502,7 @@ async function boot() {
 
 function labelOf(id) {
   return { entrancehall: 'אולם הכניסה', greathall: 'האולם הגדול', staircase: 'המדרגות המשתנות', library: 'הספרייה', commonroom: 'חדר המועדון',
-    dungeon: 'מרתף השיקויים', classrooms: 'כיתות הלימוד', tower: 'מגדל האסטרונומיה', showers: 'הַמִּקְלָחוֹת שֶׁל הוֹגְווֹרְטְס', chambers: 'החדרים הסודיים', b2sky: 'השמיים מעל אנגליה', b2chamber: 'חדר הסודות', b3street: 'רחוב קטן בלונדון', b3honey: 'הדובשנרייה', b3lake: 'האגם בערב', b3hogsmeade: 'הוגסמיד', b3zonko: 'חנות התעלולים של זונקו', b3broom: 'שלושת המטאטאים', b3weasley: WZ.shop, ...SECRET_LABELS }[id] || id;
+    dungeon: 'מרתף השיקויים', classrooms: 'כיתות הלימוד', tower: 'מגדל האסטרונומיה', showers: 'הַמִּקְלָחוֹת שֶׁל הוֹגְווֹרְטְס', chambers: 'החדרים הסודיים', b2sky: 'השמיים מעל אנגליה', b2chamber: 'חדר הסודות', b3street: 'רחוב קטן בלונדון', b3honey: 'הדובשנרייה', b3lake: 'האגם בערב', b3hogsmeade: 'הוגסמיד', b3zonko: 'חנות התעלולים של זונקו', b3broom: 'שלושת המטאטאים', b3weasley: WZ.shop, b3shackhill: SK.hill, b3shack: SK.ground, b3shack2: SK.upper, ...SECRET_LABELS }[id] || id;
 }
 function setExit(on) { const b = document.getElementById('exitBtn'); if (b) b.style.display = on ? 'flex' : 'none'; }
 

@@ -1,0 +1,580 @@
+{
+ "model": "hm_shack_int_01.glb",
+ "frame": "three.js +Y up, metres; each node authored round its own origin; room x -4..4, z -3.5..3.5, floor y 0, ceiling y 3.2",
+ "nodes": {
+  "ground": "Shack_Ground",
+  "upper": "Shack_Upper",
+  "upper_door": "Shack_Upper_Door (child of Shack_Upper)"
+ },
+ "materials": [
+  "EMI_Shack_Moon",
+  "MAT_Shack_Paint",
+  "MAT_Shack_Planks",
+  "MAT_Shack_Props",
+  "MAT_Shack_Web"
+ ],
+ "texture_bytes_src": 112843,
+ "ground": {
+  "tris": 7297,
+  "door": {
+   "x": [
+    -0.55,
+    0.55
+   ],
+   "z": 3.5,
+   "h": 2.1,
+   "spot_inside": [
+    0.0,
+    2.6
+   ],
+   "leaf": {
+    "hinge": [
+     -0.55,
+     3.45
+    ],
+    "open_deg": 100,
+    "w": 1.08
+   }
+  },
+  "outside_cards": "snow ground + night backdrop z 3.5..4.25 (part of the mesh, behind the door)",
+  "stairs": {
+   "x": [
+    2.9,
+    4.0
+   ],
+   "z": [
+    -2.5,
+    1.5
+   ],
+   "steps": 16,
+   "foot_spot": [
+    3.45,
+    1.95
+   ],
+   "foot_faces": "+z",
+   "top_spot": [
+    3.45,
+    -2.3,
+    3.2
+   ]
+  },
+  "fireplace": {
+   "x": -1.2,
+   "z_front": -3.0,
+   "w": 1.7,
+   "h": 1.3,
+   "opening": {
+    "w": 0.8,
+    "h": 0.72
+   }
+  },
+  "piano": {
+   "x": -3.7,
+   "z": -0.8,
+   "w_along_z": 1.5,
+   "h": 1.3,
+   "keys_x": -3.3
+  },
+  "table": {
+   "x": -0.6,
+   "z": 0.9,
+   "r": 0.55,
+   "top_y": 0.75
+  },
+  "rug": {
+   "x": -1.45,
+   "z": -0.9,
+   "w": 1.3,
+   "d": 1.0
+  },
+  "beam": {
+   "top_y": 2.6,
+   "z": 0.4,
+   "x": [
+    -3.98,
+    2.88
+   ],
+   "owl_spot": [
+    -1.5,
+    2.6,
+    0.4
+   ],
+   "free_above": 0.5
+  },
+  "hatch": {
+   "cx": 1.3,
+   "cz": -2.3,
+   "w": 1.2,
+   "d": 1.2,
+   "y": 0.004,
+   "free_above": 1.5
+  },
+  "windows": [
+   {
+    "id": "g_win_1",
+    "wall": "W",
+    "z": -2.6,
+    "x": -4.0,
+    "w": 1.0,
+    "y": [
+     1.05,
+     2.15
+    ],
+    "gaps_y": [
+     [
+      1.05,
+      1.091
+     ],
+     [
+      1.284,
+      1.366
+     ],
+     [
+      1.559,
+      1.641
+     ],
+     [
+      1.834,
+      1.916
+     ],
+     [
+      2.109,
+      2.15
+     ]
+    ]
+   },
+   {
+    "id": "g_win_2",
+    "wall": "W",
+    "z": 1.9,
+    "x": -4.0,
+    "w": 1.0,
+    "y": [
+     1.05,
+     2.15
+    ],
+    "gaps_y": [
+     [
+      1.05,
+      1.091
+     ],
+     [
+      1.284,
+      1.366
+     ],
+     [
+      1.559,
+      1.641
+     ],
+     [
+      1.834,
+      1.916
+     ],
+     [
+      2.109,
+      2.15
+     ]
+    ]
+   },
+   {
+    "id": "g_win_3",
+    "wall": "N",
+    "x": 1.2,
+    "z": -3.5,
+    "w": 1.0,
+    "y": [
+     1.05,
+     2.15
+    ],
+    "gaps_y": [
+     [
+      1.05,
+      1.091
+     ],
+     [
+      1.284,
+      1.366
+     ],
+     [
+      1.559,
+      1.641
+     ],
+     [
+      1.834,
+      1.916
+     ],
+     [
+      2.109,
+      2.15
+     ]
+    ]
+   }
+  ],
+  "colliders": [
+   {
+    "name": "stairs",
+    "x": 3.44,
+    "z": -0.5,
+    "hw": 0.58,
+    "hd": 2.03
+   },
+   {
+    "name": "fireplace",
+    "x": -1.2,
+    "z": -3.15,
+    "hw": 0.99,
+    "hd": 0.35
+   },
+   {
+    "name": "piano",
+    "x": -3.62,
+    "z": -0.8,
+    "hw": 0.42,
+    "hd": 0.97
+   },
+   {
+    "name": "table",
+    "x": -0.6,
+    "z": 0.9,
+    "hw": 0.62,
+    "hd": 0.62
+   },
+   {
+    "name": "chair_tipped",
+    "x": 0.63,
+    "z": 1.6,
+    "hw": 0.56,
+    "hd": 0.37
+   },
+   {
+    "name": "chair_upright",
+    "x": -1.6,
+    "z": 1.5,
+    "hw": 0.3,
+    "hd": 0.3
+   },
+   {
+    "name": "door_leaf",
+    "x": -0.68,
+    "z": 2.92,
+    "hw": 0.14,
+    "hd": 0.58
+   },
+   {
+    "name": "armchair",
+    "x": 3.2,
+    "z": 2.85,
+    "hw": 0.66,
+    "hd": 0.6
+   },
+   {
+    "name": "beam_post",
+    "x": 2.75,
+    "z": 0.4,
+    "hw": 0.12,
+    "hd": 0.12
+   },
+   {
+    "name": "rug_roll",
+    "x": -0.69,
+    "z": -0.9,
+    "hw": 0.14,
+    "hd": 0.56
+   },
+   {
+    "name": "picture",
+    "x": -3.78,
+    "z": 2.65,
+    "hw": 0.24,
+    "hd": 0.44
+   },
+   {
+    "name": "crate_broken",
+    "x": -3.4,
+    "z": -2.95,
+    "hw": 0.52,
+    "hd": 0.55
+   },
+   {
+    "name": "coat_stand",
+    "x": -3.75,
+    "z": 1.0,
+    "hw": 0.27,
+    "hd": 0.8
+   }
+  ]
+ },
+ "upper": {
+  "tris": 5954,
+  "stair_hole": {
+   "x": [
+    2.9,
+    4.0
+   ],
+   "z": [
+    -2.5,
+    0.0
+   ],
+   "rail_gap_z": [
+    -2.5,
+    -1.6
+   ],
+   "top_spot": [
+    2.2,
+    -1.2
+   ],
+   "foot_note": "steps below y 0 inside the hole are visual only"
+  },
+  "bed": {
+   "x": -1.4,
+   "z": -2.1,
+   "w": 1.6,
+   "l": 2.1,
+   "under": {
+    "y0": 0.0,
+    "h": 0.42,
+    "free_h_min": 0.35,
+    "open_towards": "+z",
+    "coin_spot": [
+     -1.4,
+     0.02,
+     -1.6
+    ]
+   }
+  },
+  "mirror": {
+   "x": -3.3,
+   "z": 0.6,
+   "faces": "+x",
+   "h": 1.65,
+   "w": 0.5
+  },
+  "trunk": {
+   "x": 0.9,
+   "z": -2.9,
+   "w": 0.9,
+   "d": 0.5,
+   "h": 0.5
+  },
+  "window": {
+   "x": [
+    -0.8,
+    0.8
+   ],
+   "y": [
+    1.0,
+    2.3
+   ],
+   "z": 3.5,
+   "view_card_z": 3.7
+  },
+  "ceiling_hole": {
+   "x": 1.2,
+   "z": 1.6,
+   "r": 0.4,
+   "sky_cap_y": 3.5
+  },
+  "closet": {
+   "door_node": "Shack_Upper_Door",
+   "hinge": [
+    -4.0,
+    0.0,
+    2.8
+   ],
+   "door_w": 0.7999999999999998,
+   "door_h": 1.9,
+   "leaf_runs": "-z from the hinge (closed); rotate about +y, positive = opens into the room (+x)",
+   "recess": {
+    "x": [
+     -4.6,
+     -4.0
+    ],
+    "z": [
+     2.0,
+     2.8
+    ],
+    "h": 1.9
+   },
+   "floor_centre": [
+    -4.3,
+    0.0,
+    2.4
+   ]
+  },
+  "mouse_hole": {
+   "x": 2.0,
+   "z": -3.5,
+   "w": 0.1,
+   "h": 0.12
+  },
+  "colliders": [
+   {
+    "name": "stair_hole",
+    "x": 3.44,
+    "z": -1.24,
+    "hw": 0.6,
+    "hd": 1.32
+   },
+   {
+    "name": "bed",
+    "x": -1.4,
+    "z": -2.1,
+    "hw": 0.85,
+    "hd": 1.1
+   },
+   {
+    "name": "mirror",
+    "x": -3.3,
+    "z": 0.6,
+    "hw": 0.3,
+    "hd": 0.4
+   },
+   {
+    "name": "trunk",
+    "x": 0.9,
+    "z": -2.9,
+    "hw": 0.5,
+    "hd": 0.3
+   },
+   {
+    "name": "closet_door_swing",
+    "x": -3.6,
+    "z": 2.4,
+    "hw": 0.4,
+    "hd": 0.42
+   },
+   {
+    "name": "books",
+    "x": -0.2,
+    "z": -2.72,
+    "hw": 0.42,
+    "hd": 0.3
+   },
+   {
+    "name": "chair_up",
+    "x": -2.4,
+    "z": 1.8,
+    "hw": 0.36,
+    "hd": 0.36
+   },
+   {
+    "name": "crates",
+    "x": 2.2,
+    "z": 2.75,
+    "hw": 0.5,
+    "hd": 0.45
+   },
+   {
+    "name": "sheet_dresser",
+    "x": 2.15,
+    "z": -3.12,
+    "hw": 0.42,
+    "hd": 0.33
+   },
+   {
+    "name": "plaster_pile",
+    "x": 1.2,
+    "z": 1.6,
+    "hw": 0.42,
+    "hd": 0.42
+   }
+  ]
+ },
+ "checks": [
+  [
+   "ground bounds",
+   "PASS",
+   "x -4.137..4.000 y -0.005..3.450 z -3.637..4.250 (envelope ((-4.17, 4.17), (-0.01, 3.46), (-3.67, 4.26)))"
+  ],
+  [
+   "ground door opening + 1.5 m inside free",
+   "PASS",
+   "verts 0, crossings 0 in x -0.53..0.53 y 0.02..2.08 z 2.00..3.50"
+  ],
+  [
+   "ground door opening clear through the wall",
+   "PASS",
+   "verts 0, crossings 0 in x -0.53..0.53 y 0.02..2.08 z 3.49..4.10"
+  ],
+  [
+   "ground walkable floor free outside colliders",
+   "PASS",
+   "0 verts outside (wall band 0.3 m excluded)"
+  ],
+  [
+   "ground 1.5 m free above the hatch",
+   "PASS",
+   "verts 0, crossings 0 in x 0.70..1.90 y 0.01..1.50 z -2.90..-1.70"
+  ],
+  [
+   "ground beam top at the owl spot",
+   "PASS",
+   "ray down hits y 2.595 at x -1.5 z 0.4"
+  ],
+  [
+   "ground 0.5 m free above the beam at the owl spot",
+   "PASS",
+   "verts 0, crossings 0 in x -1.75..-1.25 y 2.61..3.09 z 0.25..0.55"
+  ],
+  [
+   "ground tris <= 14,000",
+   "PASS",
+   "7297 tris"
+  ],
+  [
+   "upper bounds",
+   "PASS",
+   "x -4.600..4.003 y -2.400..3.500 z -3.500..3.638 (envelope ((-4.609999999999999, 4.01), (-2.41, 3.5100000000000002), (-3.51, 3.67)))"
+  ],
+  [
+   "upper walkable floor free outside colliders",
+   "PASS",
+   "0 verts outside (wall band 0.3 m excluded)"
+  ],
+  [
+   "upper under the bed free, >= 0.35 high",
+   "PASS",
+   "verts 0, crossings 0 in x -2.09..-0.71 y 0.01..0.37 z -3.04..-0.45"
+  ],
+  [
+   "upper under-bed height (ray up from the floor)",
+   "PASS",
+   "first hits y [0.52, 0.52, 0.52]"
+  ],
+  [
+   "upper under-bed open towards +z (2 m rays at y 0.18)",
+   "PASS",
+   "hits [None, None, None]"
+  ],
+  [
+   "upper closet recess empty",
+   "PASS",
+   "verts 0, crossings 0 in x -4.58..-4.05 y 0.01..1.88 z 2.02..2.78"
+  ],
+  [
+   "upper window opening free (room side)",
+   "PASS",
+   "verts 0, crossings 0 in x -0.70..0.70 y 1.02..2.28 z 3.00..3.49"
+  ],
+  [
+   "upper 0.9 m strip landing (2.2, -1.2) -> centre free",
+   "PASS",
+   "0 of 27 rays blocked, 0 verts in strip"
+  ],
+  [
+   "upper tris <= 14,000 (incl. door)",
+   "PASS",
+   "5954 tris"
+  ],
+  [
+   "materials <= 5",
+   "PASS",
+   "['EMI_Shack_Moon', 'MAT_Shack_Paint', 'MAT_Shack_Planks', 'MAT_Shack_Props', 'MAT_Shack_Web']"
+  ],
+  [
+   "flat albedo <= 0.84 sRGB (COLOR_0 x white)",
+   "PASS",
+   "max 0.839"
+  ]
+ ]
+}

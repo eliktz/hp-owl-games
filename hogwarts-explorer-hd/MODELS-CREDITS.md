@@ -87,6 +87,8 @@ set small.
 - `hm_broom_int_01.glb` (+ `_webp.glb`): the interior of the Three Broomsticks, our own geometry made in our art workspace; textures oak_veneer_01, dark_wooden_planks and stone_wall_04 by Poly Haven (CC0, https://polyhaven.com/a/<slug>); colours and AO in vertex colours.
 - `hm_weasley_front_01.glb`: the storefront of Fred and George's shop on the High Street, entirely our own geometry made in our art workspace, vertex colours only, no textures.
 - `hm_weasley_int_01.glb` (+ `_webp.glb`): the interior of Fred and George's shop, our own geometry made in our art workspace; oak texture oak_veneer_01 by Poly Haven (CC0); colours and AO in vertex colours.
+- `hm_shack_near_01.glb` (+ `_webp.glb`): the Shrieking Shack outside on its hill (house, fence, gate, trees), our own geometry made in our art workspace; planks texture weathered_planks by Poly Haven (CC0, https://polyhaven.com/a/weathered_planks); AO and tints in vertex colours.
+- `hm_shack_int_01.glb` (+ `_webp.glb`): the Shrieking Shack inside (ground floor and upstairs), our own geometry made in our art workspace; planks texture weathered_planks by Poly Haven (CC0); paint and AO in vertex colours.
 
 ## Not published
 

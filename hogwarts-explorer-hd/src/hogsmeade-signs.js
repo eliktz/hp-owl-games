@@ -26,7 +26,8 @@ const RECT = {
   fingerpost: { x: 0, y: 704, w: 720, h: 170 },   // (M3) "הצריף המצווח" + an arrow pointing to the viewer's left (east, seen from the street)
   wood: { x: 728, y: 704, w: 296, h: 170 },       // (M3) plain weathered wood for the post and the board's edges
   weasley_fascia: { x: 0, y: 880, w: 1024, h: 170 },   // (weasleys1) "ויזלי" big, orange and magenta
-  weasley_small: { x: 0, y: 1056, w: 640, h: 120 },    // (weasleys1) "סניף הוגסמיד"
+  weasley_small: { x: 0, y: 1056, w: 640, h: 120 },
+  path: { x: 648, y: 1056, w: 376, h: 120 },          // (shack1) the trodden snow path out east to the Shrieking Shack (a flat card on the snow)    // (weasleys1) "סניף הוגסמיד"
 };
 // (M3) the fingerpost at the east end of the far pavement (street frame): post base (x, z), board top y, board size; faces the street (-z)
 export const POST = { x: 28.6, z: 11.3, top: 2.3, bw: 1.5, bh: 0.38, bd: 0.06, shift: 0.32 };
@@ -125,6 +126,7 @@ export function signAtlas() {
   const ay = r.y + r.h / 2; x.moveTo(r.x + 30, ay); x.lineTo(r.x + 104, ay - 50); x.lineTo(r.x + 104, ay - 20); x.lineTo(r.x + 168, ay - 20); x.lineTo(r.x + 168, ay + 20); x.lineTo(r.x + 104, ay + 20); x.lineTo(r.x + 104, ay + 50); x.closePath(); x.fill(); x.stroke();
   text(x, 'הצריף המצווח', r.x + 180 + (r.w - 200) / 2, ay + 4, r.w - 230, 92);
   weasleyBoards(x);
+  pathPatch(x);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
   _atlas = t; return t;
 }
@@ -137,6 +139,12 @@ function weasleyBoards(x) {
   text(x, 'ויזלי', r.x + r.w / 2, r.y + r.h / 2 + 6, r.w - 320, 128, CREAM);
   r = RECT.weasley_small; board(x, r, '#5a2a7a', '#3e1a58', 19);
   text(x, 'סניף הוגסמיד', r.x + r.w / 2, r.y + r.h / 2 + 4, r.w - 80, 70, '#d6be78');
+}
+// (shack1) trodden snow: soft edges blending into the street's snow, a few footprints, read from the street as a way out east
+function pathPatch(x) {
+  const r = RECT.path, R = rnd(23); x.fillStyle = '#a4acc4'; x.fillRect(r.x, r.y, r.w, r.h);
+  const g = x.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, '#b8bed4'); g.addColorStop(0.25, '#8a92ae'); g.addColorStop(0.75, '#8a92ae'); g.addColorStop(1, '#b8bed4'); x.fillStyle = g; x.fillRect(r.x, r.y, r.w, r.h);
+  x.fillStyle = 'rgba(70,76,104,.55)'; for (let i = 0; i < 14; i++) { const fx = r.x + 14 + i * 26, fy = r.y + r.h / 2 + (i % 2 ? -14 : 14) + (R() - 0.5) * 6; x.beginPath(); x.ellipse(fx, fy, 9, 5, 0, 0, Math.PI * 2); x.fill(); }
 }
 // ---------------- the merged mesh ----------------
 const _m = new Matrix4(), _q = new Quaternion(), _e = new Euler(), _v = new Vector3(), _o = new Vector3(), _s = new Vector3(1, 1, 1);
@@ -160,6 +168,12 @@ function postParts(parts) {
   parts.push(patched(new BoxGeometry(0.14, P.top + 0.18, 0.14), 'wood').applyMatrix4(_m.compose(_v.set(P.x, (P.top + 0.18) / 2, P.z + P.bd / 2 + 0.07), _q, _s)));   // the post BEHIND the board (never across the lettering)
   parts.push(patched(new BoxGeometry(P.bw, P.bh, P.bd), 'wood').applyMatrix4(_m.compose(_v.set(bx, by, P.z), _q, _s)));
   parts.push(quad('fingerpost', P.bw * 0.97, P.bh * 0.92, bx, by, P.z, Math.PI, P.bd / 2 + 0.006));
+  { // (shack1) the path decal: 3.4 x 1.6 m flat on the snow from just past the post out to the east edge (0 extra draws)
+    const r = RECT.path, g = new PlaneGeometry(3.4, 1.6), uv = g.attributes.uv, pad = 3;
+    const u0 = (r.x + pad) / AW, u1 = (r.x + r.w - pad) / AW, v0 = 1 - (r.y + r.h - pad) / AH, v1 = 1 - (r.y + pad) / AH;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    g.rotateX(-Math.PI / 2); g.translate(30.1, 0.06, 10.2); parts.push(g);
+  }
   return face({ x: bx, y: by, z: P.z }, Math.PI, P.bd / 2 + 0.006, P.bw * 0.97);
 }
 // side.signs -> { mesh (or null), keys, faces, post }; opts.post (M3, the walkable street only): the fingerpost too
