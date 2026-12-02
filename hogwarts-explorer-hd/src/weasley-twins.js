@@ -62,7 +62,9 @@ export function wzOpen(R) {
 }
 // a tap on the twins: the two "wow" bubbles first, then the panel
 // (hotfix) a tap on Fred / the counter: the panel RIGHT AWAY, the two "wow" bubbles play alongside (no 3 s wait)
-function tapFred(R) { const T = R.twins; T.q = []; T.until = R.T; T.openAt = 0; pair(R, WZ.wow); if (!shopBusy()) wzOpen(R); return true; }
+// The panel comes 0.3 s after the touch, not in the same instant: the touch's own click would otherwise land on whichever
+// item tile appears under the finger and pick it.
+function tapFred(R) { const T = R.twins; T.q = []; T.until = R.T; T.openAt = 0; pair(R, WZ.wow); setTimeout(() => { if (!R.torn && !shopBusy()) wzOpen(R); }, 300); return true; }
 // (hotfix) a tap on George: the adventure, or a kind line saying why not now (never silently the shop)
 function tapGeorge(R) { const T = R.twins; T.missionAsks++; try { window.__wzUxAdv && window.__wzUxAdv(R); } catch { /* ok */ } return true; }
 export function tickTwins(R, dt) {
