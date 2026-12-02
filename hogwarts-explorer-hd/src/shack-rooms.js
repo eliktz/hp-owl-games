@@ -18,7 +18,7 @@ export const SK_QUEST = 'shack-secrets';
 export const GROUND = 'b3shack', UPPER = 'b3shack2';
 const IN_DOOR = { x: 0, z: 2.6, yaw: Math.PI };                 // inside the south door, facing into the room
 const OUT_SPOT = { x: 0, z: 3.0, r: 0.5 };                      // walking into the door takes Harry out
-const FOOT = { x: 3.0, z: 1.95, r: 0.62 }, FOOT_BTN = { x: 3.2, z: 1.9 }, FOOT_ARRIVE = { x: 2.3, z: 1.85, yaw: -Math.PI / 2 };
+const FOOT = { x: 3.4, z: 1.9, r: 0.75 },   /* the foot of the stairs: Harry slides along the bottom step there, so a generous zone */ FOOT_BTN = { x: 3.2, z: 1.9 }, FOOT_ARRIVE = { x: 2.3, z: 1.85, yaw: -Math.PI / 2 };
 const TOP = { x: 2.55, z: -2.05, r: 0.55 }, TOP_BTN = { x: 2.6, z: -1.6 }, TOP_ARRIVE = { x: 2.2, z: -1.0, yaw: -Math.PI / 2 };
 const BTN_R = 2.0, LOAD_MS = 30000, MOON_MAX = 1.2, MIN_DIST = 1.3;
 const ST = { cur: null, going: false, enters: 0, ups: 0, downs: 0, outs: 0, errors: 0, lastErr: '', side: null, sideP: null, kind: {}, failed: null };
