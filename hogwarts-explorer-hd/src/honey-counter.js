@@ -12,6 +12,7 @@ import { B3HS } from './adventure-b3-map.js';
 import { shopBusy, roomY, sayHarry } from './hogsmeade-shop.js';
 import { openShop, shopOpen } from './shop-ui.js';
 import { W, HONEY } from './galleons-words.js';
+import { sweetFxOn } from './honey-sweets-fx.js';
 
 const COUNTER = { x: 3.4, z: 0.6 }, NEAR = 4.5, OPEN_MS = 300;
 const PTS = [[2.85, 0.95, -0.7], [2.85, 0.95, 0.6], [2.85, 0.95, 1.9], [3.3, 1.08, 0.0], [3.3, 1.08, 1.3], [2.85, 0.55, -0.4], [2.85, 0.55, 0.6], [2.85, 0.55, 1.6]];   // the counter's front (high, low) and top (room-local)
@@ -68,7 +69,7 @@ export function initHoneyCounter({ hooks }) {
     view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; }, { passive: true });
     view.addEventListener('pointerup', (e) => { const d0 = down; down = null; try { if (d0 && d0.id === e.pointerId && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 18 && performance.now() - d0.t < 900) tapAt(e.clientX, e.clientY); } catch { /* never break the game's taps */ } }, { passive: true });
   }
-  hooks.push(() => { try { const on = counterFree() && nearCounter(); if (on || S.btn) button().classList.toggle('on', on); } catch { /* ok */ } });
+  hooks.push(() => { try { const on = counterFree() && nearCounter() && !sweetFxOn(); if (on || S.btn) button().classList.toggle('on', on); } catch { /* ok */ } });
   window.HPHoneyCounter = API;
 }
 export const counterW = (i = 1) => { const p = PTS[i]; return new Vector3(p[0], roomY() + p[1], p[2]); };

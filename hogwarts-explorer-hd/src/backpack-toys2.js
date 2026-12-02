@@ -111,7 +111,7 @@ export function ballScreen() {
   if (!B.on || !B.mesh || !B.mesh.visible) return null; const c = G().adventures && G().adventures._ctx; if (!c) return null;
   return c.screen(_v.set(B.x, B.y, B.z), { x: 0, y: 0, on: false });
 }
-const tapRad = () => Math.max(56, Math.min(innerWidth, innerHeight) * 0.09);
+const tapRad = () => Math.max(66, Math.min(innerWidth, innerHeight) * 0.09);
 // a tap on the 3D view (backpack.js): the ball (throw again once it waits), then the box (open / close); true = taken
 export function tapToys2(x, y) {
   const s = ballScreen();

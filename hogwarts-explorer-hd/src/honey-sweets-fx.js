@@ -51,4 +51,5 @@ export function tickSweets(dt) {
     }
   }
 }
+export const sweetFxOn = () => E.cheeksT > 0 || E.hops > 0 || E.puffs > 0;   // (honey-counter.js: its button steps aside meanwhile)
 export const sweetsState = () => ({ cheeks: !!(E.cheeks && E.cheeks.visible), cheeksT: +Math.max(0, E.cheeksT).toFixed(1), hopping: E.hops > 0, hopsDone: E.hopsDone, puffing: E.puffs > 0, puffsDone: E.puffsDone, eaten: { ...E.eaten } });
