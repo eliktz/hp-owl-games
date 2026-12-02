@@ -25,6 +25,13 @@ export const WZ = {
   hatOn: 'הכובע מחליף צבעים! 🎩', hatOff: 'הכובע נח',
   quillName: 'הארי',
   bubbles: 'בועות! ✨',
+  // (hotfix) the two clear choices in the shop: buttons, head labels, and the kind lines when one cannot start now
+  uxBuy: '🛍️ לקנות', uxAdv: "🦉 הרפתקה עם פרד וג'ורג'", uxTagF: 'פרד 🛍️', uxTagG: "ג'ורג' 🦉",
+  uxGreet: 'רוצה לראות משהו מדהים? מה תרצה לקנות?',   // the panel's own line (bubbles are hidden behind an open panel)
+  uxBuyLater: 'קודם מסיימים את ההרפתקה, ואז קונים 🛍️',
+  uxAdvOn: 'ההרפתקה כבר התחילה! 🦉',
+  uxAdvOther: 'יש הרפתקה אחרת באמצע. לוחצים על ⏸ למעלה כדי לצאת ממנה, ואז חוזרים לכאן 🦉',
+  uxAdvLater: 'עוד רגע, ואז נצא להרפתקה 🦉',
 };
 // the items (into the 🎒 backpack). kept: bought once and kept; else used up (sold ×1 / ×2 / ×3; the bubble wand ×1 each).
 // act: the backpack button's word ('use' / 'toggle' / 'pet'); play: usable in free play (same gate as the Galleons toys)

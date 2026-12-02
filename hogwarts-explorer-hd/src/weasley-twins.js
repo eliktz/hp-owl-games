@@ -53,7 +53,7 @@ export function pair(R, lines) {
 }
 export function wzOpen(R) {
   const T = R.twins; T.opens++; sfx('tink', 1);
-  openShop({ title: WZ.title, who: WZ.who, greet: WZ.greet,
+  openShop({ title: WZ.title, who: WZ.who, greet: WZ.uxGreet || WZ.greet,
     items: WZ_ITEMS.map(it => ({ ...it, owned: it.kept && H() && H().inv(it.id) > 0, multi: !it.kept && !it.single })),
     onBuy: (it, q) => { if (!H()) return; H().add(it.id, it.kept ? 1 : q); T.bought.push(it.id + '×' + (it.kept ? 1 : q)); T.last = it.id;
       try { H().note(GW.bought(it.name) + ' ' + GW.inBag, 2800); window.HPFun.confetti(['🎉', '✨', '🪙'], 12); } catch { /* ok */ }
@@ -61,13 +61,10 @@ export function wzOpen(R) {
   return true;
 }
 // a tap on the twins: the two "wow" bubbles first, then the panel
-function tapFred(R) { const T = R.twins; T.q = []; T.until = R.T; pair(R, WZ.wow); T.openAt = R.T + 3.1; return true; }   // (a tap drops bubbles still waiting; the panel opens while George speaks: game time)   // (the panel after George's half, game time)
-function tapGeorge(R) {
-  const T = R.twins; T.missionAsks++;
-  let ok = false; try { const m = window.__wzMission; ok = !!(m && m.offer()); } catch { ok = false; }
-  if (!ok) tapFred(R);
-  return true;
-}
+// (hotfix) a tap on Fred / the counter: the panel RIGHT AWAY, the two "wow" bubbles play alongside (no 3 s wait)
+function tapFred(R) { const T = R.twins; T.q = []; T.until = R.T; T.openAt = 0; pair(R, WZ.wow); if (!shopBusy()) wzOpen(R); return true; }
+// (hotfix) a tap on George: the adventure, or a kind line saying why not now (never silently the shop)
+function tapGeorge(R) { const T = R.twins; T.missionAsks++; try { window.__wzUxAdv && window.__wzUxAdv(R); } catch { /* ok */ } return true; }
 export function tickTwins(R, dt) {
   const T = R.twins; if (!T) return; const L = lookAt(), p = L || G().player.pos;   // (they turn to look at the distraction toy)
   if (!T.greeted && R.T > 1.4 && !shopBusy()) { T.greeted = true; pair(R, WZ.hello); }
@@ -82,6 +79,6 @@ export function tickTwins(R, dt) {
 export const twinTaps = (R) => [
   { id: 'fred', on: () => !!R.twins, w: (o) => o.set(TWINS.fred.x, roomY() + 1.5, TWINS.fred.z), spot: SPOT, fn: () => tapFred(R) },
   { id: 'george', on: () => !!R.twins, w: (o) => o.set(TWINS.george.x, roomY() + 1.5, TWINS.george.z), spot: SPOT, fn: () => tapGeorge(R) },
-  { id: 'counter', r: 0.8, w: (o) => o.set(1.25, roomY() + 0.8, 0.45), spot: SPOT, fn: () => tapFred(R) },
+  { id: 'counter', r: 1.4, w: (o) => o.set(1.75, roomY() + 1.1, 0.75), spot: SPOT, fn: () => tapFred(R) },   // (hotfix) the middle of the counter top (the old point by its near edge fell at Harry's feet, low on a phone screen), a generous radius
 ];
 export const twinState = (R) => (R.twins ? { twins: { opens: R.twins.opens, bought: R.twins.bought.slice(), last: R.twins.last, greeted: R.twins.greeted, lastPair: R.twins.lastPair, pairs: R.twins.pairs.length, missionAsks: R.twins.missionAsks } } : {});

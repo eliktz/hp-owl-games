@@ -10,6 +10,7 @@ import { registerShop, fx } from './hogsmeade-shop.js';
 import { signStar } from './hogsmeade-signs.js';
 import { WZ } from './weasley-words.js';
 import { attachTwins, tickTwins, twinTaps, twinState } from './weasley-twins.js';
+import { attachUx, tickUx, uxState } from './weasley-ux.js';   // (hotfix) the two clear buttons + head labels
 
 export const WZ_ROOM = 'b3weasley';
 export const F = { x0: -3.5, x1: 3.5, z0: -3.0, z1: 3.0, h: 5.0 };
@@ -101,8 +102,8 @@ registerShop({
   onModel: (R) => R.model.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && /^MAT_Weasley_(Floor|Paint)/.test(m.name || '') && m.roughness !== undefined && !m.userData.wzMatte) { m.userData.wzMatte = true; m.roughness = Math.max(m.roughness, 0.9); m.metalness = 0; m.needsUpdate = true; } }),
   fallback,
   signs: [{ text: WZ.shop, w: 2.2, h: 0.5, x: F.x1 - 0.04, y: 2.5, z: -1.75, ry: -Math.PI / 2, base: '#a8306a', dark: '#7a1e4c', deco: decoStars, px: 84, pad: 230 }],
-  attach: (R) => { attachFloat(R); attachTwins(R); },
-  tick: (R, dt, busy) => { tickFloat(R, dt, busy); tickTwins(R, dt, busy); },
+  attach: (R) => { attachFloat(R); attachTwins(R); attachUx(R); },
+  tick: (R, dt, busy) => { tickFloat(R, dt, busy); tickTwins(R, dt, busy); tickUx(R); },
   taps: (R) => twinTaps(R),
-  state: (R) => ({ wz: { float: R.wzf ? R.wzf.im.count : 0, sparks: R.wzf ? R.wzf.sparks : 0, ...twinState(R) } }),
+  state: (R) => ({ wz: { float: R.wzf ? R.wzf.im.count : 0, sparks: R.wzf ? R.wzf.sparks : 0, ...twinState(R), ...uxState() } }),
 });
