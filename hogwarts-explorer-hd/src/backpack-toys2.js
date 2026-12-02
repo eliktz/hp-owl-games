@@ -8,11 +8,10 @@
 import { Mesh, SphereGeometry, MeshStandardMaterial, Vector3, Color, BufferAttribute } from 'three';
 import { groundSpot, floorY, putAwayTop } from './backpack-toys.js';
 import { putAwayBox, useBox, tapBox, tickBox, boxState, boxScreen, boxAt } from './backpack-box.js';
-import { frameThing } from './hogsmeade-shop-frame.js';
 
 export { groundSpot, floorY };
 // a ground toy must be free to tap: when its screen point is off screen, outside the clear box or under a button (the iPhone's
-// right-hand column), the lens swings so it sits in the clear box (the shops' frameThing); returns whether the lens moved
+// right-hand column), the lens swings round behind Harry towards it (aimLens); returns whether the lens moved
 // free to tap: on screen and the 3D view (not a button) under the point and 22 px round it, above the bottom button row
 export function freeAt(q) {
   if (!q || !q.on || q.y > innerHeight - 120 || q.y < 90) return false;
@@ -23,8 +22,13 @@ export function showToy(v) {
   try {
     const c = G().adventures && G().adventures._ctx; if (!c) return false;
     if (freeAt(c.screen(v, { x: 0, y: 0, on: false }))) return false;
-    B2.framed++; return !!frameThing(v);
+    B2.framed++; return aimLens(v);
   } catch { return false; }
+}
+// the lens behind Harry looking at the toy, a little to one side (the toy shows in front of him, mid-screen: clear of the
+// iPhone's button columns, where the shops' frame box edge can land it)
+function aimLens(v) {
+  try { const pl = G().player, C = pl.cam, a = Math.atan2(v.x - pl.pos.x, v.z - pl.pos.z); C.yaw = a + Math.PI + 0.32; C.pitch = 0.42; C.dist = 3.3; C.userControlled = true; C.idle = 0; return true; } catch { return false; }
 }
 // where along its free line the ball stops: the nearest point from 1.2 m out whose screen point is free to tap
 function restAt() {
@@ -136,7 +140,7 @@ export function ballScreen() {
 const tapRad = () => Math.max(66, Math.min(innerWidth, innerHeight) * 0.09);
 // a tap on the 3D view (backpack.js): the ball (throw again once it waits), then the box (open / close); true = taken
 export function tapToys2(x, y) {
-  const s = ballScreen();
+  const s = ballScreen(); B2.lastTap = { x: Math.round(x), y: Math.round(y), ball: s ? [Math.round(s.x), Math.round(s.y)] : null, box: (() => { const b = boxScreen(); return b ? [Math.round(b.x), Math.round(b.y), b.on] : null; })(), r: tapRad() };
   if (s && s.on && Math.hypot(s.x - x, s.y - y) <= tapRad()) { if (B.phase !== 'rest') return true; B.taps++; return !!throwBall(); }
   const b = boxScreen();
   if (b && b.on && Math.hypot(b.x - x, b.y - y) <= tapRad() * 1.15) return tapBox();
@@ -146,5 +150,5 @@ export function useBall() { return throwBall(); }
 export function putBox() { if (!toyShown()) return false; slotTake('box'); const r = useBox(freeAt); if (r) showToy(boxAt()); return r; }
 export function tickToys2(dt) { const ok = toyShown(); tickBall(dt, ok); tickBox(dt, ok); }
 export const toys2State = () => ({ ball: B.on ? { phase: B.phase, bounces: B.bounces, throws: B.throws, taps: B.taps, dog: B.dog, D: +B.D.toFixed(2), x: +B.x.toFixed(2), y: +B.y.toFixed(2), z: +B.z.toFixed(2), visible: !!(B.mesh && B.mesh.visible), life: +B.life.toFixed(1), boxed: B.blockedHits } : null,
-  ballThrows: B.throws, framed: B2.framed, box: boxState() });
+  ballThrows: B.throws, framed: B2.framed, lastTap: B2.lastTap || null, box: boxState() });
 export const toys2Screens = () => ({ ball: ballScreen(), box: boxScreen() });
