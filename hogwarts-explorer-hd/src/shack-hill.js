@@ -90,7 +90,7 @@ BUILDERS[HILL] = async () => {
 function tick(S, dt) {
   S.L.apply(); S.T += dt;
   const g = G(), cam = g.camera, p = g.player.pos, oy = S.g.position.y;
-  if (!S.framed) { S.framed = true; try { const C = g.player.cam, ph = innerWidth / innerHeight < 0.8, out = p.z < 3; C.yaw = out ? Math.PI : 0; C.pitch = ph ? 0.2 : 0.24; C.dist = ph ? 4.4 : 5.0; C.userControlled = false; } catch { /* ok */ } }
+  if (!S.framed) { S.framed = true; try { const C = g.player.cam, ph = innerWidth / innerHeight < 0.8, out = p.z < 3; C.yaw = out ? 0.35 : 0;   /* the lens always on the downhill (+z) side: behind it is open snow, never the house */ C.pitch = ph ? 0.2 : 0.24; C.dist = ph ? 4.4 : 5.0; C.userControlled = false; } catch { /* ok */ } }
   tickSnow(S.snow, dt, S.T, cam, cam.position.x, cam.position.y - oy, cam.position.z);
   if (!S.said && S.T > 1.2 && p.z > 8) { S.said = true; bubble(SK.hillHello); }
   const busy = skBusy();

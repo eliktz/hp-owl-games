@@ -65,6 +65,7 @@ function build(id, floor) {
     for (const c of list) if ([c.x, c.z, c.hw, c.hd].every(Number.isFinite)) cols.push({ type: 'box', x: c.x, z: c.z, hw: c.hw, hd: c.hd, angle: c.angle || 0 });
     R.cols = cols; R.side = side ? side[floor] : null;
     const shell = new Mesh(new BoxGeometry(F.x1 - F.x0 - 0.36, F.h - 0.1, F.z1 - F.z0 - 0.36), new MeshBasicMaterial({ side: BackSide })); shell.material.visible = false; shell.name = 'sk-shell'; shell.position.set(0, (F.h - 0.1) / 2, 0); g.add(shell);
+    if (floor === 'ground') { const b = new Mesh(new BoxGeometry(1.2, 3.1, 4.1), new MeshBasicMaterial({ visible: false })); b.position.set(3.44, 1.55, -0.5); b.name = 'sk-stairs-blocker'; g.add(b); }   // the lens stops in front of the stairs, never inside them
     try { attachLight(R); } catch (e) { warn('light', e); }
     try { attachLife(R); } catch (e) { warn('life', e); }
     const marker = g.children.find(o => o.name === 'b3-light');
