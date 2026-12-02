@@ -35,14 +35,14 @@ export function usePopper() {
 }
 // a ground toy goes down where the child can see and tap it: a free spot round Harry that shows inside the clear screen box
 // (phone: left of the button column, above the bottom row), else just in front of him. (galleons2: shared by the ball and the box)
-export function groundSpot(radii = [1.0, 1.4, 1.8], pad = 0.25) {
+export function groundSpot(radii = [1.0, 1.4, 1.8], pad = 0.25, okScreen = null) {
   const g = G(), pl = g.player, p = pl.pos, B = thingBox(), c = g.adventures && g.adventures._ctx;
   let best = null, bs = -1e9;
   for (let k = 0; k < 12; k++) for (const r of radii) {
     const a = pl.yaw + k * Math.PI / 6, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
     try { if (pl._blocked(x, z, pad)) continue; } catch { /* ok */ }
     let sc = -k * 0.01 - r * 5;
-    if (c) { const q = c.screen(_w.set(x, p.y + 0.15, z), { x: 0, y: 0, on: false }); if (!q.on) continue; const inB = q.x >= B.x0 && q.x <= B.x1 && q.y >= B.y0 && q.y <= B.y1 + 60; sc += (inB ? 1000 : 0) - Math.hypot(q.x - B.ix, q.y - (B.iy + 120)) * 0.5; }
+    if (c) { const q = c.screen(_w.set(x, p.y + 0.15, z), { x: 0, y: 0, on: false }); if (!q.on || (okScreen && !okScreen(q))) continue; const inB = q.x >= B.x0 && q.x <= B.x1 && q.y >= B.y0 && q.y <= B.y1 + 60; sc += (inB ? 1000 : 0) - Math.hypot(q.x - B.ix, q.y - (B.iy + 120)) * 0.5; }
     if (sc > bs) { bs = sc; best = { x, z }; }
   }
   if (!best) best = { x: p.x + Math.sin(pl.yaw) * 0.95, z: p.z + Math.cos(pl.yaw) * 0.95 };

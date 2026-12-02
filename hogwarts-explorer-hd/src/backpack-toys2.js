@@ -8,18 +8,29 @@
 import { Mesh, SphereGeometry, MeshStandardMaterial, Vector3, Color, BufferAttribute } from 'three';
 import { groundSpot, floorY, putAwayTop } from './backpack-toys.js';
 import { putAwayBox, useBox, tapBox, tickBox, boxState, boxScreen, boxAt } from './backpack-box.js';
-import { frameThing, thingBox } from './hogsmeade-shop-frame.js';
+import { frameThing } from './hogsmeade-shop-frame.js';
 
 export { groundSpot, floorY };
 // a ground toy must be free to tap: when its screen point is off screen, outside the clear box or under a button (the iPhone's
 // right-hand column), the lens swings so it sits in the clear box (the shops' frameThing); returns whether the lens moved
+// free to tap: on screen and the 3D view (not a button) under the point and 22 px round it, above the bottom button row
+export function freeAt(q) {
+  if (!q || !q.on || q.y > innerHeight - 120 || q.y < 90) return false;
+  for (const [dx, dy] of [[0, 0], [22, 0], [-22, 0], [0, 22], [0, -22]]) { const e = document.elementFromPoint(q.x + dx, q.y + dy); if (!e || e.id !== 'view') return false; }
+  return true;
+}
 export function showToy(v) {
   try {
     const c = G().adventures && G().adventures._ctx; if (!c) return false;
-    const q = c.screen(v, { x: 0, y: 0, on: false }), B = thingBox(), e = q.on ? document.elementFromPoint(q.x, q.y) : null;
-    if (q.on && e && e.id === 'view' && q.x >= B.x0 - 30 && q.x <= B.x1 + 30 && q.y >= B.y0 - 30 && q.y <= innerHeight - 160) return false;
+    if (freeAt(c.screen(v, { x: 0, y: 0, on: false }))) return false;
     B2.framed++; return !!frameThing(v);
   } catch { return false; }
+}
+// where along its free line the ball stops: the nearest point from 1.2 m out whose screen point is free to tap
+function restAt() {
+  const c = G().adventures && G().adventures._ctx; if (!c) return REST;
+  for (let s = REST; s <= Math.max(REST, B.D) + 1e-3; s += 0.3) { const x = B.ox + B.dx * s, z = B.oz + B.dz * s; if (freeAt(c.screen(_v.set(x, floorY(x, z) + BALL_R, z), { x: 0, y: 0, on: false }))) return s; }
+  return REST;
 }
 const BALL_R = 0.11, LIFE = 90, REST = 1.2, ROLL_V = 1.9;
 const SEG = [[0.55, 1.35, 0.75], [0.3, 0.55, 0.5], [0.15, 0.22, 0.32]];   // [share of the throw, arc height m, seconds]: three bounces, lower each time
@@ -97,13 +108,14 @@ function tickBall(dt, ok) {
     if (u >= 1) {
       B.bounces++; B.s = s; B.segS0 = s; B.t = 0; B.seg++;
       sfx('boing'); fx('burst', x, gy + 0.05, z, 0xfff0c0, 6, 0.7, 0.4, 0.09, -0.4);
-      if (B.seg >= SEG.length) { B.phase = 'roll'; B.s = B.D; }
+      if (B.seg >= SEG.length) { B.phase = 'roll'; B.s = B.D; B.rest = undefined; }
     }
   } else if (B.phase === 'roll') {
-    const s = Math.max(REST, B.s - ROLL_V * dt * Math.min(1, 0.35 + (B.s - REST) / 1.2)), x = px(s), z = pz(s);
+    if (B.rest === undefined) B.rest = restAt();
+    const s = Math.max(B.rest, B.s - ROLL_V * dt * Math.min(1, 0.35 + (B.s - B.rest) / 1.2)), x = px(s), z = pz(s);
     _a.set(B.dz, 0, -B.dx); B.mesh.rotateOnWorldAxis(_a, -(B.s - s) / BALL_R);
     B.s = s; B.x = x; B.z = z; B.y = floorY(x, z) + BALL_R;
-    if (s <= REST + 1e-3) { B.phase = 'rest'; B.t = 0; showToy(_v.set(B.x, B.y, B.z)); }
+    if (s <= B.rest + 1e-3) { B.phase = 'rest'; B.t = 0; B.rest = undefined; showToy(_v.set(B.x, B.y, B.z)); }
   } else if (B.phase === 'rest') { B.y = floorY(B.x, B.z) + BALL_R; }
   place();
 }
@@ -121,7 +133,7 @@ export function tapToys2(x, y) {
   return false;
 }
 export function useBall() { return throwBall(); }
-export function putBox() { if (!toyShown()) return false; slotTake('box'); const r = useBox(); if (r) showToy(boxAt()); return r; }
+export function putBox() { if (!toyShown()) return false; slotTake('box'); const r = useBox(freeAt); if (r) showToy(boxAt()); return r; }
 export function tickToys2(dt) { const ok = toyShown(); tickBall(dt, ok); tickBox(dt, ok); }
 export const toys2State = () => ({ ball: B.on ? { phase: B.phase, bounces: B.bounces, throws: B.throws, taps: B.taps, dog: B.dog, D: +B.D.toFixed(2), x: +B.x.toFixed(2), y: +B.y.toFixed(2), z: +B.z.toFixed(2), visible: !!(B.mesh && B.mesh.visible), life: +B.life.toFixed(1), boxed: B.blockedHits } : null,
   ballThrows: B.throws, framed: B2.framed, box: boxState() });
