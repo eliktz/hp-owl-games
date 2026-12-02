@@ -95,6 +95,7 @@ export function tickBox(dt, ok) {
     }
   }
 }
+export const boxAt = () => new Vector3(X.at.x, X.at.y + 0.25, X.at.z);
 export function boxScreen() {
   if (!X.on || !X.mesh || !X.mesh.visible) return null; const c = G().adventures && G().adventures._ctx; if (!c) return null;
   return c.screen(_v.set(X.at.x, X.at.y + 0.25, X.at.z), { x: 0, y: 0, on: false });

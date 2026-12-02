@@ -7,9 +7,20 @@
 // runs to it and wags (dog-free.js chase()). 90 s life (from the last throw), gone on leaving the room. One mesh (1 draw).
 import { Mesh, SphereGeometry, MeshStandardMaterial, Vector3, Color, BufferAttribute } from 'three';
 import { groundSpot, floorY, putAwayTop } from './backpack-toys.js';
-import { putAwayBox, useBox, tapBox, tickBox, boxState, boxScreen } from './backpack-box.js';
+import { putAwayBox, useBox, tapBox, tickBox, boxState, boxScreen, boxAt } from './backpack-box.js';
+import { frameThing, thingBox } from './hogsmeade-shop-frame.js';
 
 export { groundSpot, floorY };
+// a ground toy must be free to tap: when its screen point is off screen, outside the clear box or under a button (the iPhone's
+// right-hand column), the lens swings so it sits in the clear box (the shops' frameThing); returns whether the lens moved
+export function showToy(v) {
+  try {
+    const c = G().adventures && G().adventures._ctx; if (!c) return false;
+    const q = c.screen(v, { x: 0, y: 0, on: false }), B = thingBox(), e = q.on ? document.elementFromPoint(q.x, q.y) : null;
+    if (q.on && e && e.id === 'view' && q.x >= B.x0 - 30 && q.x <= B.x1 + 30 && q.y >= B.y0 - 30 && q.y <= innerHeight - 160) return false;
+    B2.framed++; return !!frameThing(v);
+  } catch { return false; }
+}
 const BALL_R = 0.11, LIFE = 90, REST = 1.2, ROLL_V = 1.9;
 const SEG = [[0.55, 1.35, 0.75], [0.3, 0.55, 0.5], [0.15, 0.22, 0.32]];   // [share of the throw, arc height m, seconds]: three bounces, lower each time
 const _v = new Vector3(), _a = new Vector3(), _c = new Color();
@@ -18,6 +29,7 @@ const fx = (k, ...a) => { try { const fi = G().freecast && G().freecast._interna
 const sfx = (k, ...a) => { try { const s = window.HPFun && window.HPFun.sfx; if (s && s[k]) s[k](...a); } catch { /* no audio */ } };
 const room = () => { try { return G().interiors.active || 'outdoors'; } catch { return 'outdoors'; } };
 export const toyShown = () => { const g = G(), c = document.body.classList; return !!(g && g.player.model.visible && !g.takeover && !c.contains('inSpell') && !c.contains('inMatch') && !c.contains('inFloo')); };
+const B2 = { framed: 0 };
 const B = { mesh: null, on: false, segS0: 0.35, room: null, life: 0, phase: 'idle', t: 0, seg: 0, ox: 0, oz: 0, dx: 0, dz: 1, D: 3.5, s: 0, y0: 1.2, bounces: 0, throws: 0, taps: 0, dog: 0, x: 0, y: 0, z: 0, blockedHits: 0 };
 
 function mesh() {
@@ -91,7 +103,7 @@ function tickBall(dt, ok) {
     const s = Math.max(REST, B.s - ROLL_V * dt * Math.min(1, 0.35 + (B.s - REST) / 1.2)), x = px(s), z = pz(s);
     _a.set(B.dz, 0, -B.dx); B.mesh.rotateOnWorldAxis(_a, -(B.s - s) / BALL_R);
     B.s = s; B.x = x; B.z = z; B.y = floorY(x, z) + BALL_R;
-    if (s <= REST + 1e-3) { B.phase = 'rest'; B.t = 0; }
+    if (s <= REST + 1e-3) { B.phase = 'rest'; B.t = 0; showToy(_v.set(B.x, B.y, B.z)); }
   } else if (B.phase === 'rest') { B.y = floorY(B.x, B.z) + BALL_R; }
   place();
 }
@@ -109,8 +121,8 @@ export function tapToys2(x, y) {
   return false;
 }
 export function useBall() { return throwBall(); }
-export function putBox() { if (!toyShown()) return false; slotTake('box'); return useBox(); }
+export function putBox() { if (!toyShown()) return false; slotTake('box'); const r = useBox(); if (r) showToy(boxAt()); return r; }
 export function tickToys2(dt) { const ok = toyShown(); tickBall(dt, ok); tickBox(dt, ok); }
 export const toys2State = () => ({ ball: B.on ? { phase: B.phase, bounces: B.bounces, throws: B.throws, taps: B.taps, dog: B.dog, D: +B.D.toFixed(2), x: +B.x.toFixed(2), y: +B.y.toFixed(2), z: +B.z.toFixed(2), visible: !!(B.mesh && B.mesh.visible), life: +B.life.toFixed(1), boxed: B.blockedHits } : null,
-  ballThrows: B.throws, box: boxState() });
+  ballThrows: B.throws, framed: B2.framed, box: boxState() });
 export const toys2Screens = () => ({ ball: ballScreen(), box: boxScreen() });
