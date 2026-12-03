@@ -87,13 +87,13 @@ const PICK = { 5: [2, 1, 3, 5, 6], 7: [0, 1, 2, 3, 5, 6, 7], 9: [0, 1, 2, 3, 4, 
 function step8(K) {
   const { ctx } = K;
   const ZS = -4.6, STAND = { x: 0, z: 0.6 };
-  const S = { n: 5, nums: [], joined: 0, g: null, q: null, lines: null, key: null, anims: [], glow: false, wrongs: 0, W: 4, H: 2.2, dropT: -1 };
+  const S = { n: 5, top: 4.4, nums: [], joined: 0, g: null, q: null, lines: null, key: null, anims: [], glow: false, wrongs: 0, W: 4, H: 2.2, dropT: -1 };
   const pts = () => PICK[S.n].map(k => KEY9[k]);
-  const sW = (i, o = new Vector3()) => { const [u, v] = pts()[i]; return K.W(-S.W / 2 + S.W * u, 3.3 - S.H * v, ZS, o); };
+  const sW = (i, o = new Vector3()) => { const [u, v] = pts()[i]; return K.W(-S.W / 2 + S.W * u, S.top - S.H * v, ZS, o); };
   function build(g) {
-    S.W = K.phone() ? 2.6 : 4.0; S.H = K.phone() ? 2.0 : 2.2;
+    S.W = K.phone() ? 2.6 : 4.0; S.H = K.phone() ? 2.0 : 2.2; S.top = K.phone() ? 4.0 : 4.5;
     const A = atlas(3, 3, 128, (x, i, w, h) => { if (i >= S.n) return; star(x, w / 2, h / 2, 56, '#fff2a0'); x.fillStyle = '#4a3200'; x.font = 'bold 54px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(S.nums[i]), w / 2, h / 2 + 6); });
-    S.q = quadSet(pts().map((_, i) => { const v = sW(i); return { x: v.x, y: v.y - K.Y(), z: ZS, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: i }; }), A, 3, 3, 'bt-stars', { depthWrite: false, order: 3 }); g.add(S.q);
+    S.q = quadSet(pts().map((_, i) => { const v = sW(i); return { x: v.x, y: v.y - K.Y(), z: ZS, w: 0.72, h: 0.72, yaw: 0, flat: false, cell: i }; }), A, 3, 3, 'bt-stars', { depthWrite: false, order: 3 }); g.add(S.q);
     for (let i = 0; i < S.n; i++) S.q.userData.pose(i, { tint: i < S.joined ? 1 : 0.6 });
     drawLines();
   }
@@ -114,7 +114,7 @@ function step8(K) {
   return {
     room: 'tower', twins: () => ({ x: -2.4, z: -0.4, yaw: 0.8 }),
     begin(resumed, cp) { const lv = K.lv(); S.n = { 1: 5, 2: 7, 3: 9 }[lv] || 5; S.nums = [...Array(S.n)].map((_, i) => (lv === 3 ? 2 * (i + 1) : i + 1)); S.joined = cp && Number.isInteger(cp.joined) ? Math.min(cp.joined, S.n) : 0; S.anims = []; S.dropT = -1; K.say(resumed && S.joined ? T.s1back : T.s8go, 3.5); },
-    enter(g) { S.g = g; S.key = null; build(g); K.view(STAND.x, STAND.z, 0, ZS, { pad: { pitch: -0.02, dist: 3.2, side: 0.35 }, phone: { pitch: 0.0, dist: 3.4, side: 0.15 } }); },
+    enter(g) { S.g = g; S.key = null; build(g); K.view(STAND.x, STAND.z, 0, ZS, { pad: { pitch: -0.12, dist: 3.4, side: 0.12 }, phone: { pitch: -0.1, dist: 3.6, side: 0.05 } }); },
     leave() { S.g = null; S.q = null; S.lines = null; S.key = null; },
     tick(dt) {
       S.anims = tick(S.anims, dt);

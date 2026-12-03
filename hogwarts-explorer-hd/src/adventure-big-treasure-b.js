@@ -146,21 +146,22 @@ function step5(K) {
 // ---------------- step 6: the star dials (entrance hall) ----------------
 function step6(K) {
   const { ctx } = K;
-  const BOX = { x: 5.6, z: -9.3 }, WX6 = 7.42, BY6 = 3.4, ZC6 = -7.2;   // the box between the east pair of house hourglasses (x 4.6 / 6.6, z -10.6)
+  const BOX = { x: 5.3, z: -2.6 }, BZ6 = -2.2, BY6 = 2.2, XC6 = 2.9;   // banners on poles in front of the stairs, the box beside them (the house hourglasses stand behind, z -10.6)
   const S = { D: 2, max: 5, counts: [], vals: [], g: null, q: null, lid: null, p: null, t: 0, open: false, glow: false, anims: [] };
-  const bz = (i) => ZC6 - (i - (S.D - 1) / 2) * 1.5;   // the banners hang over the hourglasses on the east wall
+  const bx = (i) => XC6 - (i - (S.D - 1) / 2) * 1.25;   // (RTL: the first dial's banner is on the right)
   const save = () => K.cp({ counts: S.counts, vals: S.vals });
   const ok = (i) => S.vals[i] === S.counts[i];
   function build(g) {
     const A = atlas(3, 1, 256, (x, i, w, h) => { if (i >= S.D) return; const col = COLS[i][0]; x.fillStyle = col; x.beginPath(); x.moveTo(30, 0); x.lineTo(w - 30, 0); x.lineTo(w - 30, h * 0.86); x.lineTo(w / 2, h); x.lineTo(30, h * 0.86); x.closePath(); x.fill(); x.fillStyle = '#e8c040'; x.fillRect(30, 0, w - 60, 10);
       const c = S.counts[i]; for (let k = 0; k < c; k++) { const col2 = k % 2, row = Math.floor(k / 2), cxp = c === 1 ? w / 2 : (col2 ? w * 0.66 : w * 0.34), cyp = 40 + row * 40; star(x, k === c - 1 && c % 2 ? w / 2 : cxp, cyp, 18, '#fff4c0'); } });
-    S.q = quadSet([...Array(S.D).keys()].map(i => ({ x: WX6, y: BY6, z: bz(i), w: 0.95, h: 1.3, yaw: -Math.PI / 2, flat: false, cell: i })), A, 3, 1, 'bt-banners'); g.add(S.q);
+    S.q = quadSet([...Array(S.D).keys()].map(i => ({ x: bx(i), y: BY6, z: BZ6, w: 0.95, h: 1.3, yaw: 0, flat: false, cell: i })), A, 3, 1, 'bt-banners'); g.add(S.q);
     const P = [paint(place(new BoxGeometry(0.5, 0.7, 0.4), 0, 0.35, 0), 0x6a5a4a), paint(place(new BoxGeometry(0.62, 0.26, 0.38), 0, 0.83, 0), 0x7a4a22), paint(place(new BoxGeometry(0.64, 0.03, 0.4), 0, 0.85, 0), 0xc8a030)];
     for (let i = 0; i < S.D; i++) P.push(paint(place(new CylinderGeometry(0.05, 0.05, 0.04, 10), -0.18 + i * 0.18 * (3 - S.D + 1) / 1.5, 0.82, 0.2, Math.PI / 2, 0, 0), parseInt(COLS[i][0].slice(1), 16)));
+    for (let i = 0; i < S.D; i++) { const dx = bx(i) - BOX.x, dz = BZ6 - 0.04 - BOX.z; P.push(paint(place(new CylinderGeometry(0.035, 0.045, 3.0, 6), dx, 1.5, dz), 0x5a3a22), paint(place(new BoxGeometry(1.1, 0.05, 0.05), dx, 2.88, dz), 0xc8a030), paint(place(new CylinderGeometry(0.2, 0.25, 0.08, 8), dx, 0.04, dz), 0x5a3a22)); }   // the poles
     const b = vmesh(P, 'bt-box'); b.position.set(BOX.x, 0, BOX.z); g.add(b);
     S.lid = vmesh([paint(place(new BoxGeometry(0.62, 0.12, 0.38), 0, 0.06, 0.19), 0x8a5428)], 'bt-lid'); S.lid.position.set(BOX.x, 0.96, BOX.z - 0.19); S.lid.rotation.order = 'YXZ'; g.add(S.lid); if (S.open) S.lid.rotation.x = -1.6;
   }
-  function openP() { if (panelKind() === 'btdials') return; K.view(4.9, -2.6, WX6, ZC6, { pad: { pitch: 0.0, dist: 3.6, side: 0.3 }, phone: { pitch: 0.02, dist: 3.8, side: 0.1 } }); S.p = dials(COLS.slice(0, S.D).map(([col, name]) => ({ col, name })), S.vals, S.vals.map((_, i) => ok(i)), { onTap: turn }); if (S.glow) glow(true); }
+  function openP() { if (panelKind() === 'btdials') return; K.view(XC6 + 0.3, 1.6, XC6, BZ6, { pad: { pitch: 0.0, dist: 3.6, side: 0.3 }, phone: { pitch: 0.02, dist: 3.8, side: 0.1 } }); S.p = dials(COLS.slice(0, S.D).map(([col, name]) => ({ col, name })), S.vals, S.vals.map((_, i) => ok(i)), { onTap: turn }); if (S.glow) glow(true); }
   function turn(i) {
     if (S.open || ok(i)) return; S.vals[i] = (S.vals[i] + 1) % (S.max + 1); ctx.poke(); K.sfx('tink', 1);
     if (S.p) S.p.set(i, S.vals[i], ok(i)); save();
@@ -170,7 +171,7 @@ function step6(K) {
   const nextD = () => S.vals.findIndex((_, i) => !ok(i));
   function glow(on) { S.glow = on; const i = nextD(); if (S.p) S.p.glow(i, on && i >= 0); }
   return {
-    room: 'entrancehall', twins: () => ({ x: 3.4, z: -3.4, yaw: 2.4 }),
+    room: 'entrancehall', twins: () => ({ x: 0.4, z: -1.0, yaw: 2.4 }),
     begin(resumed, cp) { const lv = K.lv(); S.D = { 1: 2, 2: 3, 3: 3 }[lv] || 2; S.max = { 1: 5, 2: 7, 3: 9 }[lv] || 5;
       const good = cp && Array.isArray(cp.counts) && cp.counts.length === S.D; S.counts = good ? cp.counts : [...Array(S.D)].map((_, i) => 1 + ((Math.floor(Math.random() * S.max) + i * 2) % S.max));
       S.vals = good && Array.isArray(cp.vals) ? cp.vals.map(v => v | 0) : S.counts.map(() => 0); S.open = false; S.t = 0; S.anims = []; save(); K.say(resumed && S.vals.some(v => v) ? T.s1back : T.s6go, 3.5); },
@@ -180,7 +181,7 @@ function step6(K) {
     glow, goal: (out) => K.W(BOX.x, 0.9, BOX.z, out),
     next() { const i = nextD(); if (i < 0) return false; if (!S.p) openP(); while (!ok(i)) turn(i); return nextD() >= 0; },
     state: () => ({ s6: { D: S.D, max: S.max, counts: S.counts.slice(), vals: S.vals.slice(), open: S.open, panel: panelKind(), built: !!S.q } }),
-    dbg: Object.assign(K.dbg, { dials: () => S.p, bannerW: (i) => (S.q ? K.W(WX6, BY6, bz(i)) : null) }),
+    dbg: Object.assign(K.dbg, { dials: () => S.p, bannerW: (i) => (S.q ? K.W(bx(i), BY6, BZ6) : null) }),
   };
 }
 export const makeB = (K) => [step4(K), step5(K), step6(K)];
