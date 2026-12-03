@@ -13,7 +13,7 @@ import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { SIGN, goStreet } from './adventure-big-owl-b.js';
 
 const NT = { 1: 4, 2: 6, 3: 8 }, NC = { 1: 2, 2: 3, 3: 3 }, SEQ = { 1: 3, 2: 4, 3: 5 }, ROUNDS = { 1: 1, 2: 2, 3: 2 };
-const MARKS = [{ x: 21.0, z: 11.5 }, { x: 19.9, z: 9.4 }, { x: 18.3, z: 11.1 }],   // (a zigzag: the marks never line up on screen)
+const MARKS = [{ x: 21.0, z: 11.5 }, { x: 19.9, z: 9.4 }, { x: 18.5, z: 10.2 }],   // (a zigzag: the marks never line up on screen)
   STAND5 = { x: 16.6, z: 9.7 };   // (looking east along the street: the sign, the marks and Harry in one line, clear of the shop posts)
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function armW(player, out) { const y = player.yaw, cx = Math.cos(y), sx = Math.sin(y); return out.set(player.pos.x - cx * 0.34 + sx * 0.12, player.pos.y + 1.12, player.pos.z + sx * 0.34 + cx * 0.12); }
@@ -62,7 +62,7 @@ function step5(K) {
       S.order = []; S.p = null; S.fly = null; save(); K.say(resumed ? T.back : T.s5in, 3.5);
       if (!K.inRoom('b3hogsmeade')) K.later(900, () => goStreet(K));
     },
-    enter(g) { S.g = g; S.fly = null; S.pT = 0; build(g); K.view(STAND5.x, STAND5.z, 21.6, 11.4, { pad: { pitch: 0.22, dist: 4.6, side: 0.4 }, phone: { pitch: 0.26, dist: 5.0, side: 0.22 } }); },
+    enter(g) { S.g = g; S.fly = null; S.pT = 0; build(g); K.view(STAND5.x, STAND5.z, 21.6, K.phone() ? 12.9 : 11.4, { pad: { pitch: 0.22, dist: 4.6, side: 0.4 }, phone: { pitch: 0.26, dist: 5.0, side: 0.22 } }); },
     leave() { if (panelKind() === 'botreat') closePanel(); S.p = null; S.g = null; S.q = null; S.owl = null; S.fly = null; },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000;
