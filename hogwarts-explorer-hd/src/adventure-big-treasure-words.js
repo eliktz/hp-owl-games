@@ -74,6 +74,7 @@ export const T = {
   // step 9
   s9go: 'שלושה מפתחות! לאולם המדרגות 🧵',
   tapTap: 'השטיח נעול. איזה לחש פותח? 🔓',
+  tapWrongSpell: 'כמעט! איזה לחש פותח דברים נעולים? 🔓',
   tapOpen: 'השטיח נפתח! נכנסים 🚪',
   roomIn: 'חדר האוצר! שלושה מנעולים, שלושה מפתחות 🔑',
   lockPick: 'בחר מפתח, ואז את המנעול באותה צורה',
@@ -97,6 +98,9 @@ export const CLUE7 = {
   door: 'ליד הדלת',
   left: 'בצד שמאל של האולם',
   right: 'בצד ימין של האולם',
+  endWin: 'בקצה של השולחן, ליד החלון',
+  endDoor: 'בקצה של השולחן, ליד הדלת',
+  first: (c) => 'רמז ראשון: ' + c,
 };
 export const WALL = { win: '🪟 חלון', door: '🚪 דלת' };
 // where to go (the tracker line while the child is not yet in the step's room)

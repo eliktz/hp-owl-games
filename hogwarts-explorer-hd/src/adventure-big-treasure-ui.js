@@ -23,8 +23,8 @@ export function btCss() {
   #bpPanel .btBtl{width:72px;height:96px;border-radius:14px;border:3px solid #6a6a8a;background:#eef0ff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:${FONT}}
   #bpPanel .btBtl canvas{width:44px;height:66px} #bpPanel .btBtl b{font-size:16px;color:#2a2a4a} #bpPanel .btBtl.sel{border:4px solid #e0a020;box-shadow:0 0 14px rgba(255,200,60,.9)} #bpPanel .btBtl.no{opacity:.45}
   #bpPanel .btScale{display:block;margin:0 auto 2px;width:220px;height:84px}
-  #bpPanel .btHall{position:relative;margin:2px auto 4px;width:250px;height:190px;border-radius:12px;background:#c8a878;border:3px solid #6a4a2a}
-  #bpPanel .btHall .btT{position:absolute;width:30px;height:120px;top:36px;border-radius:6px}
+  #bpPanel .btHall{position:relative;margin:2px auto 4px;width:250px;height:250px;border-radius:12px;background:#c8a878;border:3px solid #6a4a2a}
+  #bpPanel .btHall .btT{position:absolute;width:30px;height:96px;border-radius:6px;border:2px solid rgba(0,0,0,.3)}
   #bpPanel .btHall .btW{position:absolute;left:0;right:0;font-size:15px;font-weight:bold;color:#3a2410}
   #bpPanel .btGob{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #8a6a1a;background:#fff3c0;font-size:26px;padding:0;line-height:1}
   #bpPanel .btGob.no{opacity:.4} #bpPanel .btGob.ok{background:#b8ffa8}

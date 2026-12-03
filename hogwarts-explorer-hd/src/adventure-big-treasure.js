@@ -56,8 +56,21 @@ function treasureScene(ctx) {
         if (sx != null) player.teleport(sx, sz); else { sx = player.pos.x; sz = player.pos.z; }
         const yaw = Math.atan2(tx - sx, tz - sz);
         player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
-        if (C) { C.yaw = yaw + Math.PI + (o.side ?? opt.side ?? (ph ? 0.2 : 0.35)); C.pitch = o.pitch ?? opt.pitch ?? 0.3; C.dist = o.dist ?? opt.dist ?? (ph ? 4.2 : 4.6); C.userControlled = false; C.idle = 0; }
+        if (C) { C.yaw = yaw + Math.PI + (o.side ?? opt.side ?? (ph ? 0.2 : 0.35)); C.pitch = o.pitch ?? opt.pitch ?? 0.3; C.dist = o.dist ?? opt.dist ?? (ph ? 4.2 : 4.6); C.userControlled = false; C.idle = 0; K.clearArm(); }
       } catch { /* ok */ }
+    },
+    // the lens arm must not stop on a sofa or the stairs (the lens would sit inside Harry): try small swings / lifts, keep the first clear one
+    clearArm() {
+      const C = player.cam; if (!C || !C._castArm) return;
+      const t = K.v2.set(player.pos.x, player.pos.y + (C.headY || 1.4), player.pos.z), d = K.v1, y0 = C.yaw, p0 = C.pitch; let best = null;
+      for (const dp of [0, 0.15, 0.3]) for (const ds of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
+        const yw = y0 + ds, pt = Math.min(1.2, p0 + dp), cp = Math.cos(pt);
+        d.set(Math.sin(yw) * cp, Math.sin(pt) + (C.eyeLift || 0) / Math.max(C.dist, 1), Math.cos(yw) * cp).normalize();
+        const L = C._castArm(t, d, C.dist);
+        if (!best || L > best.L + 0.05) best = { L, yw, pt };
+        if (L >= C.dist * 0.9) { C.yaw = yw; C.pitch = pt; C.curDist = C.dist; return; }
+      }
+      if (best) { C.yaw = best.yw; C.pitch = best.pt; }
     },
     targets: [],
     fi: () => { try { return window.__game.freecast._internal; } catch { return null; } },
