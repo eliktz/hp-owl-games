@@ -63,7 +63,7 @@ export function makeFinale(K) {
   function win() {
     F.won = true; F.ph = 'won'; K.later(900, () => { closePanel(); F.p = null; }); roomApi.openChest();
     high(true); K.later(1000, () => K.say(T.chest, 2.5));   // (owner, 3 Dec) the bubble 1 s later and up high: the chest and the keepsake stay clear
-    K.view(CHEST.x - 2.3, CHEST.z - 0.9, CHEST.x, CHEST.z, { pad: { pitch: 0.3, dist: 3.2, side: 0.75 }, phone: { pitch: 0.32, dist: 3.4, side: 0.7 } });   // the lens swings aside: Harry never hides the opening chest
+    K.view(CHEST.x - 2.3, CHEST.z - 0.9, CHEST.x, CHEST.z, { pad: { pitch: 0.3, dist: 3.2, side: 0.75 }, phone: { pitch: 0.34, dist: 3.8, side: -0.35 } });   // the lens swings aside: Harry never hides the opening chest
     K.later(1800, () => { try { window.HPFun.confetti(['🎉', '🔑', '✨', '🪙', '📜'], 26); window.HPFun.sfx.fanfare(); } catch { /* ok */ } K.cheer = 3.5; K.say(T.cheer, 3); });
     K.later(5600, () => { try { window.HPFun.toast('📜', T.cert, 1800); } catch { /* ok */ } });   // (the keepsake's name after the child has seen it rise)
     K.later(4400, () => K.say(T.managed, 3.5));

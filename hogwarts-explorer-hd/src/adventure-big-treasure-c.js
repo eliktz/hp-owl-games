@@ -89,7 +89,7 @@ function step8(K) {
   const ZS = -4.6, STAND = { x: 0, z: 0.6 };
   const S = { n: 5, top: 4.4, nums: [], joined: 0, g: null, q: null, lines: null, key: null, anims: [], glow: false, wrongs: 0, W: 4, H: 2.2, dropT: -1 };
   const pts = () => PICK[S.n].map(k => KEY9[k]);
-  const sW = (i, o = new Vector3()) => { const [u, v] = pts()[i]; return K.W(-S.W / 2 + S.W * u, S.top - S.H * v, ZS, o); };
+  const sW = (i, o = new Vector3()) => { const P = pts(), us = P.map(p => p[0]), mid = (Math.min(...us) + Math.max(...us)) / 2, [u, v] = P[i]; return K.W(S.W * (u - mid) - (K.phone() ? 0.25 : 0), S.top - S.H * v, ZS, o); };   // (centred on the key; a phone keeps it clear of the right-hand buttons)
   function build(g) {
     S.W = K.phone() ? 2.0 : 4.0; S.H = K.phone() ? 2.0 : 2.2; S.top = K.phone() ? 4.0 : 4.5;
     const A = atlas(3, 3, 128, (x, i, w, h) => { if (i >= S.n) return; star(x, w / 2, h / 2, 56, '#fff2a0'); x.fillStyle = '#4a3200'; x.font = 'bold 54px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(S.nums[i]), w / 2, h / 2 + 6); });
