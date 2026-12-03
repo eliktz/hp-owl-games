@@ -46,7 +46,7 @@ function step5(K) {
     K.later(1200, () => { closePanel(); S.p = null; paint(); high(); });
   }
   // the marks lie on the snow between her and Harry: a higher lens shows all three beyond him
-  function high() { K.view(STAND5.x, STAND5.z, MARKS[1].x, MARKS[1].z, { pad: { pitch: 0.55, dist: 6.0, side: 0.35 }, phone: { pitch: 0.66, dist: 6.4, side: 0.3 } }); }
+  function high() { const ph = K.phone(); K.view(ph ? 15.2 : 16.0, ph ? 9.3 : 9.5, ph ? 20.4 : 19.8, ph ? 11.0 : 10.8, { pad: { pitch: 0.55, dist: 6.0, side: 0.3 }, phone: { pitch: 0.6, dist: 7.0, side: 0.05 } }); }   // (phone: the far mark below the together button)
   function put(k) {
     if (S.ph !== 'place' || k !== S.hops || S.fly) { if (S.ph === 'place' && k > S.hops) K.say(T.markHow, 2.2); return; }
     ctx.poke(); K.sfx('tink', 2); const it = S.q.userData.items[3]; it.x = MARKS[k].x; it.z = MARKS[k].z; S.q.userData.pose(3, { s: 1 });
