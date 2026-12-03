@@ -9,7 +9,7 @@ export function btCss() {
   if (css) return; css = true;
   const s = document.createElement('style'); s.id = 'btCss';
   s.textContent = `
-  @media (max-width:700px){html body.btHigh #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}}
+  @media (max-width:700px){html body.btHigh #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px} html body.btHigh:has(#advTogether.on) #advHint{top:calc(186px + env(safe-area-inset-top))}}
   #bpPanel .btGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0}
   #bpPanel .btCard{width:70px;height:84px;border-radius:12px;border:3px solid #8a5a2a;background:#e8d4a4;padding:0;display:flex;align-items:center;justify-content:center;transition:transform .25s}
   #bpPanel .btCard canvas{width:60px;height:72px;display:block}
