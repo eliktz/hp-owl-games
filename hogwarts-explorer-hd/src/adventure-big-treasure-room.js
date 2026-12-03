@@ -3,9 +3,10 @@
 // four wall torches, a warm point light. The chest (body, lid, three lock hasps), its gold glow and the honour certificate are
 // the quest's props (names bt-*); the shell is tr-*. The west doorway (walk into it) leads back to the staircase tapestry.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, InstancedMesh, Object3D, PointLight, HemisphereLight, PlaneGeometry, MeshBasicMaterial } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BUILDERS, FLOOR_Y } from './rooms.js';
 import { MAT } from './interior-kit.js';
-import { vmesh, vmat, paint, place, merge, quiet, glowMat, quadSet, atlas, FONT } from './adventure-big-treasure-build.js';
+import { vmesh, vmat, paint, place, merge, quiet, glowMat, quadSet, atlas, tex, FONT } from './adventure-big-treasure-build.js';
 import { T } from './adventure-big-treasure-words.js';
 
 export const ROOM_ID = 'bigtreasure';
@@ -18,12 +19,13 @@ const R = { cur: null };
 
 function shell(g) {
   const st = MAT.stone, walls = [];
-  const box = (w, h, d, x, y, z) => { const m = new Mesh(new BoxGeometry(w, h, d), st); m.position.set(x, y, z); return m; };
+  const box = (w, h, d, x, y, z) => { const geo = new BoxGeometry(w, h, d), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(w, d) / 2, uv.getY(i) * h / 2); const m = new Mesh(geo, st); m.position.set(x, y, z); return m; };   // (the stone repeats every 2 m)
   walls.push(box(W, H, 0.3, 0, H / 2, -D / 2), box(W, H, 0.3, 0, H / 2, D / 2), box(0.3, H, D, W / 2, H / 2, 0));
   walls.push(box(0.3, H, (D - 1.6) / 2, -W / 2, H / 2, -(D + 1.6) / 4), box(0.3, H, (D - 1.6) / 2, -W / 2, H / 2, (D + 1.6) / 4), box(0.3, H - 2.5, 1.6, -W / 2, 2.5 + (H - 2.5) / 2, 0));
-  const sg = merge(walls.map(m => { m.updateMatrix(); return m.geometry.clone().applyMatrix4(m.matrix); }));
+  const sg = mergeGeometries(walls.map(m => { m.updateMatrix(); return m.geometry.clone().applyMatrix4(m.matrix); }), false);
   const wm = new Mesh(sg, st); wm.name = 'tr-walls'; g.add(wm);
-  const fl = new Mesh(new BoxGeometry(W, 0.1, D), MAT.wood); fl.position.y = -0.05; fl.name = 'tr-floor'; g.add(fl);
+  const fg = new BoxGeometry(W, 0.1, D), fu = fg.attributes.uv; for (let i = 0; i < fu.count; i++) fu.setXY(i, fu.getX(i) * 4, fu.getY(i) * 4);
+  const fl = new Mesh(fg, MAT.wood); fl.position.y = -0.05; fl.name = 'tr-floor'; g.add(fl);
   const P = [paint(place(new BoxGeometry(W, 0.2, D), 0, H, 0), 0x4a3a30)], E = [];
   for (const [x, z, ry] of [[-1.8, -D / 2 + 0.2, 0], [1.8, -D / 2 + 0.2, 0], [-1.8, D / 2 - 0.2, Math.PI], [1.8, D / 2 - 0.2, Math.PI]]) {
     const dz = ry ? -1 : 1; P.push(paint(place(new BoxGeometry(0.08, 0.4, 0.08), x, 2.1, z + dz * 0.1), 0x2e2b30), paint(place(new CylinderGeometry(0.07, 0.05, 0.16, 6), x, 2.35, z + dz * 0.18), 0x2e2b30));
@@ -48,7 +50,8 @@ function chest(g) {
   const lid = quiet(new Mesh(lg, vmat()), 'bt-lid'); lid.position.set(CHEST.x + 0.41, 0.58, CHEST.z); g.add(lid);
   const hg = merge([paint(place(new BoxGeometry(0.04, 0.18, 0.13), 0, 0, 0), 0xe8c040), paint(place(new CylinderGeometry(0.03, 0.03, 0.05, 8), -0.03, 0.02, 0, 0, 0, Math.PI / 2), 0x3a2a10)]);
   const locks = quiet(new InstancedMesh(hg, vmat(), 3), 'bt-locks'); g.add(locks);
-  const glow = quiet(new Mesh(new PlaneGeometry(1.8, 1.6), glowMat(0xffd070, 0.0)), 'bt-glow'); glow.position.set(CHEST.x, 1.1, CHEST.z); glow.rotation.y = -Math.PI / 2; glow.visible = false; g.add(glow);
+  const gm = glowMat(0xffd070, 0.0); gm.map = tex(128, 128, (x, w) => { const r = x.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,240,180,1)'); r.addColorStop(0.5, 'rgba(255,200,90,.5)'); r.addColorStop(1, 'rgba(255,180,60,0)'); x.fillStyle = r; x.fillRect(0, 0, w, w); });
+  const glow = quiet(new Mesh(new PlaneGeometry(2.2, 2.0), gm), 'bt-glow'); glow.position.set(CHEST.x, 1.1, CHEST.z); glow.rotation.y = -Math.PI / 2; glow.visible = false; g.add(glow);
   const A = atlas(1, 1, 256, (x, i, w, h) => { x.fillStyle = '#f4e2b4'; x.fillRect(10, 30, w - 20, h - 60); x.strokeStyle = '#8a5a2a'; x.lineWidth = 6; x.strokeRect(20, 40, w - 40, h - 80); x.fillStyle = '#c83a3a'; x.beginPath(); x.arc(w - 60, h - 70, 18, 0, 7); x.fill();
     x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#4a2a10'; x.font = 'bold 26px ' + FONT; x.fillText('תעודת קונדסאי', w / 2, 100); x.fillText('של כבוד', w / 2, 134); x.font = '40px serif'; x.fillText('🔑', w / 2, 186); });
   const cert = quadSet([{ x: CHEST.x, y: 0.7, z: CHEST.z, w: 0.7, h: 0.7, yaw: -Math.PI / 2, flat: false, cell: 0 }], A, 1, 1, 'bt-cert'); cert.visible = false; g.add(cert);
