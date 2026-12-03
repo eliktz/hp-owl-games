@@ -16,7 +16,7 @@ const tick = (list, dt) => { for (const a of list) { a.t += dt; a.fn(Math.min(1,
 // ---------------- step 1: the map and the footprints (common room) ----------------
 function step1(K) {
   const { ctx } = K;
-  const TB = { x: -6.7, z: 3.6 }, STAND = { x: -1.8, z: 3.6 }, TOPY = 0.76;
+  const TB = { x: -6.7, z: 3.6 }, STAND = { x: -0.8, z: 3.6 }, TOPY = 0.76;
   const S = { N: 3, span: 3.0, lay: null, done: [], open: false, g: null, prints: null, map: null, anims: [], glow: false, wrongs: 0, fade: {} };
   const size = (k) => 0.55 + 0.9 * k / Math.max(1, S.N - 1);   // print k (0 smallest) -> scale
   const spot = (slot) => ({ x: -4.7 + (slot % 2 ? 0.3 : -0.1), z: 3.6 + S.span * (slot / Math.max(1, S.N - 1) - 0.5) });
@@ -24,17 +24,17 @@ function step1(K) {
   const nextK = () => { for (let k = 0; k < S.N; k++) if (!S.done.includes(k)) return k; return -1; };
   const save = () => K.cp({ lay: S.lay, done: S.done.slice(), open: S.open ? 1 : 0 });
   function enter(g) {
-    S.g = g; S.span = K.phone() ? 1.9 : 3.0; const t = table(0.8, 1.1, TOPY); t.position.set(TB.x, 0, TB.z); g.add(t);
+    S.g = g; S.span = K.phone() ? 2.4 : 3.2; const t = table(0.8, 1.1, TOPY); t.position.set(TB.x, 0, TB.z); g.add(t);
     const mapA = atlas(1, 1, 256, (x, i, w, h) => { x.fillStyle = '#efd9a6'; x.fillRect(6, 6, w - 12, h - 12); x.strokeStyle = '#7a4a1a'; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28); x.fillStyle = '#5a3414'; for (let k = 0; k < 5; k++) { x.beginPath(); x.ellipse(60 + k * 34, 190 - k * 26, 9, 14, 0.5, 0, 7); x.fill(); } x.strokeStyle = '#8a5a2a'; x.lineWidth = 3; x.strokeRect(40, 40, 70, 50); x.strokeRect(140, 60, 80, 40); });
     S.map = quadSet([{ x: TB.x, y: TOPY + 0.01, z: TB.z, w: 0.7, h: 0.5, yaw: -Math.PI / 2, flat: true, cell: 0 }], mapA, 1, 1, 'bt-map'); g.add(S.map);
     const prA = atlas(1, 1, 128, (x, i, w, h) => { x.fillStyle = '#2a1608'; x.beginPath(); x.ellipse(w / 2, h * 0.33, w * 0.26, h * 0.26, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(w / 2, h * 0.76, w * 0.2, h * 0.17, 0, 0, 7); x.fill(); for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(w * (0.3 + k * 0.13), h * 0.08 + (k % 3) * 2, w * 0.06, 0, 7); x.fill(); } });
-    S.prints = quadSet(S.lay.map((k, slot) => { const p = spot(slot), s = size(k); return { x: p.x, y: 0.035, z: p.z, w: 0.3 * s, h: 0.48 * s, yaw: -Math.PI / 2 + (slot % 2 ? 0.25 : -0.2), flat: true, cell: 0 }; }), prA, 1, 1, 'bt-prints', { offset: true, order: 2 });
+    S.prints = quadSet(S.lay.map((k, slot) => { const p = spot(slot), s = size(k); return { x: p.x, y: 0.035, z: p.z, w: 0.4 * s, h: 0.64 * s, yaw: -Math.PI / 2 + (slot % 2 ? 0.25 : -0.2), flat: true, cell: 0 }; }), prA, 1, 1, 'bt-prints', { offset: true, order: 2 });
     g.add(S.prints); paintPrints();
     K.view(null, null, TB.x, TB.z);
     if (S.open) frame();
   }
   function paintPrints() { if (!S.prints) return; S.lay.forEach((k, slot) => { S.prints.userData.pose(slot, { s: S.open ? 1 : 0, tint: 1 }); if (S.done.includes(k)) S.prints.userData.tintRGB(slot, 1, 0.8, 0.25); }); if (S.map) S.map.userData.pose(0, { s: S.open ? 1.25 : 0.7 }); }
-  const frame = () => K.view(STAND.x, STAND.z, -5.5, 3.6, { pad: { pitch: 0.7, dist: 3.4, side: 0.2 }, phone: { pitch: 0.8, dist: 3.8, side: 0.05 } });
+  const frame = () => K.view(STAND.x, STAND.z, -5.5, 3.6, { pad: { pitch: 0.5, dist: 4.0, side: 0.25 }, phone: { pitch: 0.55, dist: 3.6, side: 0.08 } });
   function openMap() {
     if (S.open) return; S.open = true; ctx.poke(); save(); K.sfx('sparkle'); K.say(T.mapTap, 3.5); paintPrints(); frame();
     K.burst(K.W(TB.x, TOPY + 0.2, TB.z), 0xffe9a0, 16);
@@ -132,7 +132,7 @@ function step2(K) {
 // ---------------- step 3: portraits with candles (staircase, west wall) ----------------
 function step3(K) {
   const { ctx } = K;
-  const WX = -9.82, ZC = -5.0, STAND = { x: -7.5, z: -5.0 };
+  const WX = -9.45, ZC = -5.0, STAND = { x: -7.5, z: -5.0 };
   const S = { counts: [], lay: null, done: 0, g: null, q: null, anims: [], glow: false, wrongs: 0 };
   const n = () => S.counts.length;
   function slots() { const N = n(), out = []; if (N <= 3) for (let i = 0; i < N; i++) out.push({ z: ZC + (i - (N - 1) / 2) * 1.05, y: 1.9 }); else { const top = Math.ceil(N / 2); for (let i = 0; i < N; i++) { const r = i < top ? 0 : 1, k = r ? i - top : i, m = r ? N - top : top; out.push({ z: ZC + (k - (m - 1) / 2) * 1.05, y: r ? 1.3 : 2.5 }); } } return out; }
@@ -164,7 +164,7 @@ function step3(K) {
   return {
     room: 'staircase', twins: () => ({ x: -7.4, z: -2.4, yaw: -2.2 }),
     begin(resumed, cp) { S.counts = (C3[K.lv()] || C3[1]).slice(); S.lay = cp && okLay(cp.lay, n()) ? cp.lay : shuffle([...Array(n()).keys()]); S.done = cp && Number.isInteger(cp.done) ? Math.min(cp.done, n()) : 0; S.anims = []; save(); K.say(resumed && S.done ? T.s1back : T.s3go, 3.5); },
-    enter(g) { S.g = g; build(g); K.view(STAND.x, STAND.z, WX, ZC, { pad: { pitch: 0.08, dist: 4.0, side: 0.3 }, phone: { pitch: 0.1, dist: 4.2, side: 0.1 } }); },
+    enter(g) { S.g = g; build(g); K.view(STAND.x, STAND.z, WX, ZC, { pad: { pitch: 0.08, dist: 4.0, side: 0.3 }, phone: { pitch: 0.1, dist: 4.6, side: 0.0 } }); },
     leave() { S.g = null; S.q = null; },
     tick(dt) { S.anims = tick(S.anims, dt); if (S.glow && S.q && S.done < n()) S.q.userData.pose(S.lay.indexOf(S.done), { s: 1 + Math.abs(Math.sin(performance.now() / 300)) * 0.08 }); },
     tap(x, y) { const i = K.pick(S.lay.map((pi, slot) => (pi < S.done ? null : sW(slot))), x, y, K.R() * 1.6); if (i >= 0) { hit(S.lay[i]); return true; } return false; },

@@ -76,7 +76,7 @@ function step4(K) {
   return {
     room: 'classrooms', twins: () => ({ x: -3.6, z: 3.6, yaw: 0.8 }),
     begin(resumed, cp) { S.L = LAY4[K.lv()] || LAY4[1]; S.rot = S.L.m.map((m, i) => (cp && Array.isArray(cp.rot) && Number.isInteger(cp.rot[i]) ? cp.rot[i] : (m[2] === '/' ? 1 : 0))); S.lit = !!(cp && cp.lit); S.hit = false; S.anims = []; save(); K.say(resumed && (S.lit || S.turns) ? T.s1back : T.s4go, 3.5); },
-    enter(g) { S.g = g; build(g); K.view(-0.4, 4.6, -0.4, 0.9, { pad: { pitch: 0.72, dist: 4.4, side: 0.2 }, phone: { pitch: 0.8, dist: 5.6, side: 0.05 } }); },
+    enter(g) { S.g = g; build(g); K.view(-0.4, 5.2, -0.4, 0.9, { pad: { pitch: 0.55, dist: 3.8, side: 0.2 }, phone: { pitch: 0.6, dist: 3.8, side: 0.05 } }); },
     leave() { S.g = null; S.mir = null; S.beam = null; },
     tick(dt) {
       S.anims = tick(S.anims, dt);
@@ -146,21 +146,21 @@ function step5(K) {
 // ---------------- step 6: the star dials (entrance hall) ----------------
 function step6(K) {
   const { ctx } = K;
-  const BOX = { x: 3.6, z: -9.9 }, WZ = -11.42, BY6 = 2.3;
+  const BOX = { x: 5.0, z: -2.6 }, WX6 = 7.42, BY6 = 3.3, ZC6 = -6.5;
   const S = { D: 2, max: 5, counts: [], vals: [], g: null, q: null, lid: null, p: null, t: 0, open: false, glow: false, anims: [] };
-  const bx = (i) => 3.6 + (i - (S.D - 1) / 2) * 1.2;
+  const bz = (i) => ZC6 - (i - (S.D - 1) / 2) * 1.5;   // the banners hang over the hourglasses on the east wall
   const save = () => K.cp({ counts: S.counts, vals: S.vals });
   const ok = (i) => S.vals[i] === S.counts[i];
   function build(g) {
     const A = atlas(3, 1, 256, (x, i, w, h) => { if (i >= S.D) return; const col = COLS[i][0]; x.fillStyle = col; x.beginPath(); x.moveTo(30, 0); x.lineTo(w - 30, 0); x.lineTo(w - 30, h * 0.86); x.lineTo(w / 2, h); x.lineTo(30, h * 0.86); x.closePath(); x.fill(); x.fillStyle = '#e8c040'; x.fillRect(30, 0, w - 60, 10);
       const c = S.counts[i]; for (let k = 0; k < c; k++) { const col2 = k % 2, row = Math.floor(k / 2), cxp = c === 1 ? w / 2 : (col2 ? w * 0.66 : w * 0.34), cyp = 40 + row * 40; star(x, k === c - 1 && c % 2 ? w / 2 : cxp, cyp, 18, '#fff4c0'); } });
-    S.q = quadSet([...Array(S.D).keys()].map(i => ({ x: bx(i), y: BY6, z: WZ, w: 0.95, h: 1.3, yaw: 0, flat: false, cell: i })), A, 3, 1, 'bt-banners'); g.add(S.q);
+    S.q = quadSet([...Array(S.D).keys()].map(i => ({ x: WX6, y: BY6, z: bz(i), w: 0.95, h: 1.3, yaw: -Math.PI / 2, flat: false, cell: i })), A, 3, 1, 'bt-banners'); g.add(S.q);
     const P = [paint(place(new BoxGeometry(0.5, 0.7, 0.4), 0, 0.35, 0), 0x6a5a4a), paint(place(new BoxGeometry(0.62, 0.26, 0.38), 0, 0.83, 0), 0x7a4a22), paint(place(new BoxGeometry(0.64, 0.03, 0.4), 0, 0.85, 0), 0xc8a030)];
     for (let i = 0; i < S.D; i++) P.push(paint(place(new CylinderGeometry(0.05, 0.05, 0.04, 10), -0.18 + i * 0.18 * (3 - S.D + 1) / 1.5, 0.82, 0.2, Math.PI / 2, 0, 0), parseInt(COLS[i][0].slice(1), 16)));
-    const b = vmesh(P, 'bt-box'); b.position.set(BOX.x, 0, BOX.z); g.add(b);
-    S.lid = vmesh([paint(place(new BoxGeometry(0.62, 0.12, 0.38), 0, 0.06, 0.19), 0x8a5428)], 'bt-lid'); S.lid.position.set(BOX.x, 0.96, BOX.z - 0.19); g.add(S.lid); if (S.open) S.lid.rotation.x = -1.6;
+    const b = vmesh(P, 'bt-box'); b.position.set(BOX.x, 0, BOX.z); b.rotation.y = -Math.PI / 2; g.add(b);
+    S.lid = vmesh([paint(place(new BoxGeometry(0.62, 0.12, 0.38), 0, 0.06, 0.19), 0x8a5428)], 'bt-lid'); S.lid.position.set(BOX.x + 0.19, 0.96, BOX.z); S.lid.rotation.order = 'YXZ'; S.lid.rotation.y = -Math.PI / 2; g.add(S.lid); if (S.open) S.lid.rotation.x = -1.6;
   }
-  function openP() { if (panelKind() === 'btdials') return; K.view(BOX.x, -6.6, BOX.x, WZ, { pad: { pitch: 0.02, dist: 3.4, side: 0.45 }, phone: { pitch: 0.06, dist: 3.8, side: 0.2 } }); S.p = dials(COLS.slice(0, S.D).map(([col, name]) => ({ col, name })), S.vals, S.vals.map((_, i) => ok(i)), { onTap: turn }); if (S.glow) glow(true); }
+  function openP() { if (panelKind() === 'btdials') return; K.view(3.2, ZC6 + 0.4, WX6, ZC6, { pad: { pitch: -0.05, dist: 3.4, side: 0.4 }, phone: { pitch: -0.02, dist: 3.8, side: 0.15 } }); S.p = dials(COLS.slice(0, S.D).map(([col, name]) => ({ col, name })), S.vals, S.vals.map((_, i) => ok(i)), { onTap: turn }); if (S.glow) glow(true); }
   function turn(i) {
     if (S.open || ok(i)) return; S.vals[i] = (S.vals[i] + 1) % (S.max + 1); ctx.poke(); K.sfx('tink', 1);
     if (S.p) S.p.set(i, S.vals[i], ok(i)); save();
@@ -170,7 +170,7 @@ function step6(K) {
   const nextD = () => S.vals.findIndex((_, i) => !ok(i));
   function glow(on) { S.glow = on; const i = nextD(); if (S.p) S.p.glow(i, on && i >= 0); }
   return {
-    room: 'entrancehall', twins: () => ({ x: 1.8, z: -8.4, yaw: 0.6 }),
+    room: 'entrancehall', twins: () => ({ x: 4.4, z: -9.6, yaw: -0.6 }),
     begin(resumed, cp) { const lv = K.lv(); S.D = { 1: 2, 2: 3, 3: 3 }[lv] || 2; S.max = { 1: 5, 2: 7, 3: 9 }[lv] || 5;
       const good = cp && Array.isArray(cp.counts) && cp.counts.length === S.D; S.counts = good ? cp.counts : [...Array(S.D)].map((_, i) => 1 + ((Math.floor(Math.random() * S.max) + i * 2) % S.max));
       S.vals = good && Array.isArray(cp.vals) ? cp.vals.map(v => v | 0) : S.counts.map(() => 0); S.open = false; S.t = 0; S.anims = []; save(); K.say(resumed && S.vals.some(v => v) ? T.s1back : T.s6go, 3.5); },
@@ -180,7 +180,7 @@ function step6(K) {
     glow, goal: (out) => K.W(BOX.x, 0.9, BOX.z, out),
     next() { const i = nextD(); if (i < 0) return false; if (!S.p) openP(); while (!ok(i)) turn(i); return nextD() >= 0; },
     state: () => ({ s6: { D: S.D, max: S.max, counts: S.counts.slice(), vals: S.vals.slice(), open: S.open, panel: panelKind(), built: !!S.q } }),
-    dbg: Object.assign(K.dbg, { dials: () => S.p, bannerW: (i) => (S.q ? K.W(bx(i), BY6, WZ) : null) }),
+    dbg: Object.assign(K.dbg, { dials: () => S.p, bannerW: (i) => (S.q ? K.W(WX6, BY6, bz(i)) : null) }),
   };
 }
 export const makeB = (K) => [step4(K), step5(K), step6(K)];

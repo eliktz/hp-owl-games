@@ -9,7 +9,7 @@ import { vmesh, vmat, paint, place, merge, quiet, glowMat, quadSet, atlas, FONT 
 import { T } from './adventure-big-treasure-words.js';
 
 export const ROOM_ID = 'bigtreasure';
-export const TAP = { x: 9.82, z: -5.0 };                       // the tapestry on the staircase's east wall
+export const TAP = { x: 9.45, z: -5.0 };                       // the tapestry on the staircase's east wall
 export const OUT_AT = { x: 8.1, z: -5.0, yaw: -Math.PI / 2 };   // back in the staircase, in front of the tapestry
 export const CHEST = { x: 1.8, z: 0 };
 const W = 8, D = 8, H = 4.2, SPAWN = { x: -2.6, z: 0, yaw: Math.PI / 2 };
