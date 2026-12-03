@@ -91,7 +91,7 @@ function step8(K) {
   const pts = () => PICK[S.n].map(k => KEY9[k]);
   const sW = (i, o = new Vector3()) => { const [u, v] = pts()[i]; return K.W(-S.W / 2 + S.W * u, S.top - S.H * v, ZS, o); };
   function build(g) {
-    S.W = K.phone() ? 2.6 : 4.0; S.H = K.phone() ? 2.0 : 2.2; S.top = K.phone() ? 4.0 : 4.5;
+    S.W = K.phone() ? 2.0 : 4.0; S.H = K.phone() ? 2.0 : 2.2; S.top = K.phone() ? 4.0 : 4.5;
     const A = atlas(3, 3, 128, (x, i, w, h) => { if (i >= S.n) return; star(x, w / 2, h / 2, 56, '#fff2a0'); x.fillStyle = '#4a3200'; x.font = 'bold 54px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(S.nums[i]), w / 2, h / 2 + 6); });
     S.q = quadSet(pts().map((_, i) => { const v = sW(i); return { x: v.x, y: v.y - K.Y(), z: ZS, w: 0.72, h: 0.72, yaw: 0, flat: false, cell: i }; }), A, 3, 3, 'bt-stars', { depthWrite: false, order: 3 }); g.add(S.q);
     for (let i = 0; i < S.n; i++) S.q.userData.pose(i, { tint: i < S.joined ? 1 : 0.6 });
