@@ -85,10 +85,6 @@ function owlScene(ctx) {
     burst(v, col = 0xffe07a, n = 18) { ctx.burst(v.x, v.y, v.z, col, n, 2, 0.9, 0.22, -0.6); },
     // while the street steps run: the wallet's hidden coins and the ground toys stay hidden (hidden-coins.js, backpack-toys*.js)
     street(on) { document.body.classList.toggle('boStreet', !!on); },
-    // the tower's own owl decor would read as Hedwig on her perch: hidden while this quest's tower views run (restored on leave)
-    hid: [],
-    hideOwls(g) { K.showOwls(); const r = interiors.room && interiors.room.group; if (!r) return; r.traverse((o) => { if (o !== g && o.visible && /owl/i.test(o.name || '') && !/^bo-/.test(o.name)) { let mine = false; for (let p = o; p; p = p.parent) if (p === g) mine = true; if (!mine) { o.visible = false; K.hid.push(o); } } }); },
-    showOwls() { for (const o of K.hid) o.visible = true; K.hid.length = 0; },
     v1: new Vector3(), v2: new Vector3(),
   };
   const mods = [...makeA(K), ...makeB(K), ...makeC(K), makeFinale(K)];
@@ -100,7 +96,7 @@ function owlScene(ctx) {
   function leave() {
     const c = K.cur, m = M(c.step);
     if (c.room) { try { if (m) m.leave(); } catch (e) { console.warn('[big-owl] leave -', e && e.message || e); } }
-    K.showOwls(); if (c.g) { if (c.g.parent) c.g.parent.remove(c.g); dispose(c.g); }
+    if (c.g) { if (c.g.parent) c.g.parent.remove(c.g); dispose(c.g); }
     c.room = null; c.g = null; c.her = null; c.step = -1;
   }
   function watch() {
@@ -109,7 +105,6 @@ function owlScene(ctx) {
       leave(); K.cur.room = key(); K.cur.step = st;
       const g = new Group(); g.name = 'bo-root'; (interiors.active ? interiors.room.group : ctx.scene).add(g); K.cur.g = g;
       const h = m.her && m.her(); if (h) { const f = buildHermione(); f.position.set(h.x, interiors.active ? 0 : K.hAt(h.x, h.z), h.z); f.rotation.y = h.yaw || 0; f.userData.base = h; g.add(f); K.cur.her = f; }
-      if (interiors.active === 'tower') K.hideOwls(g);
       try { m.enter(g); } catch (e) { console.warn('[big-owl] enter -', e && e.message || e); }
     } else if (!want && K.cur.room) leave();
   }
@@ -147,7 +142,7 @@ function owlScene(ctx) {
     state() {
       const o = { room: interiors.active || 'out', inStep: K.cur.room ? K.cur.step : -1, her: !!K.cur.her, assist: K.assist };
       const m = M(ctx.step); if (m && m.state) { try { o.step = m.state(); } catch { o.step = null; } }
-      try { const g = K.cur.g; let n = 0, t = 0; if (g) g.traverse(q => { if (!q.isMesh) return; let v = true; for (let p = q; p; p = p.parent) if (p.visible === false) v = false; if (!v || (q.isInstancedMesh && q.count === 0)) return; n++; const gg = q.geometry, per = (gg.index ? gg.index.count : gg.attributes.position.count) / 3; t += q.isInstancedMesh ? per * q.count : per; }); o.own = { draws: n, tris: Math.round(t) }; o.hidOwls = K.hid.map(q => q.name); } catch { /* ok */ }
+      try { const g = K.cur.g; let n = 0, t = 0; if (g) g.traverse(q => { if (!q.isMesh) return; let v = true; for (let p = q; p; p = p.parent) if (p.visible === false) v = false; if (!v || (q.isInstancedMesh && q.count === 0)) return; n++; const gg = q.geometry, per = (gg.index ? gg.index.count : gg.attributes.position.count) / 3; t += q.isInstancedMesh ? per * q.count : per; }); o.own = { draws: n, tris: Math.round(t) }; } catch { /* ok */ }
       return o;
     },
   };
