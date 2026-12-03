@@ -48,7 +48,7 @@ export function makeFinale(K) {
       const ok = cp && Array.isArray(cp.lay) && cp.lay.length === (KINDS[K.lv()] || KINDS[1]).length;
       F.lay = ok ? cp.lay : shuffle((KINDS[K.lv()] || KINDS[1]).slice()); F.ph = cp && ['tie', 'home'].includes(cp.ph) ? cp.ph : cp && cp.ph === 'fly' ? 'home' : 'pick';
       F.p = null; F.won = false; F.fly = null; F.flyT = -1; save(); K.say(resumed ? T.back : T.s6done, 3.5);
-      if (resumed && !K.inRoom(inInn() ? 'b3broom' : 'tower')) K.later(900, () => this.travel());
+      if (!K.inRoom(inInn() ? 'b3broom' : 'tower')) K.later(900, () => this.travel());   // (anywhere else: back to the inn's fire, as step 6 does)
     },
     enter(g) {
       F.g = g; F.t = 0; F.fly = null;
