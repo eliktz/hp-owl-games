@@ -26,7 +26,7 @@ function build() {
   g.add(T.hat, T.top, T.balloon); G().scene.add(g);
 }
 const room = () => { try { return G().interiors.active || 'outdoors'; } catch { return 'outdoors'; } };
-const shown = () => { const g = G(); const c = document.body.classList; return !!(g && g.player.model.visible && !g.takeover && !c.contains('inSpell') && !c.contains('inMatch') && !c.contains('inFloo')); };
+const shown = () => { const g = G(); const c = document.body.classList; return !!(g && g.player.model.visible && !g.takeover && !c.contains('inSpell') && !c.contains('inMatch') && !c.contains('inFloo') && !c.contains('boStreet')); };   // (quests5: hidden during long quest C's street steps)
 export function usePopper() {
   build(); T.uses.popper++; const p = G().player.pos; headAt(_v);
   fx('burst', p.x, _v.y + 0.3, p.z, 0xffe07a, 14, 1.6, 0.8, 0.16, -0.5); fx('burst', p.x, _v.y + 0.2, p.z, 0xff80c0, 10, 1.3, 0.7, 0.14, -0.6);

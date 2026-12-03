@@ -35,6 +35,7 @@ export function initHiddenCoins({ hooks, scene, interiors, player, heightAt }) {
     return _v.set(s[2], y + LIFT, s[3]); };
   hooks.push((dt) => {
     S.T += dt; let n = 0; const g = window.__game, busy = !!(g && g.takeover) || !player.model.visible;
+    if (document.body.classList.contains('boStreet')) { im.count = 0; glow.count = 0; S.shown = 0; return; }   // (quests5) long quest C's street steps: no coins on the street
     S.room = interiors.active || 'out';
     for (let i = 0; i < SPOTS.length; i++) {
       const s = SPOTS[i]; const first = !has(s[0]); if (!first && !daily(s[0])) continue; const p = where(s); if (!p) continue;

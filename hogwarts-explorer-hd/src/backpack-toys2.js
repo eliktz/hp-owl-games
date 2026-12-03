@@ -44,7 +44,7 @@ const G = () => window.__game;
 const fx = (k, ...a) => { try { const fi = G().freecast && G().freecast._internal; if (fi && fi[k]) fi[k](...a); } catch { /* ok */ } };
 const sfx = (k, ...a) => { try { const s = window.HPFun && window.HPFun.sfx; if (s && s[k]) s[k](...a); } catch { /* no audio */ } };
 const room = () => { try { return G().interiors.active || 'outdoors'; } catch { return 'outdoors'; } };
-export const toyShown = () => { const g = G(), c = document.body.classList; return !!(g && g.player.model.visible && !g.takeover && !c.contains('inSpell') && !c.contains('inMatch') && !c.contains('inFloo')); };
+export const toyShown = () => { const g = G(), c = document.body.classList; return !!(g && g.player.model.visible && !g.takeover && !c.contains('inSpell') && !c.contains('inMatch') && !c.contains('inFloo') && !c.contains('boStreet')); };   // (quests5: boStreet = long quest C's street steps)
 const B2 = { framed: 0 };
 const B = { mesh: null, on: false, segS0: 0.35, room: null, life: 0, phase: 'idle', t: 0, seg: 0, ox: 0, oz: 0, dx: 0, dz: 1, D: 3.5, s: 0, y0: 1.2, bounces: 0, throws: 0, taps: 0, dog: 0, x: 0, y: 0, z: 0, blockedHits: 0 };
 
