@@ -13,7 +13,8 @@ import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { SIGN, goStreet } from './adventure-big-owl-b.js';
 
 const NT = { 1: 4, 2: 6, 3: 8 }, NC = { 1: 2, 2: 3, 3: 3 }, SEQ = { 1: 3, 2: 4, 3: 5 }, ROUNDS = { 1: 1, 2: 2, 3: 2 };
-const MARKS = [{ x: 21.0, z: 11.25 }, { x: 19.7, z: 10.75 }, { x: 18.4, z: 10.3 }], STAND5 = { x: 16.6, z: 9.7 };   // (looking east along the street: the sign, the marks and Harry in one line, clear of the shop posts)
+const MARKS = [{ x: 21.0, z: 11.5 }, { x: 19.9, z: 9.4 }, { x: 18.3, z: 11.1 }],   // (a zigzag: the marks never line up on screen)
+  STAND5 = { x: 16.6, z: 9.7 };   // (looking east along the street: the sign, the marks and Harry in one line, clear of the shop posts)
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function armW(player, out) { const y = player.yaw, cx = Math.cos(y), sx = Math.sin(y); return out.set(player.pos.x - cx * 0.34 + sx * 0.12, player.pos.y + 1.12, player.pos.z + sx * 0.34 + cx * 0.12); }
 const missed = (t) => (t[3] ? 0 : t[2] !== 'round' ? 1 : t[1] !== 'brown' ? 2 : -1);
@@ -75,7 +76,7 @@ function step5(K) {
       if (o && !S.onArm) o.rotation.y = Math.PI * 0.8 + (S.turn > 0 ? Math.sin(S.turn * 9) * 0.9 : Math.sin(T0 * 0.6) * 0.3);
       if (S.glow && S.ph === 'place' && S.hops < 3) S.q.userData.pose(S.hops, { s: 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.25 });
     },
-    tap(x, y) { if (S.ph !== 'place') return false; const k = K.pick(MARKS.map((_, i) => (i >= S.hops ? mW(i) : null)), x, y, K.R() * 1.6); if (k >= 0) { put(k); return true; } return false; },
+    tap(x, y) { if (S.ph !== 'place' || S.hops >= 3) return false; if (K.near(mW(S.hops), x, y) < K.R() * 1.8) { put(S.hops); return true; } const k = K.pick(MARKS.map((_, i) => (i > S.hops ? mW(i) : null)), x, y, K.R() * 1.4); if (k >= 0) { put(k); return true; } return false; },   // (the glowing next mark wins a tap)
     glow, goal(out) { if (S.ph === 'place' && S.hops < 3) return mW(S.hops, out); return out.set(SIGN.x, K.Y() + SIGN.y, SIGN.z); },
     next() { if (S.ph === 'pick') { if (!S.p) openP(); pick(S.order.indexOf(0)); return true; } if (S.ph === 'place' && !S.fly) { put(S.hops); return true; } return S.ph !== 'arm'; },
     state: () => ({ s5: { ph: S.ph, hops: S.hops, order: S.order.slice(), right: S.order.indexOf(0), onArm: S.onArm, wrongs: S.wrongs, panel: panelKind(), built: !!S.q } }),
