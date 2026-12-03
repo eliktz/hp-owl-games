@@ -21,7 +21,7 @@ function step3(K) {
   const S = { n: 3, got: [], placed: [], g: null, q: null, fly: [], jig: null, glow: false, wrongs: 0, framed: false, jigT: 0 };
   const J = () => jetty(), END = () => { const j = J(); return { x: j.x1 + 0.9, z: j.z }; }, WY = () => WORLD.waterLevel + 0.04;
   const save = () => K.cp({ got: S.got.slice(), placed: S.placed.map(b => (b ? 1 : 0)) });
-  const water = (i) => { const e = END(); return { x: e.x - 3.0 - (i % 2) * 0.9, z: e.z + (i - (S.n - 1) / 2) * 1.35 }; };   // a row across the view, clear of Harry
+  const water = (i) => { const e = END(); const ph = K.phone(); return { x: e.x - (ph ? 3.4 : 3.0) - (i % 2) * (ph ? 0.6 : 0.9), z: e.z + (i - (S.n - 1) / 2) * (ph ? 0.8 : 1.35) }; };   // a row across the view, clear of Harry
   const deck = (i) => { const e = END(); return { x: e.x + 0.55 + (i % 2) * 0.1, z: e.z + 0.55 - i * 0.04 }; };
   const pW = (i, o = new Vector3()) => { const w = water(i), T0 = performance.now() / 1000; return o.set(w.x, WY() + Math.sin(T0 * 1.6 + i) * 0.04, w.z); };
   const nearEnd = (r) => { const e = END(); return Math.hypot(player.pos.x - e.x, player.pos.z - e.z) < r; };
@@ -63,7 +63,7 @@ function step3(K) {
       S.fly = S.fly.filter(f => f.t < 1.1);
       if (S.glow) { const i = left()[0]; if (i != null) S.q.userData.pose(i, { s: 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.3 }); }
       if (ctx.step !== 2) return;
-      if (!S.framed && nearEnd(3.2)) { S.framed = true; const e = END(); K.view(e.x + 0.9, e.z, e.x - 3.5, e.z, { pad: { pitch: 0.62, dist: 5.2, side: 0.55 }, phone: { pitch: 0.72, dist: 5.6, side: 0.5 } }); K.say(S.got.length >= S.n ? T.allPieces : T.s3in, 3.5); }
+      if (!S.framed && nearEnd(3.2)) { S.framed = true; const e = END(); K.view(e.x + 0.9, e.z, e.x - 3.5, e.z, { pad: { pitch: 0.62, dist: 5.2, side: 0.55 }, phone: { pitch: 0.8, dist: 5.8, side: 0.3 } }); K.say(S.got.length >= S.n ? T.allPieces : T.s3in, 3.5); }
       if (S.got.length >= S.n && !S.fly.length && !S.jig && nearEnd(6)) { S.jigT += dt; if (S.jigT > 1.2) openJig(); } else S.jigT = 0;
     },
     tap(x, y) {
