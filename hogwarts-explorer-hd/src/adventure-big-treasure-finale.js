@@ -6,6 +6,7 @@ import { Mesh, PlaneGeometry, Vector3 } from 'three';
 import { T, KEYS } from './adventure-big-treasure-words.js';
 import { quiet, glowMat, quadSet, atlas, FONT } from './adventure-big-treasure-build.js';
 import { locks } from './adventure-big-treasure-ui2.js';
+import { btCss } from './adventure-big-treasure-ui.js';
 import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { ROOM_ID, TAP, OUT_AT, CHEST, roomApi } from './adventure-big-treasure-room.js';
 
@@ -60,11 +61,14 @@ export function makeFinale(K) {
     if (F.open.every(Boolean)) win(); else { K.say(T.lockOk, 2); if (F.glow) glow(true); }
   }
   function win() {
-    F.won = true; F.ph = 'won'; K.say(T.chest, 2.5); K.later(900, () => { closePanel(); F.p = null; }); roomApi.openChest();
+    F.won = true; F.ph = 'won'; K.later(900, () => { closePanel(); F.p = null; }); roomApi.openChest();
+    high(true); K.later(1000, () => K.say(T.chest, 2.5));   // (owner, 3 Dec) the bubble 1 s later and up high: the chest and the keepsake stay clear
     K.later(1800, () => { try { window.HPFun.toast('📜', T.cert, 3200); window.HPFun.confetti(['🎉', '🔑', '✨', '🪙', '📜'], 26); window.HPFun.sfx.fanfare(); } catch { /* ok */ } K.cheer = 3.5; K.say(T.cheer, 3); });
     K.later(4400, () => K.say(T.managed, 3.5));
-    K.later(7600, () => K.done(8));
+    K.later(7600, () => { high(false); K.done(8); });
   }
+  // on a phone the helper bubble sits mid-screen: while the chest opens it moves up under the tracker (body.btHigh)
+  function high(on) { btCss(); document.body.classList.toggle('btHigh', !!on); }
   const pairNext = () => { for (let ki = 0; ki < 3; ki++) if (!F.used[ki]) { const j = F.lay.findIndex((li, jj) => li === ki && !F.open[jj]); return [ki, j]; } return null; };
   function glow(on) { F.glow = on; const p = pairNext(); if (F.p) F.p.glow(p ? p[0] : -1, p ? p[1] : -1, on && !!p); }
   return {
@@ -87,13 +91,13 @@ export function makeFinale(K) {
     goal(out) { if (F.ph === 'tap' || F.ph === 'open') return tapW(out); return K.W(CHEST.x, 0.7, CHEST.z, out); },
     line: () => (F.ph === 'tap' ? null : F.ph === 'open' ? T.tapOpen : null),
     hint3: () => (F.ph === 'tap' ? null : T.lockPick),
-    fast() { dropTap(); },
+    fast() { dropTap(); high(false); },
     next() {
       if (F.ph === 'tap') { if (!K.inRoom('staircase')) { interiors.enter('staircase'); return true; } openTap(); return true; }
       if (F.ph === 'open') { goIn(); return true; }
       if (F.won) return false; if (!F.p) openP(); const p = pairNext(); if (!p) return false; onKey(p[0]); setTimeout(() => onLock(p[1]), 500); return !!pairNext();
     },
-    end() { dropTap(); },
+    end() { dropTap(); high(false); },
     state: () => ({ s9: { ph: F.ph, lay: F.lay, open: F.open.slice(), used: F.used.slice(), sel: F.sel, wrongs: F.wrongs, won: F.won, panel: panelKind(), tap: !!F.tap, built: F.ph === 'tap' || F.ph === 'open' ? !!F.tap : interiors.active === ROOM_ID, chest: roomApi.state() } }),
     dbg: Object.assign(K.dbg, { tapW: () => (F.tap ? tapW() : null), OUT_AT, FONT }),
   };

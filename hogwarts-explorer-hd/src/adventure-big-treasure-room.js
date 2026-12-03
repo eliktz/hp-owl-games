@@ -2,7 +2,7 @@
 // never darker than the castle rooms: film stone walls (MAT.stone, swapped to the film ashlar by interiors.js), a wooden floor,
 // four wall torches, a warm point light. The chest (body, lid, three lock hasps), its gold glow and the honour certificate are
 // the quest's props (names bt-*); the shell is tr-*. The west doorway (walk into it) leads back to the staircase tapestry.
-import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, InstancedMesh, Object3D, PointLight, PlaneGeometry, MeshBasicMaterial } from 'three';
+import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, InstancedMesh, Object3D, PointLight, HemisphereLight, PlaneGeometry, MeshBasicMaterial } from 'three';
 import { BUILDERS, FLOOR_Y } from './rooms.js';
 import { MAT } from './interior-kit.js';
 import { vmesh, vmat, paint, place, merge, quiet, glowMat, quadSet, atlas, FONT } from './adventure-big-treasure-build.js';
@@ -32,7 +32,10 @@ function shell(g) {
   P.push(paint(place(new BoxGeometry(2.6, 0.02, 1.8), 0.6, 0.012, 0), 0x7a1e2a), paint(place(new BoxGeometry(2.7, 0.018, 1.9), 0.6, 0.008, 0), 0xd8a830));   // a rug before the chest
   const dec = vmesh(P, 'tr-decor'); g.add(dec);
   const fl2 = quiet(new Mesh(merge(E), new MeshBasicMaterial({ vertexColors: true })), 'tr-flames'); g.add(fl2);
-  const L = new PointLight(0xffc070, 2.2, 14, 1.4); L.position.set(0.8, 3.0, 0); g.add(L);
+  // never dark (owner, 3 Dec): a warm fill for the whole room (about the common room's brightness) + two candle-warm points
+  const fill = new HemisphereLight(0xffe4bc, 0x8a6440, 1.5); fill.position.set(0, H, 0); g.add(fill);
+  const L2 = new PointLight(0xffd8a0, 1.6, 12, 1.2); L2.position.set(-2.4, 3.2, 0); g.add(L2);
+  const L = new PointLight(0xffc070, 2.4, 14, 1.2); L.position.set(0.8, 3.0, 0); g.add(L);
   return L;
 }
 function chest(g) {
@@ -65,7 +68,7 @@ BUILDERS[ROOM_ID] = () => {
   const portals = [{ x: -W / 2 + 0.4, z: 0, r: 0.7, to: 'staircase', at: { ...OUT_AT } }];
   for (const p of portals) p.armed = false;
   return { group: g, colliders: cols, portals, spawn: { ...SPAWN, y: FLOOR_Y }, update(dt) {
-    S.T += dt; light.intensity = (S.won ? 3.4 : 2.2) + Math.sin(S.T * 7) * 0.12;
+    S.T += dt; light.intensity = (S.won ? 3.6 : 2.4) + Math.sin(S.T * 7) * 0.12;
     if (S.opening >= 0) { S.opening = Math.min(1, S.opening + dt / 1.4); const u = S.opening; C.lid.rotation.z = -1.9 * u * u * (3 - 2 * u); C.glow.visible = true; C.glow.material.opacity = 0.5 * u + Math.sin(S.T * 4) * 0.08 * u; C.cert.visible = u > 0.5; C.cert.position.y = Math.min(0.9, (u - 0.5) * 2) * 0.9; }
   } };
 };
