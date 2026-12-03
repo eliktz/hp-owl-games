@@ -53,7 +53,7 @@ function twinkle(x, y, z) { try { const fi = window.__game.freecast && window.__
 function collect(s, p, first = true) {
   const H = window.HPWallet; if (!H) return;
   let from = null; try { const c = window.__game.adventures._ctx; const q = c.screen(p, { x: 0, y: 0, on: false }); if (q.on) from = { x: q.x, y: q.y }; } catch { /* ok */ }
-  if (first) { if (!H.earn('hid:' + s[0], PAY.hidden, { once: true, from })) return; }
+  if (first) { if (!H.earn('hid:' + s[0], PAY.hidden, { once: true, from })) return; markToday(s[0]); }   // (a first find never comes back the same day)
   else { if (gotToday(s[0])) return; markToday(s[0]); H.earn('hidday', PAY.hidden, { from }); S.day++; }   // (galleons2) a daily coin: 2, once that day
   S.got++; S.last = s[0];
   try { const fi = window.__game.freecast._internal; fi.burst(p.x, p.y, p.z, 0xffe07a, 16, 1.6, 0.7, 0.16, -0.5); } catch { /* ok */ }
