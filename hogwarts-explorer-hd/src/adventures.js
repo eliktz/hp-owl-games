@@ -222,7 +222,7 @@ export function createAdventures({ scene, camera, player, interiors, fun, freeca
   function cardState(q) {
     if (q.soon) return 'soon';
     const i = QUESTS.indexOf(q), prev = QUESTS.slice(0, i).filter(p => !p.soon && (p.book || 1) === (q.book || 1));   // unlock in order inside each book
-    if (prev.some(p => !save.done[p.id])) return 'locked';
+    if (!q.open && prev.some(p => !save.done[p.id])) return 'locked';   // (quests4) q.open: a quest open from the start inside its book
     if (save.cur && save.cur.id === q.id) return 'resume';
     return save.done[q.id] ? 'done' : 'open';
   }
