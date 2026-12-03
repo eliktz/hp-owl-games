@@ -15,7 +15,7 @@ import { makeB } from './adventure-big-treasure-b.js';
 import { makeC } from './adventure-big-treasure-c.js';
 import { makeFinale } from './adventure-big-treasure-finale.js';
 import { closePanel } from './adventure-big-party-ui.js';
-import { drawCard, drawKeep } from './adventure-big-treasure-ui.js';
+import { drawCard, drawKeep, btCss } from './adventure-big-treasure-ui.js';
 
 export const BIG_TREASURE = {
   id: 'big-treasure', book: 'big', long: true, open: true, title: TITLE, ico: '🗺️', col: '#4a3218', col2: '#e8c878', helper: { ico: '👦👦', name: "פרד וג'ורג'" },
@@ -111,6 +111,7 @@ function treasureScene(ctx) {
   return {
     begin(step, resumed, cp) {
       K.active = true; K.spell = null; K.assist = 0; if (K.cur.room) leave();
+      try { btCss(); document.body.classList.add('btHigh'); } catch { /* ok */ }   // (owner, 3 Dec) on a phone the hint bubble sits up under the tracker in every step, clear of the puzzle targets
       const m = M(step); if (!m) return;
       try { m.begin(resumed, cp || null); } catch (e) { console.warn('[big-treasure] begin -', e && e.message || e); }
     },
@@ -131,7 +132,7 @@ function treasureScene(ctx) {
     },
     hintText(step, n) { const m = M(step); return m && n === 3 && m.hint3 ? m.hint3() : null; },
     lineText(step) { const m = M(step); if (!m) return null; const r = roomOf(m); if (!K.inRoom(r) && !(m.lineAway && m.lineAway())) return GO(r); return m.line ? m.line() : null; },
-    end(finished) { K.active = false; leave(); closePanel(); K.dropTargets(); for (const m of mods) { try { if (m.end) m.end(finished); } catch { /* ok */ } } },
+    end(finished) { K.active = false; document.body.classList.remove('btHigh'); leave(); closePanel(); K.dropTargets(); for (const m of mods) { try { if (m.end) m.end(finished); } catch { /* ok */ } } },
     state() {
       const o = { room: interiors.active, inStep: K.cur.room ? K.cur.step : -1, twins: !!K.cur.twins, assist: K.assist };
       const m = M(ctx.step); if (m && m.state) { try { o.step = m.state(); } catch { o.step = null; } }
