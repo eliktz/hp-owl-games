@@ -57,7 +57,7 @@ export function envPanel(lay, { onPick, onTie }) {
   boCss(); const b = openPanel('boenv', T.envTitle);
   const sg = mk('div', 'boSign', b); canvasIn(sg, 104, 104, (x, w) => seal(x, 'tower', w, '#2a3a6a', '#ffe9b0')); mk('span', null, sg, T.sign);
   const row = mk('div', 'boRow', b), E = [];
-  lay.forEach((k, i) => { const e = mk('button', 'boEnv', row); e.dataset.i = i; canvasIn(e, 160, 124, (x, w, h) => { x.fillStyle = '#f4ead2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b89a6a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(w / 2, h * 0.55); x.lineTo(w, 0); x.stroke(); x.save(); x.translate(w / 2 - 32, h * 0.55 - 32); seal(x, k, 64); x.restore(); }); E.push(e); click(e, () => onPick(i)); });
+  lay.forEach((k, i) => { const e = mk('button', 'boEnv', row); e.dataset.i = i; canvasIn(e, 160, 124, (x, w, h) => { x.fillStyle = '#f4ead2'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b89a6a'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(w / 2, h * 0.55); x.lineTo(w, 0); x.stroke(); x.save(); x.translate(w / 2 - 44, h * 0.5 - 44); seal(x, k, 88); x.restore(); }); E.push(e); click(e, () => onPick(i)); });
   const tie = mk('button', 'boBig', b, T.tie); tie.style.display = 'none'; click(tie, () => onTie());
   return { wiggle: (i) => wig(E[i]), ok: (i) => E[i] && E[i].classList.add('ok'), tieOn: () => { tie.style.display = ''; }, glow(i, on, t) { glowOne(E, i, on && i >= 0); tie.classList.toggle('boGl', !!t); },
     env: (i) => center('.boEnv[data-i="' + i + '"]'), tie: () => center('.boBig') };

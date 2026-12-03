@@ -100,10 +100,10 @@ export function seal(x, kind, s, col = '#8a1a1a', fg = '#ffe9b0') {
   x.save(); x.fillStyle = col; x.beginPath(); x.arc(s / 2, s / 2, s * 0.44, 0, 7); x.fill(); x.fillStyle = fg; x.strokeStyle = fg; x.lineWidth = s * 0.05;
   const tw = (cx, w, h, roof = true) => { x.fillRect(cx - w / 2, s * 0.78 - h, w, h); if (roof) { x.beginPath(); x.moveTo(cx - w * 0.7, s * 0.78 - h); x.lineTo(cx, s * 0.78 - h - w * 0.9); x.lineTo(cx + w * 0.7, s * 0.78 - h); x.fill(); } };
   const st = (cx, cy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.fill(); };
-  if (kind === 'tower') { tw(s / 2, s * 0.2, s * 0.36); st(s * 0.72, s * 0.24, s * 0.08); }
+  if (kind === 'tower') { tw(s / 2, s * 0.2, s * 0.36); st(s * 0.72, s * 0.26, s * 0.12); }
   else if (kind === 'towerNoStar') tw(s / 2, s * 0.2, s * 0.36);
-  else if (kind === 'twoTowers') { tw(s * 0.38, s * 0.16, s * 0.32); tw(s * 0.64, s * 0.16, s * 0.24); st(s * 0.78, s * 0.24, s * 0.07); }
-  else if (kind === 'house') { x.fillRect(s * 0.32, s * 0.5, s * 0.36, s * 0.28); x.beginPath(); x.moveTo(s * 0.26, s * 0.5); x.lineTo(s / 2, s * 0.3); x.lineTo(s * 0.74, s * 0.5); x.fill(); st(s * 0.74, s * 0.24, s * 0.08); }
+  else if (kind === 'twoTowers') { tw(s * 0.38, s * 0.16, s * 0.32); tw(s * 0.64, s * 0.16, s * 0.24); st(s * 0.8, s * 0.26, s * 0.1); }
+  else if (kind === 'house') { x.fillRect(s * 0.32, s * 0.5, s * 0.36, s * 0.28); x.beginPath(); x.moveTo(s * 0.26, s * 0.5); x.lineTo(s / 2, s * 0.3); x.lineTo(s * 0.74, s * 0.5); x.fill(); st(s * 0.74, s * 0.26, s * 0.12); }
   else if (kind === 'moon') { x.beginPath(); x.arc(s / 2, s / 2, s * 0.22, 0, 7); x.fill(); x.fillStyle = col; x.beginPath(); x.arc(s * 0.58, s * 0.45, s * 0.2, 0, 7); x.fill(); }
   else if (kind === 'tree') { x.fillRect(s * 0.46, s * 0.56, s * 0.08, s * 0.2); x.beginPath(); x.moveTo(s / 2, s * 0.22); x.lineTo(s * 0.7, s * 0.6); x.lineTo(s * 0.3, s * 0.6); x.fill(); }
   else if (kind === 'starOnly') st(s / 2, s / 2, s * 0.22);
