@@ -43,8 +43,10 @@ function step5(K) {
     if (S.ph !== 'pick' || ctx.step !== 4) return; const t = TREATS[S.order[j]];
     if (S.order[j] !== 0) { S.wrongs++; S.turn = 1.2; if (S.p) S.p.wiggle(j); ctx.wrong(T.treatWrong(T.clue[Math.max(0, missed(t))])); return; }
     S.ph = 'place'; ctx.poke(); save(); K.sfx('chime'); if (S.p) S.p.ok(j); K.say(T.treatOk, 3.5);
-    K.later(1200, () => { closePanel(); S.p = null; paint(); });
+    K.later(1200, () => { closePanel(); S.p = null; paint(); high(); });
   }
+  // the marks lie on the snow between her and Harry: a higher lens shows all three beyond him
+  function high() { K.view(STAND5.x, STAND5.z, MARKS[1].x, MARKS[1].z, { pad: { pitch: 0.55, dist: 6.0, side: 0.35 }, phone: { pitch: 0.66, dist: 6.4, side: 0.3 } }); }
   function put(k) {
     if (S.ph !== 'place' || k !== S.hops || S.fly) { if (S.ph === 'place' && k > S.hops) K.say(T.markHow, 2.2); return; }
     ctx.poke(); K.sfx('tink', 2); const it = S.q.userData.items[3]; it.x = MARKS[k].x; it.z = MARKS[k].z; S.q.userData.pose(3, { s: 1 });
@@ -62,7 +64,7 @@ function step5(K) {
       S.order = []; S.p = null; S.fly = null; save(); K.say(resumed ? T.back : T.s5in, 3.5);
       if (!K.inRoom('b3hogsmeade')) K.later(900, () => goStreet(K));
     },
-    enter(g) { S.g = g; S.fly = null; S.pT = 0; build(g); K.view(STAND5.x, STAND5.z, 21.6, K.phone() ? 12.9 : 11.4, { pad: { pitch: 0.22, dist: 4.6, side: 0.4 }, phone: { pitch: 0.26, dist: 5.0, side: 0.22 } }); },
+    enter(g) { S.g = g; S.fly = null; S.pT = 0; build(g); if (S.ph === 'place') { high(); return; } K.view(STAND5.x, STAND5.z, 21.6, K.phone() ? 12.9 : 11.4, { pad: { pitch: 0.22, dist: 4.6, side: 0.4 }, phone: { pitch: 0.26, dist: 5.0, side: 0.22 } }); },
     leave() { if (panelKind() === 'botreat') closePanel(); S.p = null; S.g = null; S.q = null; S.owl = null; S.fly = null; },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000;
