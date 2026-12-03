@@ -21,14 +21,14 @@ function step3(K) {
   const S = { n: 3, got: [], placed: [], g: null, q: null, fly: [], jig: null, glow: false, wrongs: 0, framed: false, jigT: 0 };
   const J = () => jetty(), END = () => { const j = J(); return { x: j.x1 + 0.9, z: j.z }; }, WY = () => WORLD.waterLevel + 0.04;
   const save = () => K.cp({ got: S.got.slice(), placed: S.placed.map(b => (b ? 1 : 0)) });
-  const water = (i) => { const e = END(), a = (i / Math.max(1, S.n - 1) - 0.5) * 1.9, r = 2.6 + (i % 2) * 1.2; return { x: e.x - Math.cos(a) * r, z: e.z + Math.sin(a) * r }; };
+  const water = (i) => { const e = END(); return { x: e.x - 3.0 - (i % 2) * 0.9, z: e.z + (i - (S.n - 1) / 2) * 1.35 }; };   // a row across the view, clear of Harry
   const deck = (i) => { const e = END(); return { x: e.x + 0.55 + (i % 2) * 0.1, z: e.z + 0.55 - i * 0.04 }; };
   const pW = (i, o = new Vector3()) => { const w = water(i), T0 = performance.now() / 1000; return o.set(w.x, WY() + Math.sin(T0 * 1.6 + i) * 0.04, w.z); };
   const nearEnd = (r) => { const e = END(); return Math.hypot(player.pos.x - e.x, player.pos.z - e.z) < r; };
   const left = () => [...Array(S.n).keys()].filter(i => !S.got.includes(i));
   function build(g) {
     const A = atlas(5, 1, 128, (x, i, w, h) => { if (i >= S.n) return; x.save(); x.translate(-i * w, 0); drawTown(x, S.n * w, h); x.restore(); x.strokeStyle = '#6a4a2a'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6); });
-    S.q = quadSet([...Array(S.n).keys()].map((i) => { const w = water(i); return { x: w.x, y: WY(), z: w.z, w: 0.62, h: 0.62, yaw: 0.3 * (i - 1), flat: true, cell: i }; }), A, 5, 1, 'bo-letter', { order: 2 });
+    S.q = quadSet([...Array(S.n).keys()].map((i) => { const w = water(i); return { x: w.x, y: WY(), z: w.z, w: 0.95, h: 0.95, yaw: 0.25 * (i - 1) + Math.PI / 2, flat: true, cell: i }; }), A, 5, 1, 'bo-letter', { order: 2 });
     g.add(S.q); for (const i of S.got) { const d = deck(i), it = S.q.userData.items[i]; it.x = d.x; it.z = d.z; it.y = J().y + 0.03 + i * 0.01; S.q.userData.pose(i, {}); }
   }
   function fetch(i) {
@@ -63,7 +63,7 @@ function step3(K) {
       S.fly = S.fly.filter(f => f.t < 1.1);
       if (S.glow) { const i = left()[0]; if (i != null) S.q.userData.pose(i, { s: 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.3 }); }
       if (ctx.step !== 2) return;
-      if (!S.framed && nearEnd(3.2)) { S.framed = true; const e = END(); K.view(e.x + 0.3, e.z, e.x - 3.5, e.z, { pad: { pitch: 0.5, dist: 4.4, side: 0.4 }, phone: { pitch: 0.55, dist: 4.6, side: 0.12 } }); K.say(S.got.length >= S.n ? T.allPieces : T.s3in, 3.5); }
+      if (!S.framed && nearEnd(3.2)) { S.framed = true; const e = END(); K.view(e.x + 0.9, e.z, e.x - 3.5, e.z, { pad: { pitch: 0.62, dist: 5.2, side: 0.55 }, phone: { pitch: 0.72, dist: 5.6, side: 0.5 } }); K.say(S.got.length >= S.n ? T.allPieces : T.s3in, 3.5); }
       if (S.got.length >= S.n && !S.fly.length && !S.jig && nearEnd(6)) { S.jigT += dt; if (S.jigT > 1.2) openJig(); } else S.jigT = 0;
     },
     tap(x, y) {
@@ -93,7 +93,7 @@ function step4(K) {
     const tr = [{ k: 'bird', pts: trackPts(BIRD, 0.4) }, ...WRONG.slice(0, NX[K.lv()] || 1).map(w => ({ k: w.k, end: w.end, last: w.p[w.p.length - 1], pts: trackPts(w.p, w.k === 'boot' ? 0.62 : 0.42) }))];
     S.tracks = tr; S.ends = tr.slice(1).map(t => ({ k: t.end, x: t.last[0], z: t.last[1] }));
     const items = [], cell = { bird: 0, boot: 1, paw: 2 };
-    for (const t of tr) for (const p of t.pts) items.push({ x: p.x, y: 0.03, z: p.z, w: t.k === 'boot' ? 0.24 : 0.2, h: t.k === 'boot' ? 0.38 : 0.22, yaw: p.yaw, flat: true, cell: cell[t.k] });
+    for (const t of tr) for (const p of t.pts) items.push({ x: p.x, y: 0.03, z: p.z, w: t.k === 'boot' ? 0.32 : 0.3, h: t.k === 'boot' ? 0.5 : 0.32, yaw: p.yaw, flat: true, cell: cell[t.k] });
     S.firstEnd = items.length;
     for (const e of S.ends) items.push({ x: e.x, y: e.k === 'snowman' ? 0.62 : 0.3, z: e.z, w: e.k === 'snowman' ? 0.9 : 0.6, h: e.k === 'snowman' ? 1.25 : 0.6, yaw: 0, flat: false, cell: e.k === 'snowman' ? 3 : 4 });
     S.q = quadSet(items, atlas(3, 2, 128, (x, i, w, h) => printArt(x, i, w, h)), 3, 2, 'bo-prints', { offset: true, order: 2 }); g.add(S.q);

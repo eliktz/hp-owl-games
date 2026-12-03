@@ -85,7 +85,7 @@ function step1(K) {
 
 // ---------------- step 2: the grounds, along the lake path ----------------
 const NW = { 1: 4, 2: 5, 3: 6 }, NO = { 1: 2, 2: 4, 3: 6 };
-export const PATH2 = [[-1.2, 53], [-4.2, 47], [-12, 45], ...ROUTES.lake.slice(1, 6)];
+export const PATH2 = [[-1.5, 40.8], [-5.5, 43.2], [-12, 45], ...ROUTES.lake.slice(1, 6)];   // (from the castle door: Harry comes out at about (0, 38))
 function along(P, f) {
   const L = []; let tot = 0; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(d); tot += d; }
   let s = f * tot; for (let i = 0; i < L.length; i++) { if (s <= L[i] || i === L.length - 1) { const u = Math.min(1, s / L[i]), a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return { x: a[0] + dx * u, z: a[1] + dz * u, nx: -dz / d, nz: dx / d }; } s -= L[i]; }
@@ -123,7 +123,7 @@ function step2(K) {
       S.got = ok && Array.isArray(cp.got) ? cp.got.filter(Number.isInteger) : []; S.gone = ok && Array.isArray(cp.gone) ? cp.gone.filter(Number.isInteger) : []; S.anim = []; place(); save();
       K.say(resumed && S.got.length ? T.back : T.s2go, 3.5);
     },
-    enter(g) { S.g = g; S.anim = []; build(g); K.say(T.s2in, 3.5); },
+    enter(g) { S.g = g; S.anim = []; build(g); K.say(T.s2in, 3.5); const i = nextW(); if (i >= 0 && Math.hypot(player.pos.x - S.pts[i].x, player.pos.z - S.pts[i].z) < 12) K.view(null, null, S.pts[i].x, S.pts[i].z, { pitch: 0.35 }); },
     leave() { S.g = null; S.q = null; S.anim = []; },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000;

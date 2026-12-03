@@ -45,7 +45,7 @@ export function drawTown(x, W, H) {
 }
 // prints atlas (3 x 2): 0 bird (three toes), 1 boot, 2 paw, 3 snowman, 4 cat
 export function printArt(x, i, w, h) {
-  x.fillStyle = '#4a5a7a'; x.strokeStyle = '#4a5a7a'; x.lineCap = 'round';
+  x.fillStyle = '#26304a'; x.strokeStyle = '#26304a'; x.lineCap = 'round';
   if (i === 0) { x.lineWidth = 9; for (const a of [-0.5, 0, 0.5]) { x.beginPath(); x.moveTo(w / 2, h * 0.62); x.lineTo(w / 2 + Math.sin(a) * h * 0.4, h * 0.62 - Math.cos(a) * h * 0.42); x.stroke(); } x.beginPath(); x.moveTo(w / 2, h * 0.62); x.lineTo(w / 2, h * 0.86); x.stroke(); }
   else if (i === 1) { x.beginPath(); x.ellipse(w / 2, h * 0.34, w * 0.28, h * 0.28, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(w / 2, h * 0.8, w * 0.22, h * 0.15, 0, 0, 7); x.fill(); }
   else if (i === 2) { x.beginPath(); x.ellipse(w / 2, h * 0.62, w * 0.2, h * 0.17, 0, 0, 7); x.fill(); for (const [dx, dy] of [[-0.24, 0.36], [-0.08, 0.26], [0.08, 0.26], [0.24, 0.36]]) { x.beginPath(); x.arc(w * (0.5 + dx), h * dy, w * 0.07, 0, 7); x.fill(); } }
