@@ -47,7 +47,7 @@ function step1(K) {
       K.hatAt(g, HAT.x, HAT.z);
       S.q = cards(S.ids.map((id) => { const s = PUFFS[id]; return { x: s.x, y: s.y - 0.22, z: s.z, w: 0.5, h: 0.44, yaw: 0, flat: false, cell: CELL.puff }; }), 'bs-puffs', { depthWrite: false, order: 2 });
       g.add(S.q); paint(); S.fly = [];
-      K.view(3.2, 9.6, HAT.x, HAT.z, { pad: { pitch: 0.22, dist: 4.4, side: 0.4 }, phone: { pitch: 0.24, dist: 4.6, side: 0.15 } });
+      K.view(2.4, 6.5, HAT.x, HAT.z, { pad: { pitch: 0.22, dist: 4.4, side: 0.4 }, phone: { pitch: 0.24, dist: 4.6, side: 0.15 } });
       K.later(600, () => { K.sfx('poof'); K.say(T.sneeze, 3); });
     },
     leave() { S.q = null; S.fly = []; for (const id in S.down) if (!S.found.includes(id)) delete S.down[id]; },
@@ -102,7 +102,7 @@ function step2(K) {
       if (inHall) {
         S.q = cards([{ x: SPOT.x, y: 0.03, z: SPOT.z, w: 1.6, h: 1.6, yaw: 0, flat: true, cell: CELL.ring }], 'bs-spot', { offset: true, order: 2 }); g.add(S.q);
         K.say(T.inHall, 3.5);
-      } else K.view(3.0, 9.4, HAT.x, HAT.z, { pad: { pitch: 0.22, dist: 4.4, side: 0.4 }, phone: { pitch: 0.24, dist: 4.6, side: 0.15 } });
+      } else K.view(2.4, 6.5, HAT.x, HAT.z, { pad: { pitch: 0.22, dist: 4.4, side: 0.4 }, phone: { pitch: 0.24, dist: 4.6, side: 0.15 } });
     },
     leave() { S.q = null; S.hs = null; },
     tick(dt) {

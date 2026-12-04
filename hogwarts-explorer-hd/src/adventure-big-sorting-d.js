@@ -16,7 +16,7 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 function billboard(K, q, list) { const c = K.ctx.camera.position; for (const i of list) { const it = q.userData.items[i]; it.yaw = Math.atan2(c.x - it.x, c.z - it.z); q.userData.pose(i, {}); } }
 
 // ---------------- step 7: the candles ----------------
-const GROUPS = [{ x: -2.3, y: 2.5, z: 5.6 }, { x: 2.3, y: 2.5, z: 2.4 }, { x: -2.3, y: 2.5, z: -1.0 }, { x: 2.3, y: 2.5, z: -4.4 }, { x: 0, y: 2.7, z: 8.6 }];
+const GROUPS = [{ x: -1.5, y: 2.5, z: 6.0 }, { x: 1.5, y: 2.5, z: 3.4 }, { x: -1.5, y: 2.6, z: 0.8 }, { x: 1.5, y: 2.6, z: -1.8 }, { x: 0, y: 2.8, z: -4.4 }];
 const NG = { 1: 3, 2: 4, 3: 5 };
 function step7(K) {
   const { ctx, player } = K;

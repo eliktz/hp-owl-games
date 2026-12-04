@@ -107,7 +107,7 @@ function sortScene(ctx) {
   return {
     begin(step, resumed, cp) {
       K.active = true; K.spell = null; K.assist = 0; if (K.cur.room) leave();
-      try { bsCss(); document.body.classList.add('bsHigh', 'bsHatOff'); } catch { /* ok */ }   // phone: the hint bubble up under the tracker; the free-play hat rests
+      try { bsCss(); document.body.classList.add('bsHigh', 'bsHatOff'); document.body.classList.toggle('bsHall', step >= 1); } catch { /* ok */ }   // phone: the hint bubble up under the tracker; the free-play hat rests
       const m = M(step); if (!m) return;
       try { m.begin(resumed, cp || null); } catch (e) { console.warn('[big-sorting] begin -', e && e.message || e); }
     },
@@ -129,7 +129,7 @@ function sortScene(ctx) {
     hintText(step, n) { const m = M(step); return m && n === 3 && m.hint3 ? m.hint3() : null; },
     lineText(step) { const m = M(step); if (!m) return null; const r = roomOf(m); if (!K.inRoom(r) && !(m.lineAway && m.lineAway())) return GO(r); return m.line ? m.line() : null; },
     end(finished) {
-      K.active = false; document.body.classList.remove('bsHigh', 'bsHatOff'); leave(); closePanel(); K.dropTargets();
+      K.active = false; document.body.classList.remove('bsHigh', 'bsHatOff', 'bsHall'); leave(); closePanel(); K.dropTargets();
       for (const m of mods) { try { if (m.end) m.end(finished); } catch { /* ok */ } }
     },
     state() {

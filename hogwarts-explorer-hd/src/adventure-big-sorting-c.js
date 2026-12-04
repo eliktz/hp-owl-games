@@ -12,8 +12,8 @@ const SPELLS = ['leviosa', 'accio', 'alohomora', 'reparo', 'engorgio', 'reducio'
 
 // ---------------- step 5: the banners ----------------
 // HOUSES order: gryf, slyt, rave, huff; their tables: gryf (-5, -6), huff (5, -6), rave (-5, 9), slyt (5, 9)
-const HOOKS = [{ x: -3.2, y: 2.6, z: -2.4, dz: 1 }, { x: 3.2, y: 2.6, z: 4.4, dz: -1 }, { x: -3.2, y: 2.6, z: 4.4, dz: -1 }, { x: 3.2, y: 2.6, z: -2.4, dz: 1 }];
-const FALL = [[-1.1, 6.6], [1.2, 6.1], [-0.4, 4.9], [0.9, 3.6]];
+const HOOKS = [{ x: -2.3, y: 2.6, z: 0.6, dz: 1 }, { x: 2.3, y: 2.6, z: 5.0, dz: -1 }, { x: -2.3, y: 2.6, z: 5.0, dz: -1 }, { x: 2.3, y: 2.6, z: 0.6, dz: 1 }];
+const FALL = [[-1.0, 7.9], [1.1, 7.5], [-0.4, 6.7], [0.8, 6.4]];
 const DOWN = { 1: [0, 3], 2: [0, 3, 1], 3: [0, 3, 1, 2] };   // which houses' banners fell, per level
 function step5(K) {
   const { ctx } = K;
@@ -27,7 +27,7 @@ function step5(K) {
   // cards: 0..3 the banners (one per house: hanging or lying), 4..7 the crest plates on the stands
   function build(g) {
     K.hatAt(g); g.add(buildHooks(HOOKS));
-    const items = HOUSES.map((_, h) => ({ x: 0, y: 0, z: 0, w: 0.62, h: 1.0, yaw: 0, flat: false, cell: CELL.banner + h }));
+    const items = HOUSES.map((_, h) => ({ x: 0, y: 0, z: 0, w: 0.7, h: 1.1, yaw: 0, flat: false, cell: CELL.banner + h }));
     for (let h = 0; h < 4; h++) { const H = HOOKS[h]; items.push({ x: H.x, y: H.y + 0.18, z: H.z, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: CELL.crest + h }); }
     S.q = cards(items, 'bs-banners', { order: 2 }); g.add(S.q); place();
   }
@@ -61,7 +61,7 @@ function step5(K) {
   return {
     room: 'greathall',
     begin(resumed, cp) { S.down = (DOWN[K.lv()] || DOWN[1]).slice(); S.hung = cp && Array.isArray(cp.hung) ? cp.hung.filter(h => S.down.includes(h)) : []; S.up = -1; S.fly = null; save(); K.say(resumed && S.hung.length ? T.back : T.s5in, 4); },
-    enter(g) { S.fly = null; S.up = -1; build(g); K.view(0, 9.6, 0, 0.5, { pad: { pitch: 0.3, dist: 4.4, side: 0.3 }, phone: { pitch: 0.36, dist: 5.2, side: 0.08 } }); },
+    enter(g) { S.fly = null; S.up = -1; build(g); K.view(0, 10.4, 0, 2.0, { pad: { pitch: 0.34, dist: 4.4, side: 0.3 }, phone: { pitch: 0.4, dist: 5.4, side: 0.06 } }); },
     leave() { S.q = null; S.fly = null; S.up = -1; },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000; place();
@@ -119,7 +119,7 @@ function step6(K) {
     begin(resumed, cp) { S.ids = (LIST6[K.lv()] || LIST6[1]).slice(); S.found = cp && Array.isArray(cp.found) ? cp.found.filter(id => S.ids.includes(id)) : []; S.lit = !!(cp && cp.lit) || S.found.includes('dark'); S.fly = []; save(); K.say(resumed && S.found.length ? T.back : T.s6in, 4); },
     enter(g) {
       K.hatAt(g); S.fly = [];
-      const items = S.ids.map(id => { const s = SPOTS6[id]; return { x: s.x, y: s.y - 0.2, z: s.z, w: 0.42, h: 0.42, yaw: 0, flat: false, cell: CELL.spark }; });
+      const items = S.ids.map(id => { const s = SPOTS6[id]; return { x: s.x, y: s.y - 0.2, z: s.z, w: 0.6, h: 0.6, yaw: 0, flat: false, cell: CELL.spark }; });
       items.push({ x: SPOTS6.dark.x, y: 0.0, z: SPOTS6.dark.z, w: 2.4, h: 1.8, yaw: 0, flat: false, cell: CELL.dark });
       S.q = cards(items, 'bs-sparks', { depthWrite: false, order: 2 }); g.add(S.q); paint();
       K.view(0.6, 8.8, 4.6, 12.4, { pad: { pitch: 0.24, dist: 4.4, side: 0.4 }, phone: { pitch: 0.28, dist: 4.8, side: 0.15 } });

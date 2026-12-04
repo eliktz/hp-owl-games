@@ -357,6 +357,7 @@ export function createDelight({ scene, camera, player, interiors, heightAt, setM
   }
   function tickGift(dt, t, room) {
     if (!gift.G || room !== 'greathall' || gift.state === 'done') return;
+    gift.G.visible = !document.body.classList.contains('bsHall'); if (!gift.G.visible) return;   // (quests6) long quest D's hall steps: the parcel waits out of sight
     const B = gift.G;
     if (gift.state === 'fall') { gift.fall += dt; const k = Math.min(1, gift.fall / 2.2); B.position.y = 9 * (1 - k * k); B.rotation.y = k * 9; if (k >= 1) { gift.state = 'landed'; B.position.y = 0; fun.sfx.boing(); } return; }
     B.position.y = Math.abs(Math.sin(t * 2.2)) * 0.15; B.rotation.z = Math.sin(t * 9) * (Math.sin(t * 1.5) > 0.6 ? 0.12 : 0);
