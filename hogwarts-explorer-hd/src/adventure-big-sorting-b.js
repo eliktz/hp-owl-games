@@ -70,9 +70,10 @@ function step3(K) {
     },
     tap(x, y) {
       const c = K.pick([...Array(nC()).keys()].map(k => (S.put[k] == null ? cW(k) : null)), x, y, K.R() * 1.4);
-      if (c >= 0 && c !== S.sel) { select(c); return true; }
       const i = K.pick(S.zs.map((_, k) => plW(k)), x, y, K.R() * 1.3);
-      if (i >= 0) { drop(i); return true; }
+      const dc = c >= 0 ? K.near(cW(c), x, y) : 1e9, di = i >= 0 ? K.near(plW(i), x, y) : 1e9;   // (the nearer one wins: a cushion lying near the bench must not steal a tap on a place)
+      if (i >= 0 && (S.sel >= 0 ? di <= dc * 1.3 : di < dc)) { drop(i); return true; }
+      if (c >= 0 && c !== S.sel) { select(c); return true; }
       return c >= 0;
     },
     glow(on) { S.glow = on; },
