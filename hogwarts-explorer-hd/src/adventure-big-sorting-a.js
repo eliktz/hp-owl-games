@@ -13,8 +13,8 @@ const SPELLS = ['leviosa', 'accio', 'alohomora', 'reparo', 'engorgio', 'reducio'
 
 // ---------------- step 1: the dust ----------------
 const PUFFS = {
-  brim: { x: HAT.x + 0.55, y: 1.08, z: HAT.z + 0.4 }, stool: { x: HAT.x + 0.32, y: 0.45, z: HAT.z + 0.5 }, high: { x: 4.6, y: 3.98, z: -10.6, high: true },
-  crown: { x: HAT.x - 0.28, y: 1.62, z: HAT.z + 0.42 }, tip: { x: HAT.x - 0.1, y: 2.25, z: HAT.z + 0.3 },
+  brim: { x: HAT.x - 0.6, y: 1.12, z: HAT.z + 0.3 }, stool: { x: HAT.x - 0.4, y: 0.5, z: HAT.z + 0.45 }, high: { x: 4.6, y: 3.98, z: -10.6, high: true },
+  crown: { x: HAT.x - 0.42, y: 1.62, z: HAT.z + 0.25 }, tip: { x: HAT.x - 0.3, y: 2.28, z: HAT.z + 0.15 },
 };
 const LIST1 = { 1: ['brim', 'stool', 'high'], 2: ['brim', 'stool', 'crown', 'high'], 3: ['brim', 'stool', 'crown', 'tip', 'high'] };
 function step1(K) {
@@ -45,7 +45,7 @@ function step1(K) {
     },
     enter(g) {
       K.hatAt(g, HAT.x, HAT.z);
-      S.q = cards(S.ids.map((id) => { const s = PUFFS[id]; return { x: s.x, y: s.y - 0.22, z: s.z, w: 0.5, h: 0.44, yaw: 0, flat: false, cell: CELL.puff }; }), 'bs-puffs', { depthWrite: false, order: 2 });
+      S.q = cards(S.ids.map((id) => { const s = PUFFS[id]; return { x: s.x, y: s.y - 0.22, z: s.z, w: 0.7, h: 0.6, yaw: 0, flat: false, cell: CELL.puff }; }), 'bs-puffs', { depthWrite: false, order: 2 });
       g.add(S.q); paint(); S.fly = [];
       K.view(2.4, 6.5, HAT.x, HAT.z, { pad: { pitch: 0.22, dist: 4.4, side: 0.4 }, phone: { pitch: 0.24, dist: 4.6, side: 0.15 } });
       K.later(600, () => { K.sfx('poof'); K.say(T.sneeze, 3); });

@@ -126,7 +126,7 @@ function step8(K) {
     for (const dz of [-2.25, 2.25]) K.later(600, () => ctx.burst(t.x, Y + 12.6, t.z + (t.z < 0 ? -2.75 : 0) + dz, col, 30, 2.4, 1.6, 0.4, -0.4));
     for (let k = 0; k < 4; k++) K.later(k * 400, () => ctx.burst(t.x, Y + 1.4, t.z - 4 + k * 2.7, col, 16, 2, 1.2, 0.26, -0.8));
   }
-  function standUp() { F.ph = 'done'; if (F.hat && F.hs && F.hat.parent !== F.hs) { F.hs.add(F.hat); F.hat.position.set(0, HAT_Y, 0); F.hat.scale.setScalar(1); F.hat.rotation.set(0, 0, 0); } try { player.teleport(SPOT.x + 0.2, SPOT.z + 1.5); } catch { /* ok */ } K.look = true; }
+  function standUp() { F.ph = 'done'; if (F.hat && F.hs && F.hat.parent !== F.hs) { F.hs.add(F.hat); F.hat.position.set(0, HAT_Y, 0); F.hat.scale.setScalar(1); F.hat.rotation.set(0, 0, 0); } try { player.teleport(SPOT.x + 0.2, SPOT.z + 1.5); player.model.position.copy(player.pos); } catch { /* ok */ } K.look = true; }
   return {
     room: 'greathall',
     begin(resumed) { F.ph = 'sit'; F.p = null; F.won = false; F.prev = house(); K.say(resumed ? T.back : T.s8in, 3.5); },
