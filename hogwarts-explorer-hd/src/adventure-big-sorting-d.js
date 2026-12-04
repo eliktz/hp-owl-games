@@ -95,7 +95,7 @@ function step8(K) {
     return o.set(SPOT.x, K.Y() + SEAT_Y + 0.85, SPOT.z);
   }
   function sit() {
-    if (F.ph !== 'sit') return; F.ph = 'hat'; F.t = 0; ctx.poke(); K.sfx('tink', 1); K.look = false;
+    if (F.ph !== 'sit') return; F.ph = 'hat'; F.t = 0; ctx.poke(); K.sfx('tink', 1); K.look = false; try { F.hs.userData.stool.scale.set(0.72, 1, 0.72); } catch { /* ok */ }   // (the seat narrower than Harry while he sits)
     try { const C = player.cam; if (C) { C.yaw = 0.3; C.pitch = 0.1; C.dist = K.phone() ? 3.4 : 3.0; C.userControlled = false; C.idle = 0; } } catch { /* ok */ }
     F.hat.getWorldPosition(F.from);
   }
@@ -126,7 +126,7 @@ function step8(K) {
     for (const dz of [-2.25, 2.25]) K.later(600, () => ctx.burst(t.x, Y + 12.6, t.z + (t.z < 0 ? -2.75 : 0) + dz, col, 30, 2.4, 1.6, 0.4, -0.4));
     for (let k = 0; k < 4; k++) K.later(k * 400, () => ctx.burst(t.x, Y + 1.4, t.z - 4 + k * 2.7, col, 16, 2, 1.2, 0.26, -0.8));
   }
-  function standUp() { F.ph = 'done'; if (F.hat && F.hs && F.hat.parent !== F.hs) { F.hs.add(F.hat); F.hat.position.set(0, HAT_Y, 0); F.hat.scale.setScalar(1); F.hat.rotation.set(0, 0, 0); } try { player.teleport(SPOT.x + 0.2, SPOT.z + 1.5); player.model.position.copy(player.pos); } catch { /* ok */ } K.look = true; }
+  function standUp() { F.ph = 'done'; if (F.hat && F.hs && F.hat.parent !== F.hs) { F.hs.add(F.hat); F.hat.position.set(0, HAT_Y, 0); F.hat.scale.setScalar(1); F.hat.rotation.set(0, 0, 0); } try { player.teleport(SPOT.x + 0.2, SPOT.z + 1.5); player.model.position.copy(player.pos); } catch { /* ok */ } K.look = true; try { F.hs.userData.stool.scale.set(1, 1, 1); } catch { /* ok */ } }
   return {
     room: 'greathall',
     begin(resumed) { F.ph = 'sit'; F.p = null; F.won = false; F.prev = house(); K.say(resumed ? T.back : T.s8in, 3.5); },
@@ -142,7 +142,7 @@ function step8(K) {
       if (F.ph === 'sit') { if (Math.hypot(player.pos.x - SPOT.x, player.pos.z - SPOT.z) < 1.2) sit(); return; }
       if (F.ph === 'done') return;
       player.pos.x = SPOT.x; player.pos.z = SPOT.z + 0.05;
-      sitPose(player, SPOT.x, K.Y() + SEAT_Y, SPOT.z + 0.05, 0);
+      sitPose(player, SPOT.x, K.Y() + SEAT_Y + 0.1, SPOT.z + 0.05, 0);   // (a little above the seat: the legs hang clear of it)
       headW(F.head);
       if (F.ph === 'hat') {
         F.t += dt; const u = Math.min(1, F.t / 1.6), e = u * u * (3 - 2 * u);
