@@ -33,7 +33,7 @@ function canvasIn(parent, w, h, fn) { const c = mk('canvas', null, parent); c.wi
 export function patPanel(opts, { onPick }) {
   bsCss(); const b = openPanel('bspat', T.patTitle);
   const row = mk('div', 'bsRow', b), E = [];
-  opts.forEach((k, j) => { const e = mk('button', 'bsSg', row); e.dataset.i = j; e.setAttribute('aria-label', SIGNS[k]); canvasIn(e, 120, 120, (x, w) => signArt(x, k, w / 2, w / 2, w * 0.36)); mk('b', null, e, SIGNS[k]); E.push(e); click(e, () => onPick(j)); });
+  opts.forEach((k, j) => { const e = mk('button', 'bsSg', row); e.dataset.i = j; e.setAttribute('aria-label', SIGNS[k]); canvasIn(e, 120, 120, (x, w) => { x.fillStyle = '#1e2850'; x.beginPath(); x.arc(w / 2, w / 2, w * 0.47, 0, 7); x.fill(); signArt(x, k, w / 2, w / 2, w * 0.34); }); mk('b', null, e, SIGNS[k]); E.push(e); click(e, () => onPick(j)); });
   return { wiggle: (j) => wig(E[j]), ok: (j) => E[j] && E[j].classList.add('ok'), glow: (j, on) => { E.forEach(e => e.classList.remove('bsGl')); if (on && E[j]) E[j].classList.add('bsGl'); }, sg: (j) => center('.bsSg[data-i="' + j + '"]') };
 }
 // ---- step 8: the four crests; a saved house first, shining, with "נשאר ב..." ----

@@ -28,8 +28,8 @@ function step3(K) {
   function build(g) {
     K.hatAt(g);
     const items = [];
-    for (let c = 0; c < nC(); c++) { const f = FLOOR[c]; items.push({ x: f[0], y: 0.2, z: f[1], w: 0.8, h: 0.56, yaw: 0, flat: false, cell: CELL.cushion }); }
-    for (const i of S.full) items.push({ x: BX, y: BY + 0.16, z: S.zs[i], w: 0.7, h: 0.5, yaw: Math.PI / 2, flat: false, cell: CELL.cushion });
+    for (let c = 0; c < nC(); c++) { const f = FLOOR[c]; items.push({ x: f[0], y: 0.2, z: f[1], w: 1.0, h: 0.7, yaw: 0, flat: false, cell: CELL.cushion }); }
+    for (const i of S.full) items.push({ x: BX, y: BY + 0.16, z: S.zs[i], w: 0.85, h: 0.6, yaw: Math.PI / 2, flat: false, cell: CELL.cushion });
     for (const z of S.zs) items.push({ x: BX, y: BY + 0.01, z, w: 0.8, h: 0.8, yaw: 0, flat: true, cell: CELL.ring });
     S.q = cards(items, 'bs-cushions', { depthWrite: false, order: 2 }); g.add(S.q); paint();
   }
@@ -57,7 +57,7 @@ function step3(K) {
       S.put = {}; if (cp && cp.put && typeof cp.put === 'object') for (const k in cp.put) { const c = +k, i = cp.put[k] | 0; if (c < nC() && !S.full.includes(i) && i < S.zs.length && !Object.values(S.put).includes(i)) S.put[c] = i; }
       save(); K.say(resumed && Object.keys(S.put).length ? T.back : T.s3in, 4);
     },
-    enter(g) { S.fly = []; build(g); K.view(1.0, -0.8, 3.85, -7.0, { pad: { pitch: 0.55, dist: 5.0, side: 0.4 }, phone: { pitch: 0.62, dist: 5.4, side: 0.1 } }); K.later(2600, () => K.say(T.missing(loose().length), 3)); },
+    enter(g) { S.fly = []; build(g); K.view(1.0, -0.8, 3.85, -7.0, { pad: { pitch: 0.55, dist: 4.2, side: 0.45 }, phone: { pitch: 0.62, dist: 4.8, side: 0.12 } }); K.later(2600, () => K.say(T.missing(loose().length), 3)); },
     leave() { S.q = null; S.fly = []; S.sel = -1; },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000;
