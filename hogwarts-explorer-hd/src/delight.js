@@ -84,7 +84,7 @@ export function createDelight({ scene, camera, player, interiors, heightAt, setM
     const list = [];
     if (!interiors.active) for (const o of OUT) if (Math.hypot(o.x - pos.x, o.z - pos.z) < 16) list.push({ id: o.id, x: pos.x + (o.x - pos.x) * 0.5, y: pos.y + 2, z: pos.z + (o.z - pos.z) * 0.5, cast: o.cast });
     for (const e of roomLive.enchant) { e.obj.getWorldPosition(tmp2); if (e.r && Math.hypot(tmp2.x - pos.x, tmp2.z - pos.z) > e.r) continue; /* only from close by */ list.push({ id: e.id, x: tmp2.x, y: tmp2.y, z: tmp2.z, cast: e.cast }); }
-    if (roomLive.hat) list.push({ id: 'hat', x: HAT.x, y: FLOOR_Y + 1.5, z: HAT.z, cast: () => { roomLive.hat.talk = 2; fun.say(tmp.set(HAT.x, FLOOR_Y + 3.4, HAT.z), 'הֵי! זֶה מְדַגְדֵּג! 🎩', 2, 'hat'); return '🎩'; } });
+    if (roomLive.hat && !hatOff()) list.push({ id: 'hat', x: HAT.x, y: FLOOR_Y + 1.5, z: HAT.z, cast: () => { roomLive.hat.talk = 2; fun.say(tmp.set(HAT.x, FLOOR_Y + 3.4, HAT.z), 'הֵי! זֶה מְדַגְדֵּג! 🎩', 2, 'hat'); return '🎩'; } });
     if (st.pet) list.push({ id: 'pip', x: owlPos.x, y: owlPos.y - 0.6, z: owlPos.z, cast: () => { pipLoop = 1.2; fun.sfx.heart(); fun.sfx.tweet(); return '💛'; } });
     if (pv.state === 'taunt') list.push({ id: 'peeves', x: pv.G.position.x, y: pv.G.position.y, z: pv.G.position.z, cast: () => { catchPeeves(); return '🤡'; } });
     if (trevor.here()) list.push({ id: 'toad', x: trevor.G.position.x, y: trevor.G.position.y, z: trevor.G.position.z, cast: () => { trevor.hop = 0.8; fun.sfx.ribbit(1.4); return '🐸'; } });
@@ -179,6 +179,9 @@ export function createDelight({ scene, camera, player, interiors, heightAt, setM
     player.model.traverse(o => { if (o.isMesh && o.material && o.material.emissive && (o.userData.scarf || Math.abs(o.material.color.getHex() - 0x7a1020) < 2)) { o.userData.scarf = true; o.material.color.copy(c); o.material.emissive.copy(c).multiplyScalar(0.18); } });
   }
   if (st.house) dress();
+  // (quests6) long quest D sets the house only through here (the same save key + dress()); while it runs the free-play hat rests
+  function setHouse(key) { if (!HOUSES.some(h => h.key === key)) return false; st.house = key; fun.save(); dress(); return true; }
+  const hatOff = () => document.body.classList.contains('bsHatOff');
   const sortOv = document.createElement('div'); sortOv.id = 'sortOv'; document.body.appendChild(sortOv);
   let busy = false;
   const hex = (n) => '#' + ('000000' + n.toString(16)).slice(-6);
@@ -387,7 +390,8 @@ export function createDelight({ scene, camera, player, interiors, heightAt, setM
     const modal = isModal();
     // Sorting Hat
     const H = roomLive.hat;
-    if (H && room === HAT.room) {
+    if (H) H.grp.visible = !hatOff();
+    if (H && room === HAT.room && !hatOff()) {
       H.tipG.rotation.z = Math.sin(t * 1.3) * 0.12; H.hat.scale.y = 1 + Math.sin(t * 2.2) * 0.025;
       if (H.talk > 0) { H.talk -= dt; H.mouth.scale.y = 1 + Math.abs(Math.sin(t * 16)) * 2.6; } else H.mouth.scale.y = 1;
       const d = Math.hypot(pos.x - HAT.x, pos.z - HAT.z);
@@ -451,7 +455,7 @@ export function createDelight({ scene, camera, player, interiors, heightAt, setM
 
   const api = {
     update, roomEntered, cast, lastCast, helloDay: () => st.helloDay, wizard: () => !!st.wizard, found: () => st.magic.slice(),
-    sorting: { open: openSort, pos: HAT, house: () => st.house, housePts },
+    sorting: { open: openSort, pos: HAT, house: () => st.house, housePts, setHouse },
     pet: { perch: PERCH, has: () => !!st.pet, owl, looping: () => pipLoop > 0 },
     beans: { eat, end: endBean, bowl: BOWL, current: () => fx, count: () => st.beans },
     peeves: { spawn: spawnPeeves, caught: catchPeeves, state: () => pv.state, pos: pv.G.position, count: () => st.peeves || 0, soon(sec) { pv.timer = sec == null ? 0.1 : sec; } },

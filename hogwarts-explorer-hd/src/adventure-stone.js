@@ -29,6 +29,7 @@ import { B3SAVE } from './adventure-b3-save.js';
 import { BIG_PARTY } from './adventure-big-party.js';
 import { BIG_TREASURE } from './adventure-big-treasure.js';   // (quests4) long quest B "אוצר הקונדסאים"
 import { BIG_OWL } from './adventure-big-owl.js';   // (quests5) long quest C "הינשופה האבודה"
+import { BIG_SORTING } from './adventure-big-sorting.js';   // (quests6) long quest D "טקס המיון"
 import { WZ_MISSION } from './weasley-mission.js';   // (weasleys1) "עוזרים לפרד וג'ורג'"
 import { SK_MISSION } from './shack-mission.js';   // (shack1) "סודות הצריף המצווח"
 import { buildChambers, drawMirror, SPOTS, DOOR_Z, zc, sq, BOARD, COLOURS, FLOOR_Y, FONT, N } from './adventure-stone-build.js';
@@ -76,6 +77,7 @@ export const QUESTS = [
   SK_MISSION,
   BIG_TREASURE,   // (quests4) open from the start (open: true)
   BIG_OWL,   // (quests5) open from the start (open: true)
+  BIG_SORTING,   // (quests6) open from the start (open: true)
 ];
 
 // The chambers interior: always registered (built from the quest's progress at build time, or for free play).
