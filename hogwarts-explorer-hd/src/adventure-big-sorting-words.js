@@ -2,7 +2,8 @@
 // Names per briefs/hebrew-glossary.md: מצנפת המיון, האולם הגדול, גריפינדור, סלית'רין, רייבנקלו, הפלפאף, וינגארדיום לביוסה,
 // לומוס, אינסנדיו. Everything else is plain words (listed in the build report): טקס המיון, שרפרף, כריות, הסמל של הבית,
 // אבק, ניצוצות, נרות, דגלים, the virtue words (אומץ, חוכמה, טוב לב, תושייה) and the sign names (כוכב, ירח, שמש, טיפה).
-export const WHO = '🎩 מצנפת המיון';
+export const HELPER = 'מצנפת המיון';
+export const WHO = '🎩 ' + HELPER;
 export const TITLE = 'טקס המיון';
 export const INTRO = [
   'הלילה טקס המיון באולם הגדול! 🎩',
@@ -38,6 +39,7 @@ export const T = {
   float: 'וואו! אני מרחפת! קדימה, לאולם הגדול 🎩',
   wait: 'חכה לי! 🎩',
   inHall: 'האולם הגדול! שים אותי מול שולחן המורים ✨',
+  s2way: 'לך אחרי החץ, לנקודה הזוהרת ✨',
   s2done: 'מקום מושלם! עכשיו נזכרים בבתים 🏰',
   // step 3: cushions (Hufflepuff, kindness)
   s3in: 'בהפלפאף אוהבים לעזור. חסרים מקומות לחדשים 🛋️',
@@ -62,6 +64,7 @@ export const T = {
   hookWrong: 'כמעט! הדגל הזה שייך לשולחן אחר 🙂',
   wrongSpellBanner: 'כמעט! צריך לחש שמרים דברים 🪶',
   bannerOk: ['תלוי! 🚩', 'עוד דגל! ✨', 'מצוין! 🚩'],
+  s5way: 'גע בוו הזוהר עם אותו סמל ✨',
   s5done: 'אומץ! עכשיו אני זוכרת את גריפינדור ❤️',
   // step 6: sparkles (Slytherin, a clever plan)
   s6in: 'בסלית\'רין מתכננים חכם. מצא את הניצוצות! 💚',

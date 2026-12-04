@@ -10,7 +10,7 @@
 // -build.js, every Hebrew line in -words.js. Debug: __adv._ctx._party (also ._sort).
 import { Vector3, Group } from 'three';
 import { FLOOR_Y } from './rooms.js';
-import { TITLE, INTRO, STEPS, WHO, GO } from './adventure-big-sorting-words.js';
+import { TITLE, INTRO, STEPS, WHO, GO, HELPER } from './adventure-big-sorting-words.js';
 import { buildHatStool, HAT_Y } from './adventure-big-sorting-build.js';
 import { makeA } from './adventure-big-sorting-a.js';
 import { makeB } from './adventure-big-sorting-b.js';
@@ -20,7 +20,7 @@ import { closePanel } from './adventure-big-party-ui.js';
 import { drawCard, drawKeep, bsCss } from './adventure-big-sorting-ui.js';
 
 export const BIG_SORTING = {
-  id: 'big-sorting', book: 'big', long: true, open: true, title: TITLE, ico: '🎩', col: '#3a2060', col2: '#f4e8c8', helper: { ico: '🎩', name: 'מצנפת המיון' },
+  id: 'big-sorting', book: 'big', long: true, open: true, title: TITLE, ico: '🎩', col: '#3a2060', col2: '#f4e8c8', helper: { ico: '🎩', name: HELPER },
   confetti: ['🎩', '✨', '⭐', '🕯️'],
   intro: INTRO,
   steps: STEPS.map(([line, hints]) => ({ line, hints })),

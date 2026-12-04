@@ -87,7 +87,7 @@ function step5(K) {
     glow(on) { S.glow = on; },
     goal(out) { if (S.up >= 0) return tip(S.up, out); const h = left()[0]; return h != null ? fallW(slot(h), out) : null; },
     next() { if (S.fly) return true; if (S.up < 0) { const h = left()[0]; if (h == null) return false; lift(h); return true; } hook(S.up); return left().length > 1; },
-    hint3: () => (S.up >= 0 ? 'גע בוו הזוהר עם אותו סמל ✨' : null),
+    hint3: () => (S.up >= 0 ? T.s5way : null),
     state: () => ({ s5: { down: S.down.slice(), hung: S.hung.slice(), up: S.up, fly: !!S.fly, wrongs: S.wrongs, built: !!S.q } }),
     dbg: Object.assign(K.dbg, { bannerW: (h) => (S.q && slot(h) >= 0 && !S.hung.includes(h) ? (S.up === h ? upW(slot(h)) : fallW(slot(h))) : null), hookW: (h) => (S.q ? tip(h) : null) }),
   };

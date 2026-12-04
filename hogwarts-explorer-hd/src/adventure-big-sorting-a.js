@@ -71,7 +71,6 @@ function step1(K) {
     glow(on) { S.glow = on; },
     goal(out) { const id = next(); return id ? pW(id, out) : null; },
     next() { const id = next(); if (!id) return false; if (PUFFS[id].high) lower(id); else clean(id); return left().length > 1; },
-    hint3: () => (left().every(i => PUFFS[i].high) ? null : 'גע בענן האבק הזוהר ✨'),
     state: () => ({ s1: { ids: S.ids, found: S.found.slice(), down: Object.keys(S.down), wrongs: S.wrongs, built: !!S.q, next: next() } }),
     dbg: Object.assign(K.dbg, { puffW: (id) => (S.q && !S.found.includes(id) ? pW(id) : null), puff: (id) => PUFFS[id] }),
   };
@@ -127,7 +126,7 @@ function step2(K) {
     glow(on) { S.glow = on; },
     goal(out) { if (S.ph === 'rest') return stoolW(out); if (interiors.active === 'greathall') return K.W(SPOT.x, 0, SPOT.z, out); return ctx.routeTo('greathall', out, ['entrancehall']); },
     next() { if (S.ph === 'rest') { lift(); return true; } if (S.ph === 'carry' && interiors.active !== 'greathall') { interiors.enter('greathall'); return true; } if (S.ph === 'hall') { placeIt(); return true; } return false; },
-    hint3: () => (S.ph === 'rest' ? null : 'לך אחרי החץ, לנקודה הזוהרת ✨'),
+    hint3: () => (S.ph === 'rest' ? null : T.s2way),
     state: () => ({ s2: { ph: S.ph, wrongs: S.wrongs, built: !!S.hs, spotOn: spotOn(), x: +S.p.x.toFixed(2), z: +S.p.z.toFixed(2) } }),
     dbg: Object.assign(K.dbg, { stoolW: () => (S.hs ? stoolW() : null), spotW: () => K.W(SPOT.x, 0, SPOT.z), hatPos: HAT, spot: SPOT }),
   };
