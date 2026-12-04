@@ -96,7 +96,7 @@ function step2(K) {
       const inHall = interiors.active === 'greathall';
       if (S.ph === 'carry' && inHall) { S.ph = 'hall'; save(); }
       S.hs = buildHatStool(); g.add(S.hs); K.hs = S.hs;
-      if (S.ph === 'rest') S.p.set(HAT.x, 0, HAT.z); else { const f = player.yaw; S.p.set(player.pos.x - Math.sin(f) * 1.4, 0.5, player.pos.z - Math.cos(f) * 1.4); }
+      if (S.ph === 'rest') S.p.set(HAT.x, 0, HAT.z); else { const f = player.yaw; S.p.set(player.pos.x + Math.cos(f) * 1.5, 0.5, player.pos.z - Math.sin(f) * 1.5);   // (beside him, never between him and the lens) }
       S.hs.position.copy(S.p);
       if (inHall) {
         S.q = cards([{ x: SPOT.x, y: 0.03, z: SPOT.z, w: 1.6, h: 1.6, yaw: 0, flat: true, cell: CELL.ring }], 'bs-spot', { offset: true, order: 2 }); g.add(S.q);
@@ -108,7 +108,7 @@ function step2(K) {
       if (!S.hs) return; const T0 = performance.now() / 1000;
       if (S.q) S.q.userData.pose(0, { s: spotOn() && S.ph !== 'placed' ? 1 + Math.sin(T0 * 3) * 0.08 : 0 });
       if (S.ph === 'carry' || S.ph === 'hall') {
-        const lx = player.pos.x, lz = player.pos.z, f = player.yaw, tx = lx - Math.sin(f) * 1.5 + Math.cos(f) * 0.6, tz = lz - Math.cos(f) * 1.5 - Math.sin(f) * 0.6, d = Math.hypot(lx - S.p.x, lz - S.p.z);
+        const lx = player.pos.x, lz = player.pos.z, f = player.yaw, tx = lx - Math.sin(f) * 0.3 + Math.cos(f) * 1.5, tz = lz - Math.cos(f) * 0.3 - Math.sin(f) * 1.5, d = Math.hypot(lx - S.p.x, lz - S.p.z);
         if (d > 7.5) { S.waitT -= dt; if (S.waitT <= 0) { S.waitT = 6; K.say(T.wait, 2); } }
         else { const k = Math.min(1, dt * 1.6); S.p.x += (tx - S.p.x) * k; S.p.z += (tz - S.p.z) * k; }
         S.p.y = 0.5 + Math.sin(T0 * 2) * 0.12; S.hs.position.copy(S.p); S.hs.rotation.z = Math.sin(T0 * 1.3) * 0.05;
