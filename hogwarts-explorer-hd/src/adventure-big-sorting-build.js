@@ -87,7 +87,7 @@ export function atlas() {
 export const cards = (items, name, opt) => quadSet(items, atlas(), COLS, ROWS, name, opt);
 export function signArt(x, k, cx, cy, r) {
   if (k === 0) star(x, cx, cy, r, '#ffd84a');
-  else if (k === 1) { x.fillStyle = '#e8ecff'; x.beginPath(); x.arc(cx, cy, r * 0.85, 0, 7); x.fill(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(cx + r * 0.42, cy - r * 0.2, r * 0.72, 0, 7); x.fill(); x.globalCompositeOperation = 'source-over'; }
+  else if (k === 1) { x.save(); x.beginPath(); x.arc(cx, cy, r * 0.85, 0, 7); x.clip(); x.fillStyle = '#e8ecff'; x.beginPath(); x.rect(cx - r, cy - r, r * 2, r * 2); x.arc(cx + r * 0.42, cy - r * 0.2, r * 0.72, 0, 7); x.fill('evenodd'); x.restore(); }   // (a crescent cut by a clip: the card's own disc stays)
   else if (k === 2) { x.fillStyle = '#ffa82a'; for (let a = 0; a < 8; a++) { x.save(); x.translate(cx, cy); x.rotate(a * Math.PI / 4); x.fillRect(-r * 0.09, -r, r * 0.18, r * 0.4); x.restore(); } x.beginPath(); x.arc(cx, cy, r * 0.55, 0, 7); x.fill(); }
   else { x.fillStyle = '#4ab0ff'; x.beginPath(); x.moveTo(cx, cy - r); x.quadraticCurveTo(cx + r * 0.8, cy + r * 0.1, cx, cy + r * 0.8); x.quadraticCurveTo(cx - r * 0.8, cy + r * 0.1, cx, cy - r); x.fill(); }
 }
