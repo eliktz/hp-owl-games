@@ -113,7 +113,7 @@ function step2(K) {
         else { const k = Math.min(1, dt * 1.6); S.p.x += (tx - S.p.x) * k; S.p.z += (tz - S.p.z) * k; }
         S.p.y = 0.5 + Math.sin(T0 * 2) * 0.12; S.hs.position.copy(S.p); S.hs.rotation.z = Math.sin(T0 * 1.3) * 0.05;
         if (Math.random() < dt * 4) { const v = stoolW(K.v1); ctx.emit(v.x, v.y - 0.9, v.z, 0, -0.2, 0, 0.7, 0.16, 0xffe9a0, 0); }
-        if (S.ph === 'hall' && interiors.active === 'greathall' && Math.hypot(S.p.x - SPOT.x, S.p.z - SPOT.z) < 2.2) placeIt();
+        if (S.ph === 'hall' && interiors.active === 'greathall' && (Math.hypot(S.p.x - SPOT.x, S.p.z - SPOT.z) < 2.2 || Math.hypot(player.pos.x - SPOT.x, player.pos.z - SPOT.z) < 1.9)) placeIt();   // (Harry on the spot: the stool glides onto it)
       }
       if (S.ph === 'placed' && S.land >= 0 && S.land < 1) { S.land = Math.min(1, S.land + dt / 1.4); S.p.x += (SPOT.x - S.p.x) * S.land; S.p.z += (SPOT.z - S.p.z) * S.land; S.p.y = 0.5 * (1 - S.land); S.hs.position.copy(S.p); S.hs.rotation.z = 0; if (S.land >= 1) K.burst(K.W(SPOT.x, 0.3, SPOT.z), 0xffe07a, 20); }
       K.spell = S.ph === 'rest' && K.onWheel('leviosa') ? 'leviosa' : null;
