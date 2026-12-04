@@ -96,7 +96,7 @@ function step2(K) {
       const inHall = interiors.active === 'greathall';
       if (S.ph === 'carry' && inHall) { S.ph = 'hall'; save(); }
       S.hs = buildHatStool(); g.add(S.hs); K.hs = S.hs;
-      if (S.ph === 'rest') S.p.set(HAT.x, 0, HAT.z); else { const f = player.yaw; S.p.set(player.pos.x + Math.cos(f) * 1.5, 0.5, player.pos.z - Math.sin(f) * 1.5);   // (beside him, never between him and the lens) }
+      if (S.ph === 'rest') S.p.set(HAT.x, 0, HAT.z); else { const f = player.yaw; S.p.set(player.pos.x + Math.cos(f) * 1.5, 0.5, player.pos.z - Math.sin(f) * 1.5); }   // (beside him, never between him and the lens)
       S.hs.position.copy(S.p);
       if (inHall) {
         S.q = cards([{ x: SPOT.x, y: 0.03, z: SPOT.z, w: 1.6, h: 1.6, yaw: 0, flat: true, cell: CELL.ring }], 'bs-spot', { offset: true, order: 2 }); g.add(S.q);
