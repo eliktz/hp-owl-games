@@ -13,7 +13,7 @@ function billboard(K, q, list) { const c = K.ctx.camera.position; for (const i o
 
 // ---------------- step 3: cushions at the Hufflepuff table (x 5, z -6; the aisle bench at x 3.85, top 0.39) ----------------
 const BX = 3.85, BY = 0.41;
-const PL = { 1: { z: [-11.4, -9.8, -6.4, -4.8, -3.2], full: [1, 3] }, 2: { z: [-11.4, -9.8, -6.4, -4.8, -3.2, -1.6], full: [1, 4] }, 3: { z: [-11.4, -10.3, -9.2, -6.9, -5.8, -4.7, -3.6, -2.6], full: [2, 5] } };   // (all far enough up the bench to stay clear of the button column, and none beyond z -11.4: on a phone a farther place sits under the tracker)
+const PL = { 1: { z: [-11.4, -9.8, -6.4, -4.8, -3.2], full: [1, 3] }, 2: { z: [-11.4, -10.1, -6.9, -5.7, -4.5, -3.3], full: [1, 4] }, 3: { z: [-11.4, -10.5, -9.6, -6.9, -6.0, -5.1, -4.2, -3.3], full: [2, 5] } };   // (all far enough up the bench to stay clear of the button column, and all within z -11.4 .. -3.2: on a phone a farther place sits under the tracker and a nearer one is off the right edge)
 const FLOOR = [[1.8, -3.6], [2.7, -6.0], [1.5, -8.0], [2.6, -2.4], [1.4, -5.0], [2.6, -9.6]];
 function step3(K) {
   const { ctx, player } = K;
