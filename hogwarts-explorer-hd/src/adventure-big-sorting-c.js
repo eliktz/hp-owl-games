@@ -96,7 +96,7 @@ function step5(K) {
 // ---------------- step 6: the sparkles ----------------
 const SPOTS6 = {
   open: { x: 2.3, y: 0.35, z: 13.4, way: 'tap' }, dark: { x: -8.4, y: 0.55, z: 14.6, way: 'lumos' }, under: { x: 4.7, y: 0.6, z: 11.6, way: 'tap' },
-  open2: { x: 7.6, y: 0.35, z: 2.8, way: 'tap' }, under2: { x: -4.7, y: 0.6, z: 12.6, way: 'tap' },
+  open2: { x: -2.4, y: 0.35, z: 3.0, way: 'tap' }, under2: { x: -4.7, y: 0.6, z: 12.6, way: 'tap' },
 };
 const LIST6 = { 1: ['open', 'dark', 'under'], 2: ['open', 'dark', 'under', 'open2'], 3: ['open', 'dark', 'under', 'open2', 'under2'] };
 function step6(K) {
@@ -134,6 +134,7 @@ function step6(K) {
       if (ctx.step !== 5) return;
       if (S.ids.includes('dark') && !S.lit && K.lumosOn() && Math.hypot(player.pos.x - SPOTS6.dark.x, player.pos.z - SPOTS6.dark.z) < 4.6) light();
       S.tw -= dt; const L = left().filter(id => id !== 'dark' || S.lit); if (S.tw <= 0 && L.length) { S.tw = 12; const v = sW(L[Math.floor(Math.random() * L.length)], K.v1); ctx.burst(v.x, v.y + 0.1, v.z, 0x60f0a0, 12, 1.2, 0.9, 0.18, -0.3); }
+      for (const id of left()) { if (id === 'dark' && !S.lit) continue; const s = SPOTS6[id]; if (Math.hypot(s.x - player.pos.x, s.z - player.pos.z) < 1.1) { gather(id); break; } }   // walking onto a sparkle gathers it too (on a phone one can sit under a button)
       const nb = nearest(); K.spell = nb === 'dark' && !S.lit ? 'lumos' : null;
     },
     tap(x, y) {
