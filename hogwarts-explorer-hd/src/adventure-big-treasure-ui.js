@@ -27,7 +27,10 @@ export function btCss() {
   #bpPanel .btHall{position:relative;margin:2px auto 4px;width:250px;height:250px;border-radius:12px;background:#c8a878;border:3px solid #6a4a2a}
   #bpPanel .btHall .btT{position:absolute;width:30px;height:96px;border-radius:6px;border:2px solid rgba(0,0,0,.3)}
   #bpPanel .btHall .btW{position:absolute;left:0;right:0;font-size:15px;font-weight:bold;color:#3a2410}
-  #bpPanel .btGob{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:3px solid #8a6a1a;background:#fff3c0;font-size:26px;padding:0;line-height:1}
+  #bpPanel .btGob{position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:3px solid #8a6a1a;background:#fff3c0;font-size:27px;padding:0;line-height:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;box-shadow:0 2px 0 #8a6a1a}
+  #bpPanel .btGob:active{transform:scale(.9)} #bpPanel .btTapIt{font-size:17px;font-weight:bold;margin:0 0 2px}
+  #bpPanel[data-kind="btgob"]{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}
+  @media (max-width:700px){#bpPanel[data-kind="btgob"] .clue{font-size:16px;padding:2px 8px} #bpPanel[data-kind="btgob"] .clues{gap:3px;margin:0 0 4px} #bpPanel[data-kind="btgob"] .more{font-size:16px;padding:4px 14px;min-height:38px} #bpPanel[data-kind="btgob"] .tt{margin-bottom:3px}}
   #bpPanel .btGob.no{opacity:.4} #bpPanel .btGob.ok{background:#b8ffa8}
   #bpPanel .btLock,#bpPanel .btKey{width:84px;height:84px;border-radius:16px;border:3px solid #8a5a2a;background:#fff4dc;padding:0}
   #bpPanel .btKey{background:#fff0b8;border-color:#c89020} #bpPanel .btKey.sel{border:4px solid #e0a020;box-shadow:0 0 16px rgba(255,200,60,.95)} #bpPanel .btKey.used,#bpPanel .btLock.ok{opacity:.35}
@@ -37,6 +40,17 @@ export function btCss() {
 export const mk = (tag, cls, parent, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; parent.appendChild(e); return e; };
 export const wig = (e) => { if (!e) return; e.classList.remove('btWig'); void e.offsetWidth; e.classList.add('btWig'); };
 export const click = (e, fn) => e.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); });
+// a tap that does not hang on the browser's synthesized click alone (6 Dec: on a real iPhone the goblets could not be picked):
+// a pointer or a touch that goes down and up on the element counts too; one call per 450 ms whichever events arrive
+export function tapOn(e, fn) {
+  let last = -1e9, dn = null;
+  const go = (ev) => { try { ev.stopPropagation(); } catch { /* ok */ } const t = performance.now(); if (t - last < 450) return; last = t; fn(); };
+  const pt = (ev) => { const c = ev.changedTouches ? ev.changedTouches[0] : ev; return c ? { x: c.clientX, y: c.clientY } : null; };
+  const down = (ev) => { dn = pt(ev); }, up = (ev) => { const d = dn, u = pt(ev); dn = null; if (d && u && Math.hypot(u.x - d.x, u.y - d.y) < 26) go(ev); };
+  e.addEventListener('click', go);
+  e.addEventListener('pointerdown', down, { passive: true }); e.addEventListener('pointerup', up, { passive: true });
+  e.addEventListener('touchstart', down, { passive: true }); e.addEventListener('touchend', up, { passive: true });
+}
 export const glowOne = (list, i, on) => { for (const e of list) if (e) e.classList.remove('btGl'); if (on && list[i]) list[i].classList.add('btGl'); };
 export function canvasIn(parent, w, h, fn) { const c = mk('canvas', null, parent); c.width = w; c.height = h; try { fn(c.getContext('2d'), w, h); } catch { /* ok */ } return c; }
 

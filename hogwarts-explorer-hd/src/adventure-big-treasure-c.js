@@ -48,12 +48,22 @@ function step7(K) {
     S.out.forEach(i => S.p.no(i)); if (S.glow) S.p.glow(S.target, true);
     K.say(CLUE7.first(S.clues[0].text), 4);
   }
+  // what follows a right goblet (once): the step ends, or the next round opens; tick() calls it too if the timer was lost
+  function after() { if (!S.busy) return; S.busy = false; S.bt = 0; if (S.won >= S.R) { closePanel(); S.p = null; K.done(6); return; } newRound(); closePanel(); S.p = null; openP(); }
+  // (6 Dec) the real goblets can be picked too: a tap on one, or Harry walking up to one and staying 0.7 s
+  function walkUp(dt) {
+    const P = K.player.pos; let b = -1, bd = 1.5;
+    S.gobs.forEach((g, i) => { if (S.out.includes(i)) return; const s = spotOf(g), d = Math.hypot(s.x - P.x, s.z - P.z); if (d < bd) { bd = d; b = i; } });
+    if (b < 0) { S.at = -1; S.atT = 0; return; }
+    if (b !== S.at) { S.at = b; S.atT = 0; S.atDone = false; }
+    S.atT += dt; if (S.atT > 0.7 && !S.atDone) { S.atDone = true; pick(b); }
+  }
   function pick(i) {
     if (S.busy || S.out.includes(i)) return;
     if (i === S.target) {
       S.busy = true; S.won++; S.out.push(i); ctx.poke(); K.cp({ won: S.won, out: S.out.slice() }); K.sfx('chime'); if (S.p) S.p.ok(i); K.burst(gW(i), 0xffd76a, 20); placeG();
-      if (S.won >= S.R) { K.say(T.s7done, 3.5); K.later(2400, () => { closePanel(); S.p = null; K.done(6); }); return; }
-      K.say(T.round2, 2.6); K.later(2200, () => { S.busy = false; newRound(); closePanel(); S.p = null; openP(); });
+      if (S.won >= S.R) { K.say(T.s7done, 3.5); K.later(2400, after); return; }
+      K.say(T.round2, 2.6); K.later(2200, after);
       return;
     }
     S.wrongs++; const miss = S.clues.findIndex(c => !c.ok(S.gobs[i])), mi = miss < 0 ? 0 : miss;
@@ -67,16 +77,20 @@ function step7(K) {
       const lv = K.lv(); S.N = { 1: 4, 2: 6, 3: 8 }[lv] || 4; S.R = lv === 1 ? 1 : 2;
       const all = []; for (let t = 0; t < 4; t++) for (let e = 0; e < 2; e++) all.push({ t, e });
       if (S.N === 4) S.gobs = [0, 1, 2, 3].map(t => ({ t, e: Math.random() < 0.5 ? 0 : 1 })); else { const pick = shuffle(all.slice()).slice(0, S.N); for (let t = 0; t < 4; t++) if (!pick.some(g => g.t === t)) pick[pick.findIndex((g, i) => pick.filter(h => h.t === g.t).length > 1)] = { t, e: 0 }; S.gobs = pick; }
-      S.won = cp && Number.isInteger(cp.won) ? Math.min(cp.won, S.R - 1) : 0; S.out = []; S.busy = false; S.anims = []; S.t = 0; newRound();
+      S.won = cp && Number.isInteger(cp.won) ? Math.min(cp.won, S.R - 1) : 0; S.out = []; S.busy = false; S.bt = 0; S.at = -1; S.atT = 0; S.anims = []; S.t = 0; newRound();
       K.say(resumed && S.won ? T.round2 : T.s7go, 3.5);
     },
     enter(g) { S.g = g; S.t = 0; build(g); K.view(null, null, 0, 0); },
     leave() { if (panelKind() === 'btgob') closePanel(); S.p = null; S.g = null; S.m = null; S.busy = false; },
-    tick(dt) { S.anims = tick(S.anims || [], dt); if (!S.p && S.won < S.R && !S.busy) { S.t += dt; if (S.t > 1.0) openP(); } },
+    tick(dt) {
+      S.anims = tick(S.anims || [], dt); if (!S.p && S.won < S.R && !S.busy) { S.t += dt; if (S.t > 1.0) openP(); }
+      if (S.busy) { S.bt = (S.bt || 0) + dt; if (S.bt > 5) after(); } else { S.bt = 0; if (S.m && S.won < S.R) walkUp(dt); }
+    },
+    tap(x, y) { if (!S.m || S.busy) return false; const i = K.pick(S.gobs.map((_, k) => (S.out.includes(k) ? null : gW(k))), x, y, Math.max(K.R(), 52)); if (i < 0) return false; pick(i); return true; },
     glow(on) { S.glow = on; if (S.p) S.p.glow(S.target, on); },
     goal: (out) => (S.target >= 0 ? gW(S.target, out) : null),
     next() { if (S.won >= S.R || S.busy) return S.won < S.R; if (!S.p) openP(); pick(S.target); return S.won < S.R; },
-    state: () => ({ s7: { N: S.N, R: S.R, won: S.won, target: S.target, clues: S.clues.map(c => c.text), shown: S.shown.n, out: S.out.slice(), wrongs: S.wrongs, panel: panelKind(), built: !!S.m } }),
+    state: () => ({ s7: { N: S.N, R: S.R, won: S.won, target: S.target, clues: S.clues.map(c => c.text), shown: S.shown.n, out: S.out.slice(), wrongs: S.wrongs, panel: panelKind(), built: !!S.m, busy: S.busy, at: S.at } }),
     dbg: Object.assign(K.dbg, { gobW: (i) => (S.m ? gW(i) : null) }),
   };
 }

@@ -2,7 +2,7 @@
 // the Great Hall goblets on a little map of the hall (step 7), the chest's keys and locks (step 9). CSS: -ui.js btCss().
 import { openPanel, center } from './adventure-big-party-ui.js';
 import { shape } from './adventure-big-treasure-build.js';
-import { btCss, mk, wig, click, glowOne, canvasIn } from './adventure-big-treasure-ui.js';
+import { btCss, mk, wig, click, tapOn, glowOne, canvasIn } from './adventure-big-treasure-ui.js';
 import { T, WALL, KEYS, SHAPES } from './adventure-big-treasure-words.js';
 
 // ---- step 5: bottles [{ col, name }]; the scale shows the last two tapped; the button picks the selected one ----
@@ -34,11 +34,12 @@ export function hall(tables, gobs, clues, shown, { onPick, onMore }) {
   const cl = mk('div', 'clues', b); const more = mk('button', 'more', b, T.clueBtn);
   const draw = () => { cl.innerHTML = ''; for (let k = 0; k < shown.n; k++) mk('div', 'clue', cl, (k + 1) + '. ' + clues[k]); more.style.display = shown.n < clues.length ? '' : 'none'; };
   click(more, () => { if (shown.n < clues.length) { shown.n++; draw(); onMore(shown.n - 1); } });
+  mk('div', 'btTapIt', b, T.gobTap);
   const H = mk('div', 'btHall', b), E = [];
   const top = mk('div', 'btW', H, WALL.win); top.style.top = '2px'; const bot = mk('div', 'btW', H, WALL.door); bot.style.bottom = '2px';
   const tx = (t) => (t.side ? 170 : 50), ty = (t) => (t.row === 'win' ? 26 : 132);
   for (const t of tables) { const e = mk('div', 'btT', H); e.style.left = tx(t) + 'px'; e.style.top = ty(t) + 'px'; e.style.background = t.col; }
-  gobs.forEach((g, i) => { const t = tables[g.t], e = mk('button', 'btGob', H, '🏆'); e.dataset.i = i; e.style.left = (tx(t) + 15) + 'px'; e.style.top = (ty(t) + (g.e ? 72 : 22)) + 'px'; E.push(e); click(e, () => onPick(i)); });
+  gobs.forEach((g, i) => { const t = tables[g.t], e = mk('button', 'btGob', H, '🏆'); e.dataset.i = i; e.style.left = (tx(t) + 15) + 'px'; e.style.top = (ty(t) + (g.e ? 72 : 22)) + 'px'; e.setAttribute('aria-label', 'גביע ' + (i + 1)); E.push(e); tapOn(e, () => onPick(i)); });
   draw();
   return { draw, wiggle: (i) => wig(E[i]), no: (i) => E[i] && E[i].classList.add('no'), ok: (i) => E[i] && E[i].classList.add('ok'), glow: (i, on) => glowOne(E, i, on), gob: (i) => center('.btGob[data-i="' + i + '"]'), more: () => center('.more') };
 }
