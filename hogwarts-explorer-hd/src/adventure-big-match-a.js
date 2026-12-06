@@ -120,7 +120,7 @@ function step2(K) {
     leave() { if (panelKind() === 'bmbroom') closePanel(); S.p = null; S.gate = null; S.mesh = null; },
     tick(dt) {
       if (!S.gate || ctx.step !== 1) return;
-      if (!S.framed && K.atGate()) { S.framed = true; K.frame({ pad: { pitch: 0.2, dist: 6.0, side: 0.3 }, phone: { pitch: 0.26, dist: 6.8, side: 0.12 } }); K.say(T.s2in, 3); K.later(3200, () => K.say(T.s2order, 3)); }
+      if (!S.framed && K.atGate()) { S.framed = true; K.frame({ pad: { pitch: 0.24, dist: 6.0, side: 0.3 }, phone: { pitch: 0.3, dist: 6.8, side: 0.12 } }); K.say(T.s2in, 3); K.later(3200, () => K.say(T.s2order, 3)); }
       if (S.framed && !S.p && !S.fin) { S.openT += dt; if (S.openT > 1.2) open(); } else S.openT = 0;
       if (S.framed && !K.atGate(16)) { S.framed = false; if (panelKind() === 'bmbroom') closePanel(); S.p = null; }
     },

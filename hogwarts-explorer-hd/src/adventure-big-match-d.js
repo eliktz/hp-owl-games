@@ -73,7 +73,7 @@ function step7(K) {
     leave() { if (panelKind() === 'bmteam') closePanel(); S.p = null; S.figs = []; S.q = null; S.gate = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 6) return; const T0 = performance.now() / 1000;
-      arrive(K, S, T.s7in, { pad: { pitch: 0.12, dist: 5.6, side: 0.3 }, phone: { pitch: 0.14, dist: 6.4, side: 0.12 }, at: [0, -2.6], to: [0, 1.7] });
+      arrive(K, S, T.s7in, { pad: { pitch: 0.18, dist: 5.6, side: 0.3 }, phone: { pitch: 0.2, dist: 6.4, side: 0.12 }, at: [0, -2.6], to: [0, 1.7] });
       if (S.framed && !S.p && !S.fin) { S.openT += dt; if (S.openT > 1.2) open(); } else S.openT = 0;
       S.figs.forEach((f, j) => { const s = S.shake[j]; if (s && s.t > 0) { s.t -= dt; if (s.nod) f.rotation.x = Math.sin(s.t * 14) * 0.08; else f.rotation.y = Math.PI + Math.sin(s.t * 22) * 0.3; } else { f.rotation.y = Math.PI; f.rotation.x = 0; }
         const r = S.order[j]; S.q.userData.pose(j, { s: S.glow && r === want() && S.sel === r ? 1.08 + Math.abs(Math.sin(T0 * 3.3)) * 0.15 : 1, tint: S.given.includes(r) ? 0.7 : 1 }); });
@@ -125,7 +125,7 @@ function step8(K) {
     begin(resumed) { F.ph = 'wait'; F.taps = 0; F.won = false; K.say(resumed ? T.back : T.s2go, 3.5); },
     enter(g, gate) {
       F.gate = gate; F.framed = false; const H = house(), sp = K.sp();
-      gate.add(buildProps([{ k: 'arch', x: 0, z: 6.2 }, ...HOOPS(sp).map(h => ({ k: 'hoop', ...h, z: h.z + 2.4 })), { k: 'crate', x: CRATE.x * sp, z: CRATE.z + 0.4 }, { k: 'broom', x: 0, z: -3.6, y: 1.42, ry: Math.PI / 2 }], K.hy, H));
+      gate.add(buildProps([{ k: 'arch', x: 0, z: 8.8 }, ...HOOPS(sp).map(h => ({ k: 'hoop', ...h, z: h.z + 2.4 })), { k: 'crate', x: CRATE.x * sp, z: CRATE.z + 0.4 }, { k: 'broom', x: 0, z: -3.6, y: 1.42, ry: Math.PI / 2 }], K.hy, H));
       gate.add(buildTeam([{ x: 2.6, z: 1.0, yaw: Math.PI, k: 1 }, { x: -2.6 * sp, z: 1.4, yaw: Math.PI, k: 2 }, { x: -1.6 * sp, z: 2.6, yaw: Math.PI, k: 3 }], H.col, H.col2, K.hy));
       F.sn = buildSnitch(); F.sn.position.set(CRATE.x * sp, K.hy(CRATE.x * sp, CRATE.z) + 0.5, CRATE.z + 0.4); F.sn.visible = F.ph !== 'wait'; gate.add(F.sn);
       if (F.ph !== 'wait' && F.ph !== 'done') { F.ph = 'wait'; F.taps = 0; }
@@ -133,7 +133,7 @@ function step8(K) {
     leave() { F.sn = null; F.gate = null; if (F.ph !== 'done' && F.ph !== 'won') { F.ph = 'wait'; F.taps = 0; } },
     tick(dt) {
       if (!F.sn) return; const T0 = performance.now() / 1000;
-      if (arrive(K, F, null, { pad: { pitch: 0.02, dist: 6.0, side: 0.35 }, phone: { pitch: 0.02, dist: 6.8, side: 0.18 }, to: [0, 1.5] })) K.later(1500, start);
+      if (arrive(K, F, null, { pad: { pitch: 0.12, dist: 6.0, side: 0.55 }, phone: { pitch: 0.14, dist: 6.8, side: 0.35 }, to: [0, 1.5] })) K.later(1500, start);
       if (F.ph !== 'wait' && F.ph !== 'done' && F.framed) { const s = seat(); const st = K.L(0, 0, -3.6); player.pos.x = st.x; player.pos.z = st.z; sitPose(player, s.x, s.y, s.z, K.player.yaw); }
       const p = F.sn.position, wing = F.sn; wing.rotation.z = Math.sin(T0 * 40) * 0.25;
       if (F.ph === 'rise') { F.t += dt / 1.4; p.y += dt * 2.4; if (F.t >= 1) { F.ph = 'circle'; F.loops = 1.0; F.a = 0; K.later(400, () => K.say(T.mount, 2.4)); } }

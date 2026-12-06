@@ -55,7 +55,7 @@ function step5(K) {
     leave() { if (panelKind() === 'bmscore') closePanel(); S.p = null; S.face = null; S.gate = null; S.counting = false; },
     tick(dt) {
       if (!S.face || ctx.step !== 4) return;
-      if (arrive(K, S, null, { pad: { pitch: 0.08, dist: 5.4, side: 0.25 }, phone: { pitch: 0.08, dist: 6.2, side: 0.1 }, at: [0, -2.4], to: [0, BZ] })) { K.say(T.s5in, 3.5); if (S.plus) K.later(3600, () => K.say(T.s5plus, 2.5)); }
+      if (arrive(K, S, null, { pad: { pitch: 0.14, dist: 5.4, side: 0.25 }, phone: { pitch: 0.14, dist: 6.2, side: 0.1 }, at: [0, -2.4], to: [0, BZ] })) { K.say(T.s5in, 3.5); if (S.plus) K.later(3600, () => K.say(T.s5plus, 2.5)); }
       if (S.framed && !S.p && !S.fin && !S.counting) { S.openT += dt; if (S.openT > 1.4) open(); } else S.openT = 0;
     },
     glow(on) { S.glow = on; if (S.p) S.p.glow(S.opts.indexOf(S.ans), on); },
@@ -76,7 +76,7 @@ function step6(K) {
   const save = () => K.cp({ got: S.got.slice() });
   const left = () => [...Array(S.n).keys()].filter(i => !S.got.includes(i));
   // ball i circles round its own centre (local frame); L3: ball 1 passes behind the middle hoop
-  const orbit = (i) => { const s = K.sp(); return [{ x: 1.0 * s, z: 1.6, r: 0.7 }, { x: 0, z: 3.4, r: 0.8 }, { x: -1.1 * s, z: 1.9, r: 0.6 }, { x: 0.3 * s, z: 2.4, r: 0.9 }, { x: -0.5 * s, z: 1.2, r: 0.5 }][i]; };
+  const orbit = (i) => { const s = K.sp(); return [{ x: 1.0 * s, z: 1.6, r: 0.7 }, { x: 0, z: K.lv() === 3 ? 4.4 : 3.4, r: 0.8 }, { x: -1.1 * s, z: 1.9, r: 0.6 }, { x: 0.3 * s, z: 2.4, r: 0.9 }, { x: -0.5 * s, z: 1.2, r: 0.5 }][i]; };
   const loc = (i, o = new Vector3()) => { const c = orbit(i), a = S.a[i]; return o.set(c.x + Math.cos(a) * c.r * K.sp(), K.hy(c.x, c.z) + 1.7 + Math.sin(a * 1.7) * 0.25, c.z + Math.sin(a) * c.r * 0.6); };
   const gW = (i, o = new Vector3()) => (S.q ? cardW(K, S.q, i, o) : null);
   function catchIt(i) {
@@ -98,7 +98,7 @@ function step6(K) {
     leave() { S.q = null; S.gate = null; S.fly = {}; },
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const T0 = performance.now() / 1000;
-      arrive(K, S, T.s6in, { pad: { pitch: 0.08, dist: 5.6, side: 0.3 }, phone: { pitch: 0.1, dist: 6.4, side: 0.12 }, to: [0, 2.4] });
+      arrive(K, S, T.s6in, { pad: { pitch: 0.16, dist: 5.6, side: 0.3 }, phone: { pitch: 0.18, dist: 6.4, side: 0.12 }, to: [0, 2.4] });
       const w = (SPEED[K.lv()] || 0.3) * (S.glow ? 0.5 : 1);
       for (const i of left()) { S.a[i] += dt * w * (i % 2 ? -1 : 1); const v = loc(i, K.v1), it = S.q.userData.items[i]; it.x = v.x; it.y = v.y; it.z = v.z; S.q.userData.pose(i, { s: S.glow ? 1.15 + Math.abs(Math.sin(T0 * 3.3)) * 0.35 : 1, rz: Math.sin(T0 * 9 + i) * 0.12 }); }
       for (const i in S.fly) { S.fly[i] += dt / 0.6; S.q.userData.pose(+i, { s: Math.max(0, 1.6 * (1 - S.fly[i])) }); if (S.fly[i] >= 1) delete S.fly[i]; }

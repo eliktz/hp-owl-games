@@ -10,7 +10,7 @@ import { house } from './adventure-big-match.js';
 import { ACCIO } from './adventure-big-match-a.js';
 
 function billboard(K, q, list) { const c = K.ctx.camera.position, g = q.parent; for (const i of list) { const it = q.userData.items[i]; g.updateMatrixWorld(); const v = K.v2.set(it.x, it.y, it.z).applyMatrix4(g.matrixWorld); it.yaw = Math.atan2(c.x - v.x, c.z - v.z) - g.rotation.y; q.userData.pose(i, {}); } }
-const PAD = { pad: { pitch: 0.2, dist: 6.0, side: 0.3 }, phone: { pitch: 0.26, dist: 6.8, side: 0.12 } };
+const PAD = { pad: { pitch: 0.24, dist: 6.0, side: 0.3 }, phone: { pitch: 0.3, dist: 6.8, side: 0.12 } };
 export const CRATE = { x: -1.1, z: 0.7 };
 export function arrive(K, S, line, opt = PAD) { if (!S.framed && K.atGate()) { S.framed = true; K.frame(opt); if (line) K.say(line, 3.5); return true; } if (S.framed && !K.atGate(16)) S.framed = false; return false; }
 export const standTo = (K) => { if (K.interiors.active) K.interiors.exit(); K.soon(() => K.out(), () => { try { K.player.teleport(K.wx(0, -3.6), K.wz(0, -3.6)); } catch { /* ok */ } }); };
@@ -124,7 +124,7 @@ function step4(K) {
     leave() { S.q = null; S.gate = null; S.ball = null; if (S.ph !== 'wait' || !S.fin) S.ph = 'wait'; },
     tick(dt) {
       if (!S.q || ctx.step !== 3) return; const T0 = performance.now() / 1000;
-      if (arrive(K, S, T.s4in, { pad: { pitch: 0.1, dist: 6.0, side: 0.3 }, phone: { pitch: 0.14, dist: 6.8, side: 0.12 }, to: [0, 3] }) && !S.fin) K.later(2600, show);
+      if (arrive(K, S, T.s4in, { pad: { pitch: 0.2, dist: 6.0, side: 0.3 }, phone: { pitch: 0.24, dist: 6.8, side: 0.12 }, to: [0, 3] }) && !S.fin) K.later(2600, show);
       const D = 0.85 * S.slow, G = 0.35 * S.slow;
       if (S.ph === 'show') { S.t += dt; if (S.t >= D + G) { S.t = 0; S.k++; } S.lit = S.t >= 0 && S.t < D && S.k < S.seq.length ? S.seq[S.k] : -1; if (S.k >= S.seq.length) { S.ph = 'input'; S.lit = -1; S.idx = 0; K.say(T.yourTurn, 2); } }
       for (let i = 0; i < 3; i++) {

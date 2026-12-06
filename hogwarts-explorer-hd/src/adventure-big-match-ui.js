@@ -30,7 +30,7 @@ export function bmCss() {
   #bpPanel .bmTh{width:76px;height:84px;border-radius:14px;border:3px solid #8a5a2a;background:#fff4dc;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:${FONT}}
   #bpPanel .bmTh canvas{width:50px;height:50px} #bpPanel .bmTh b{font-size:13px;color:#3a2410} #bpPanel .bmTh.sel{border:4px solid #e0a020;box-shadow:0 0 14px rgba(255,200,60,.95)} #bpPanel .bmTh.used{visibility:hidden}
   #bpPanel .bmGl{animation:bpGlow 1s ease-in-out infinite} #bpPanel .bmWig{animation:bpWig .5s ease-in-out}
-  @media (max-width:700px){#bpPanel[data-kind^="bm"] .tt{font-size:18px;margin-bottom:2px}}`;
+  @media (max-width:700px){#bpPanel[data-kind^="bm"] .tt{font-size:18px;margin-bottom:2px} #bpPanel .bmNum{min-width:72px;height:68px;font-size:32px;padding:0 6px} #bpPanel .bmTh{width:60px;height:76px} #bpPanel .bmTh canvas{width:42px;height:42px} #bpPanel .bmTh b{font-size:12px} #bpPanel .bmBr{width:44px;height:84px} #bpPanel .bmBr canvas{width:40px;height:78px} #bpPanel .bmSlot{width:42px;height:56px} #bpPanel .bmSlot canvas{width:38px;height:50px} #bpPanel .bmRow{gap:5px}}`;
   document.head.appendChild(s);
 }
 const wig = (e) => { if (!e) return; e.classList.remove('bmWig'); void e.offsetWidth; e.classList.add('bmWig'); };

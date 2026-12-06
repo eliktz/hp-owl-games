@@ -5,7 +5,7 @@
 // 4 throwing practice (a memory row of three hoops), 5 the scoreboard (counting in tens), 6 seeker practice (slow golden
 // practice balls), 7 who plays where (a thing for each player), 8 the match: Harry hovers on his broom and catches the Snitch.
 // Gentle: no Bludger ever leaves the crate, spells only at things, no timer, no fail. Steps 2 to 8 are at "the pitch gate",
-// a flat spot beside the path north of the free-play stand; views look north-east over the lawn, away from the stadium.
+// a flat spot beside the path north of the free-play stand; views look east over the lawn, away from the stadium.
 // This module: data + the step router + the kit. Steps in -a/-b/-c/-d.js, panels / CSS / card art in -ui.js, meshes in
 // -build.js, every Hebrew line in -words.js. Debug: __adv._ctx._party (also ._match).
 import { Vector3, Group } from 'three';
@@ -29,7 +29,7 @@ export const BIG_MATCH = {
   keep: drawKeep,
 };
 const VIA = ['staircase', 'entrancehall'];
-export const GATE = { x: 6, z: 88, yaw: Math.atan2(0.6, -0.8) };   // the pitch gate; Harry looks north-east (+x, -z), the stadium behind the lens
+export const GATE = { x: 6, z: 88, yaw: Math.PI / 2 };   // the pitch gate; Harry looks east (+x) over the open lawn: the stadium and the castle stay out of the lens (measured: facing east 60 draws / 177k tris free play, north-east 127 / 291k)
 export const STAND = { x: 0, z: 98 };   // quidditch.js: the free-play stand (its 🧹 prompt rests while the quest is at the gate)
 const LIVE = { K: null };
 BIG_MATCH.steps.forEach((st, i) => Object.defineProperty(st, 'spell', { get: () => { const K = LIVE.K; return K && K.active && K.ctx.step === i ? K.spell : null; }, enumerable: true }));
