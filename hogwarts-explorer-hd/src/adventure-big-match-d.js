@@ -96,7 +96,7 @@ function step7(K) {
 // ---------------- step 8: the match ----------------
 const CONF = { gryf: '❤️', slyt: '💚', rave: '💙', huff: '💛' };
 const TEAM8 = (sp) => [{ x: -2.2 * sp, z: 2.6 }, { x: -3.2 * sp, z: 1.4 }, { x: -0.9 * sp, z: 3.4 }];   // the team on the right of the view, the Snitch's stops on the left
-const STOPS = [[1.7, 2.6, -1.6], [1.2, 3.0, -1.2], [2.0, 2.3, -1.0]];   // to the left of Harry, close to the lens: nothing behind but lawn   // ahead of Harry, clear of his body and of the team
+const STOPS = [[1.2, 2.6, -1.4], [0.8, 3.0, -1.0], [1.5, 2.3, -0.8]];   // to the left of Harry, close to the lens: nothing behind but lawn   // ahead of Harry, clear of his body and of the team
 function step8(K) {
   const { ctx, player } = K;
   const F = { ph: 'wait', t: 0, taps: 0, sn: null, gate: null, a: 0, loops: 0, from: new Vector3(), framed: false, glow: false, won: false, Y0: 0 };
@@ -138,7 +138,7 @@ function step8(K) {
     leave() { F.sn = null; F.gate = null; if (F.ph !== 'done' && F.ph !== 'won') { F.ph = 'wait'; F.taps = 0; } },
     tick(dt) {
       if (!F.sn) return; const T0 = performance.now() / 1000;
-      if (arrive(K, F, null, { pad: { pitch: 0.2, dist: 6.4, side: 0.95 }, phone: { pitch: 0.22, dist: 7.2, side: 0.75 }, to: [0, 1.5] })) K.later(1500, start);
+      if (arrive(K, F, null, { pad: { pitch: 0.22, dist: 6.4, side: -0.55 }, phone: { pitch: 0.24, dist: 7.2, side: -0.5 }, to: [0, 1.5] })) K.later(1500, start);
       if (F.ph !== 'wait' && F.ph !== 'done' && F.framed) { const s = seat(); const st = K.L(0, 0, -3.6); player.pos.x = st.x; player.pos.z = st.z; sitPose(player, s.x, s.y, s.z, K.player.yaw); }
       const p = F.sn.position, wing = F.sn; wing.rotation.z = Math.sin(T0 * 40) * 0.25;
       if (F.ph === 'rise') { F.t += dt / 1.4; p.y += dt * 2.4; if (F.t >= 1) { F.ph = 'circle'; F.loops = 1.0; F.a = 0; K.later(400, () => K.say(T.mount, 2.4)); } }
