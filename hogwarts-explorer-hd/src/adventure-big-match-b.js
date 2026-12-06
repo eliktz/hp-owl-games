@@ -124,7 +124,7 @@ function step4(K) {
     leave() { S.q = null; S.gate = null; S.ball = null; if (S.ph !== 'wait' || !S.fin) S.ph = 'wait'; },
     tick(dt) {
       if (!S.q || ctx.step !== 3) return; const T0 = performance.now() / 1000;
-      if (arrive(K, S, T.s4in, { pad: { pitch: 0.2, dist: 6.0, side: 0.3 }, phone: { pitch: 0.24, dist: 6.8, side: 0.12 }, to: [0, 3] }) && !S.fin) K.later(2600, show);
+      if (arrive(K, S, T.s4in, { pad: { pitch: 0.2, dist: 6.0, side: 0.3 }, phone: { pitch: 0.42, dist: 7.2, side: 0.12 }, to: [0, 3] }   /* (a phone: the hoops low enough to stay clear of the 🤝 button under the tracker) */) && !S.fin) K.later(2600, show);
       const D = 0.85 * S.slow, G = 0.35 * S.slow;
       if (S.ph === 'show') { S.t += dt; if (S.t >= D + G) { S.t = 0; S.k++; } S.lit = S.t >= 0 && S.t < D && S.k < S.seq.length ? S.seq[S.k] : -1; if (S.k >= S.seq.length) { S.ph = 'input'; S.lit = -1; S.idx = 0; K.say(T.yourTurn, 2); } }
       for (let i = 0; i < 3; i++) {
