@@ -143,8 +143,8 @@ function step8(K) {
       const p = F.sn.position, wing = F.sn; wing.rotation.z = Math.sin(T0 * 40) * 0.25;
       if (F.ph === 'rise') { F.t += dt / 1.4; p.y += dt * 2.4; if (F.t >= 1) { F.ph = 'circle'; F.loops = 1.0; F.a = 0; K.later(400, () => K.say(T.mount, 2.4)); } }
       else if (F.ph === 'circle') { const w = (K.lv() === 3 ? 1.6 : 1.2) * (F.glow ? 0.7 : 1); F.a += dt * w; F.loops -= dt * w / (Math.PI * 2); const v = circ(F.a, K.v1); p.lerp(v, Math.min(1, dt * 3)); if (F.loops <= 0) { F.ph = 'go'; F.t = 0; F.from.copy(p); } }
-      else if (F.ph === 'go') { F.t += dt / 1.3; const s = STOPS[Math.min(2, F.taps)], to = K.v1.set(s[0] * K.sp(), K.hy(0, -3.6) + s[1], s[2]); const u = Math.min(1, F.t), e = u * u * (3 - 2 * u); p.lerpVectors(F.from, to, e); if (u >= 1) F.ph = 'stop'; }
-      else if (F.ph === 'stop') { const s = STOPS[Math.min(2, F.taps)]; p.set(s[0] * K.sp() + Math.sin(T0 * 2) * 0.05, K.hy(0, -3.6) + s[1] + Math.sin(T0 * 3) * 0.06, s[2]); F.sn.scale.setScalar(F.glow ? 1.4 + Math.abs(Math.sin(T0 * 3.3)) * 0.3 : 1.15); }
+      else if (F.ph === 'go') { F.t += dt / 1.3; const s = STOPS[Math.min(2, F.taps)], to = K.v1.set(s[0] * (K.phone() ? 0.4 : 1), K.hy(0, -3.6) + s[1], s[2]); const u = Math.min(1, F.t), e = u * u * (3 - 2 * u); p.lerpVectors(F.from, to, e); if (u >= 1) F.ph = 'stop'; }
+      else if (F.ph === 'stop') { const s = STOPS[Math.min(2, F.taps)]; p.set(s[0] * (K.phone() ? 0.4 : 1) + Math.sin(T0 * 2) * 0.05, K.hy(0, -3.6) + s[1] + Math.sin(T0 * 3) * 0.06, s[2]); F.sn.scale.setScalar(F.glow ? 1.4 + Math.abs(Math.sin(T0 * 3.3)) * 0.3 : 1.15); }
       if (F.ph !== 'stop') F.sn.scale.setScalar(1);
     },
     tap(x, y) { if (F.ph !== 'stop' && F.ph !== 'go' && F.ph !== 'circle') return false; const v = snW(); if (!v || K.near(v, x, y) > K.R() * 2.0) return false; tapSnitch(); return true; },

@@ -18,25 +18,26 @@ export const ACCIO = SPELLS;
 
 // ---------------- step 1: the kit bag ----------------
 const SPOT = {
-  gloves: { x: 1.2, y: 0.8, z: -1.35 }, scarf: { x: -2.2, y: 0.3, z: -6.4 }, flask: { x: -2.9, y: 0.25, z: -1.6 }, knees: { x: -5.0, y: 0.25, z: 1.2 },
-  goggles: { x: 7.9, y: 4.45, z: 4.0, high: true },
-  sock: { x: 3.8, y: 0.22, z: -4.0 }, cup: { x: -1.5, y: 0.75, z: -2.9 }, quill: { x: 4.4, y: 0.22, z: 1.6 },
+  // on open floor ahead of Harry's opening stand (0, 3): in view on a phone too, none behind him or the sofa
+  gloves: { x: -0.9, y: 0.5, z: -4.6 }, scarf: { x: 1.3, y: 0.5, z: -4.3 }, flask: { x: 0.3, y: 0.6, z: -6.1 }, knees: { x: -2.3, y: 0.5, z: -5.6 },
+  goggles: { x: 7.9, y: 4.5, z: 4.0, high: true },
+  sock: { x: 2.6, y: 0.5, z: -5.8 }, cup: { x: -2.6, y: 0.5, z: -3.6 }, quill: { x: -0.2, y: 0.5, z: -3.4 },
 };
 const LIST = { 1: ['gloves', 'scarf', 'goggles'], 2: ['gloves', 'scarf', 'flask', 'goggles'], 3: ['gloves', 'scarf', 'flask', 'knees', 'goggles'] };
 const DECOY = { 1: ['sock', 'cup'], 2: ['sock', 'cup', 'quill'], 3: ['sock', 'cup', 'quill'] };
 function step1(K) {
   const { ctx, player } = K;
-  const S = { list: [], ids: [], found: [], q: null, fly: {}, wig: {}, glow: false, wrongs: 0, tw: 3 };
+  const S = { P: {}, list: [], ids: [], found: [], q: null, fly: {}, wig: {}, glow: false, wrongs: 0, tw: 3 };
   const left = () => S.list.filter(id => !S.found.includes(id));
-  const next = () => left().find(id => !SPOT[id].high) || left()[0] || null;
-  const iW = (id, o = new Vector3()) => { const s = SPOT[id], f = S.fly[id]; if (f != null) { const u = Math.min(1, f), p = player.pos; return K.W(s.x + (p.x - s.x) * u, s.y + (1.2 - s.y) * u + Math.sin(u * Math.PI) * 0.6, s.z + (p.z - s.z) * u, o); } return K.W(s.x, s.y, s.z, o); };
+  const next = () => left().find(id => !S.P[id].high) || left()[0] || null;
+  const iW = (id, o = new Vector3()) => { const s = S.P[id] || SPOT[id], f = S.fly[id]; if (f != null) { const u = Math.min(1, f), p = player.pos; return K.W(s.x + (p.x - s.x) * u, s.y + (1.2 - s.y) * u + Math.sin(u * Math.PI) * 0.6, s.z + (p.z - s.z) * u, o); } return K.W(s.x, s.y, s.z, o); };
   const save = () => K.cp({ found: S.found.slice() });
   function got(id) {
     if (S.found.includes(id) || ctx.step !== 0) return;
     S.found.push(id); delete S.fly[id]; save(); ctx.poke(); K.sfx('sparkle'); K.burst(iW(id), 0xffe07a, 14); paint(); kitStrip(S.list, S.found);
     const n = S.found.length; K.toast('🎒', n + ' / ' + S.list.length, 1000);
     if (n >= S.list.length) { K.say(T.s1done, 3.5); K.later(2400, () => { kitStrip(null); K.done(0); }); }
-    else if (left().every(i => SPOT[i].high)) K.say(T.high, 3.5); else K.say(T.kitOk[n % 3], 2.2);
+    else if (left().every(i => S.P[i].high)) K.say(T.high, 3.5); else K.say(T.kitOk[n % 3], 2.2);
   }
   function fetch(id) { if (S.found.includes(id) || S.fly[id] != null) return; S.fly[id] = 0.001; ctx.poke(); K.sfx('whoosh'); }
   function paint() { if (!S.q) return; S.ids.forEach((id, i) => S.q.userData.pose(i, { s: S.found.includes(id) ? 0 : 1 })); }
@@ -49,11 +50,13 @@ function step1(K) {
     line: () => (K.phone() && left().length ? T.kitLine + left().map(id => EMO[id]).join(' ') : null),
     begin(resumed, cp) {
       S.list = (LIST[K.lv()] || LIST[1]).slice(); S.ids = [...S.list, ...(DECOY[K.lv()] || DECOY[1])];
+      const ph = K.phone(), sz = ph ? 1.15 : 0.95; S.sz = sz;   // a phone's narrow lens: the floor things closer together, left of centre (clear of the right button column)
+      for (const id in SPOT) { const q = SPOT[id]; S.P[id] = q.high ? q : { x: ph ? q.x * 0.55 - 0.5 : q.x, y: sz / 2 + 0.02, z: q.z }; }
       S.found = cp && Array.isArray(cp.found) ? cp.found.filter(id => S.list.includes(id)) : []; S.fly = {}; save();
       K.say(resumed && S.found.length ? T.back : T.s1go, 4);
     },
     enter(g) {
-      S.q = cards(S.ids.map((id) => { const s = SPOT[id]; return { x: s.x, y: s.y - 0.08, z: s.z, w: 0.78, h: 0.78, yaw: 0, flat: false, cell: CELL[id] }; }), 'bm-kit', { order: 2 });
+      S.q = cards(S.ids.map((id) => { const s = S.P[id]; return { x: s.x, y: s.y, z: s.z, w: s.high ? 0.8 : S.sz, h: s.high ? 0.8 : S.sz, yaw: 0, flat: false, cell: CELL[id] }; }), 'bm-kit', { order: 2 });
       g.add(S.q); paint(); S.fly = {}; kitStrip(S.list, S.found);
       K.view(0, 3.0, 0, -3.5, { pad: { pitch: 0.34, dist: 4.8, side: 0.3 }, phone: { pitch: 0.4, dist: 5.4, side: 0.12 } });
       K.later(700, () => K.say(T.s1in, 3.5));
@@ -61,26 +64,26 @@ function step1(K) {
     leave() { S.q = null; S.fly = {}; kitStrip(null); },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000;
-      for (const id in S.fly) { S.fly[id] += dt / 1.3; const i = S.ids.indexOf(id), it = S.q.userData.items[i], v = iW(id, K.v1); it.x = v.x; it.y = v.y - K.Y() - 0.08; it.z = v.z; if (S.fly[id] >= 1) got(id); }
+      for (const id in S.fly) { S.fly[id] += dt / 1.3; const i = S.ids.indexOf(id), it = S.q.userData.items[i], v = iW(id, K.v1); it.x = v.x; it.y = v.y - K.Y(); it.z = v.z; if (S.fly[id] >= 1) got(id); }
       S.ids.forEach((id, i) => { if (S.found.includes(id) || S.fly[id] != null) return; const w = S.wig[id] || 0; if (w > 0) S.wig[id] = w - dt; S.q.userData.pose(i, { rz: w > 0 ? Math.sin(T0 * 30) * 0.3 : 0, s: S.glow && id === next() ? 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.35 : 1 }); });
       billboard(K, S.q, S.ids.length);
       if (ctx.step !== 0) return;
-      S.tw -= dt; if (S.tw <= 0) { S.tw = 12; const L = left(); if (L.length) { const v = iW(L[Math.floor(Math.random() * L.length)], K.v1); ctx.burst(v.x, v.y, v.z, 0xfff4d0, 10, 1.2, 0.9, 0.18, -0.3); } }
-      for (const id of left()) { const s = SPOT[id]; if (!s.high && Math.hypot(player.pos.x - s.x, player.pos.z - s.z) < 1.0) got(id); }   // walking onto it picks it up
-      K.spell = left().length && left().every(i => SPOT[i].high) && K.onWheel('accio') ? 'accio' : null;
+      S.tw -= dt; if (S.tw <= 0) { const L = left(); S.tw = 9 / Math.max(1, L.length); S.twi = ((S.twi || 0) + 1) % Math.max(1, L.length); if (L.length) { const v = iW(L[S.twi], K.v1); ctx.burst(v.x, v.y + 0.2, v.z, 0xfff4d0, 8, 0.9, 0.9, 0.16, -0.25); } }   // each thing twinkles softly in turn
+      for (const id of left()) { const s = S.P[id]; if (!s.high && Math.hypot(player.pos.x - s.x, player.pos.z - s.z) < 1.0) got(id); }   // walking onto it picks it up
+      K.spell = left().length && left().every(i => S.P[i].high) && K.onWheel('accio') ? 'accio' : null;
     },
     tap(x, y) {
       const i = K.pick(S.ids.map(id => (S.found.includes(id) || S.fly[id] != null ? null : iW(id))), x, y, K.R() * 1.5);
       if (i < 0) return false; const id = S.ids[i];
       if (!S.list.includes(id)) { S.wig[id] = 0.6; K.sfx('boing'); S.wrongs++; ctx.wrong(T.notList); return true; }
-      if (!SPOT[id].high || tapHigh()) { if (SPOT[id].high) fetch(id); else got(id); } else K.say(T.highHow, 3);
+      if (!S.P[id].high || tapHigh()) { if (S.P[id].high) fetch(id); else got(id); } else K.say(T.highHow, 3);
       return true;
     },
     glow(on) { S.glow = on; },
     goal(out) { const id = next(); return id ? iW(id, out) : null; },
-    next() { const id = next(); if (!id) return false; if (SPOT[id].high) fetch(id); else got(id); return left().length > 1; },
+    next() { const id = next(); if (!id) return false; if (S.P[id].high) fetch(id); else got(id); return left().length > 1; },
     state: () => ({ s1: { list: S.list, ids: S.ids, found: S.found.slice(), wrongs: S.wrongs, built: !!S.q, next: next(), strip: !!document.querySelector('#bmKit.on') } }),
-    dbg: Object.assign(K.dbg, { kitW: (id) => (S.q && !S.found.includes(id) ? iW(id) : null), kit: (id) => SPOT[id] }),
+    dbg: Object.assign(K.dbg, { kitW: (id) => (S.q && !S.found.includes(id) ? iW(id) : null), kit: (id) => S.P[id] }),
   };
 }
 
