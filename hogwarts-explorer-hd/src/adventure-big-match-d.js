@@ -95,8 +95,8 @@ function step7(K) {
 
 // ---------------- step 8: the match ----------------
 const CONF = { gryf: '❤️', slyt: '💚', rave: '💙', huff: '💛' };
-const TEAM8 = (sp) => [{ x: -2.2 * sp, z: 2.6 }, { x: -3.2 * sp, z: 1.4 }, { x: -0.9 * sp, z: 3.4 }];   // the team on the right of the view, the Snitch's stops on the left
-const STOPS = [[1.2, 2.6, -1.4], [0.8, 3.0, -1.0], [1.5, 2.3, -0.8]];   // to the left of Harry, close to the lens: nothing behind but lawn   // ahead of Harry, clear of his body and of the team
+const TEAM8 = (sp) => [{ x: -3.6 * sp, z: 2.0 }, { x: -4.4 * sp, z: 0.6 }, { x: -2.8 * sp, z: 3.4 }];   // the team on the right of the view, the Snitch's stops on the left
+const STOPS = [[1.6, 2.6, -2.0], [1.1, 3.0, -1.6], [1.9, 2.3, -1.3]];   // to the left of Harry, close to the lens: nothing behind but lawn   // ahead of Harry, clear of his body and of the team
 function step8(K) {
   const { ctx, player } = K;
   const F = { ph: 'wait', t: 0, taps: 0, sn: null, gate: null, a: 0, loops: 0, from: new Vector3(), framed: false, glow: false, won: false, Y0: 0 };
@@ -130,7 +130,7 @@ function step8(K) {
     begin(resumed) { F.ph = 'wait'; F.taps = 0; F.won = false; K.say(resumed ? T.back : T.s2go, 3.5); },
     enter(g, gate) {
       F.gate = gate; F.framed = false; const H = house(), sp = K.sp();
-      gate.add(buildProps([...HOOPS(sp).map(h => ({ k: 'hoop', ...h, z: h.z + 2.4 })), { k: 'crate', x: CRATE.x * sp, z: CRATE.z + 0.4 }, { k: 'broom', x: 0, z: -3.6, y: 1.42, ry: Math.PI / 2 }], K.hy, H));
+      gate.add(buildProps([...HOOPS(sp).map(h => ({ k: 'hoop', ...h, x: h.x * 0.7 - 3.0 * sp, z: h.z + 3.0 }))   /* (back and to the right: the Snitch's stops on the left stay in the open) */, { k: 'crate', x: CRATE.x * sp, z: CRATE.z + 0.4 }, { k: 'broom', x: 0, z: -3.6, y: 1.42, ry: Math.PI / 2 }], K.hy, H));
       gate.add(buildTeam(TEAM8(sp).map((t, i) => ({ ...t, yaw: Math.PI, k: i + 1 })), H.col, H.col2, K.hy));
       F.sn = buildSnitch(); F.sn.position.set(CRATE.x * sp, K.hy(CRATE.x * sp, CRATE.z) + 0.5, CRATE.z + 0.4); F.sn.visible = F.ph !== 'wait'; gate.add(F.sn);
       if (F.ph !== 'wait' && F.ph !== 'done') { F.ph = 'wait'; F.taps = 0; }
