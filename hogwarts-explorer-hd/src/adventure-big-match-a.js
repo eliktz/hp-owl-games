@@ -12,6 +12,7 @@ import { house } from './adventure-big-match.js';
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function billboard(K, q, n) { const c = K.ctx.camera.position, g = q.parent; for (let i = 0; i < n; i++) { const it = q.userData.items[i]; const wx = it.x + (g ? g.position.x : 0), wz = it.z + (g ? g.position.z : 0); it.yaw = Math.atan2(c.x - wx, c.z - wz); q.userData.pose(i, {}); } }
+const EMO = { gloves: '🧤', goggles: '🥽', scarf: '🧣', flask: '💧', knees: '🦵' };   // (a phone: the list rides in the tracker line instead of the strip)
 const SPELLS = ['accio', 'leviosa', 'alohomora', 'reparo', 'engorgio', 'reducio', 'glisseo', 'diffindo', 'incendio', 'aguamenti'];
 export const ACCIO = SPELLS;
 
@@ -44,7 +45,8 @@ function step1(K) {
   const tapHigh = () => !K.onWheel('accio') || (K.lv() === 1 && S.glow);
   return {
     room: 'commonroom',
-    cap: () => ({ x: 2.6, z: -6.3, yaw: 0 }),
+    cap: () => ({ x: 1.7, z: -6.0, yaw: 0 }),
+    line: () => (K.phone() && left().length ? T.kitLine + left().map(id => EMO[id]).join(' ') : null),
     begin(resumed, cp) {
       S.list = (LIST[K.lv()] || LIST[1]).slice(); S.ids = [...S.list, ...(DECOY[K.lv()] || DECOY[1])];
       S.found = cp && Array.isArray(cp.found) ? cp.found.filter(id => S.list.includes(id)) : []; S.fly = {}; save();

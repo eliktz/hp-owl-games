@@ -30,7 +30,7 @@ function step5(K) {
   const draw = (hi) => { if (S.face) S.face.userData.redraw((x, w, h) => drawBoard(x, w, h, S.n, hi, S.plus)); };
   function open() { if (S.p || panelKind() === 'bmscore' || S.fin) return; S.p = scorePanel(S.opts, { onPick: pick }); if (S.glow) S.p.glow(S.opts.indexOf(S.ans), true); }
   function countAloud() {
-    if (S.counting) return; S.counting = true; let t = 400;
+    if (S.counting) return; S.counting = true; S.counts = (S.counts || 0) + 1; let t = 400;
     for (let i = 0; i < S.n; i++) { K.later(t, () => { draw(i); K.sfx('tink', 1 + i * 0.2); K.say(String((i + 1) * 10), 1.2); }); t += 1000; }
     if (S.plus) { K.later(t, () => K.say(S.n * 10 + ' ועוד 10', 2)); t += 1600; }
     K.later(t + 600, () => { draw(-1); S.counting = false; });
@@ -63,7 +63,7 @@ function step5(K) {
     line: () => (K.atGate() ? null : T.s2go),
     travel: () => standTo(K),
     next() { if (!K.atGate()) { standTo(K); return true; } if (S.fin) return false; if (!S.p) { open(); return true; } if (S.counting) return true; pick(S.ans, S.opts.indexOf(S.ans)); return !S.fin; },
-    state: () => ({ s5: { won: S.won, rounds: ROUNDS[K.lv()], n: S.n, plus: S.plus, ans: S.ans, opts: S.opts.slice(), panel: panelKind(), counting: S.counting, framed: S.framed, wrongs: S.wrongs, built: !!S.face } }),
+    state: () => ({ s5: { won: S.won, rounds: ROUNDS[K.lv()], n: S.n, plus: S.plus, ans: S.ans, opts: S.opts.slice(), panel: panelKind(), counting: S.counting, counts: S.counts || 0, framed: S.framed, wrongs: S.wrongs, built: !!S.face } }),
     dbg: Object.assign(K.dbg, { score: () => S.p, boardW: () => K.L(0, 1.85, BZ) }),
   };
 }

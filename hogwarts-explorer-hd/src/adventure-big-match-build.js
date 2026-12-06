@@ -3,7 +3,7 @@
 // sleeping Bludgers, three low practice hoops, the scoreboard frame): every step merges ONLY the props it needs into ONE
 // mesh; one 4 x 4 canvas atlas of cards (kit, balls, grass, glow) drawn as a QuadSet; the Snitch one small mesh.
 // Local frame: origin = the gate spot on the ground, +z = the way Harry looks; hy(lx, lz) = the ground height offset there.
-import { Mesh, Group, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, Color, DoubleSide } from 'three';
+import { Sprite, SpriteMaterial, AdditiveBlending, Mesh, Group, BoxGeometry, CylinderGeometry, SphereGeometry, ConeGeometry, TorusGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, Color, DoubleSide } from 'three';
 import { place, paint, merge, quiet, vmesh, quadSet, tex, star } from './adventure-big-treasure-build.js';
 
 export { quadSet, quiet, tex };
@@ -89,9 +89,11 @@ export function boardFace(draw) {
 }
 // the Golden Snitch (and the practice balls use the atlas): ONE mesh, a gold ball with two thin wings
 export function buildSnitch() {
-  const P = [paint(new SphereGeometry(0.11, 10, 7), 0xf0c040)];
-  for (const s of [-1, 1]) P.push(paint(place(new BoxGeometry(0.34, 0.01, 0.13), s * 0.24, 0.03, 0, 0, 0, s * 0.3), 0xf4f0e0));
-  const m = vmesh(P, 'bm-snitch', new MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.5, emissive: 0x3a2800 }));
+  const P = [paint(new SphereGeometry(0.11, 12, 8), 0xf0c040)];   // a 0.22 m gold ball, wings 0.5 m each side
+  for (const s of [-1, 1]) P.push(paint(place(new BoxGeometry(0.5, 0.012, 0.2), s * 0.34, 0.04, 0, 0, 0, s * 0.3), 0xf8f4e8));
+  const m = vmesh(P, 'bm-snitch', new MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.5, emissive: 0x4a3400 }));
+  const t = tex(64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 1, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,240,170,.9)'); g.addColorStop(0.4, 'rgba(255,210,90,.45)'); g.addColorStop(1, 'rgba(255,200,60,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+  const glow = quiet(new Sprite(new SpriteMaterial({ map: t, transparent: true, depthWrite: false, blending: AdditiveBlending })), 'bm-snitch-glow'); glow.scale.setScalar(1.1); m.add(glow); m.userData.glow = glow;
   return m;
 }
 

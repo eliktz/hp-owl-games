@@ -16,7 +16,7 @@ export function bmCss() {
   body.bmPitch #funPrompt{display:none !important}
   #bmKit{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;display:none;gap:6px;padding:6px 8px;border-radius:16px;
     background:rgba(40,24,10,.78);border:2px solid #d8a830;pointer-events:none;direction:rtl;font-family:${FONT}}
-  #bmKit.on{display:flex} body.modalOn #bmKit,body.inSpell #bmKit,body:has(#fcWheel.on) #bmKit{display:none}
+  #bmKit.on{display:flex} @media (max-width:700px){#bmKit.on{display:none}} body.modalOn #bmKit,body.inSpell #bmKit,body:has(#fcWheel.on) #bmKit{display:none}
   #bmKit .bmK{position:relative;width:54px;height:54px;border-radius:12px;background:#fff4dc}
   #bmKit .bmK canvas{width:54px;height:54px;display:block} #bmKit .bmK.got{background:#c8f0b0}
   #bmKit .bmK.got::after{content:'✔';position:absolute;right:-4px;top:-8px;font-size:22px;color:#2e8a2a;text-shadow:0 0 3px #fff}
@@ -87,7 +87,8 @@ export function drawBoard(x, w, h, n = 0, hi = -1, plus = false) {
     x.strokeStyle = '#e8c040'; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
     if (plus && i === n) { x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(r) + 'px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+10', cx, cy); continue; }
     x.fillStyle = i <= hi ? '#ff5a4a' : '#c8282a'; x.beginPath(); x.arc(cx, cy, r * 0.62, 0, 7); x.fill();
-    if (i <= hi) { x.fillStyle = '#fff'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String((i + 1) * 10), cx, cy + r + 30); }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(r * 0.55) + 'px sans-serif'; x.fillText('10', cx, cy);   // every goal is 10
+    if (i <= hi) { x.fillStyle = '#ffe07a'; x.font = 'bold 34px sans-serif'; x.fillText(String((i + 1) * 10), cx, cy + r + 32); }
   }
 }
 // ---- the book card and the keepsake ----
