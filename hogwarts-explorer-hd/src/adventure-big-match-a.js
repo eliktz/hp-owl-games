@@ -51,7 +51,7 @@ function step1(K) {
       K.say(resumed && S.found.length ? T.back : T.s1go, 4);
     },
     enter(g) {
-      S.q = cards(S.ids.map((id) => { const s = SPOT[id]; return { x: s.x, y: s.y - 0.2, z: s.z, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: CELL[id] }; }), 'bm-kit', { order: 2 });
+      S.q = cards(S.ids.map((id) => { const s = SPOT[id]; return { x: s.x, y: s.y - 0.08, z: s.z, w: 0.78, h: 0.78, yaw: 0, flat: false, cell: CELL[id] }; }), 'bm-kit', { order: 2 });
       g.add(S.q); paint(); S.fly = {}; kitStrip(S.list, S.found);
       K.view(0, 3.0, 0, -3.5, { pad: { pitch: 0.34, dist: 4.8, side: 0.3 }, phone: { pitch: 0.4, dist: 5.4, side: 0.12 } });
       K.later(700, () => K.say(T.s1in, 3.5));
@@ -59,7 +59,7 @@ function step1(K) {
     leave() { S.q = null; S.fly = {}; kitStrip(null); },
     tick(dt) {
       if (!S.q) return; const T0 = performance.now() / 1000;
-      for (const id in S.fly) { S.fly[id] += dt / 1.3; const i = S.ids.indexOf(id), it = S.q.userData.items[i], v = iW(id, K.v1); it.x = v.x; it.y = v.y - K.Y() - 0.2; it.z = v.z; if (S.fly[id] >= 1) got(id); }
+      for (const id in S.fly) { S.fly[id] += dt / 1.3; const i = S.ids.indexOf(id), it = S.q.userData.items[i], v = iW(id, K.v1); it.x = v.x; it.y = v.y - K.Y() - 0.08; it.z = v.z; if (S.fly[id] >= 1) got(id); }
       S.ids.forEach((id, i) => { if (S.found.includes(id) || S.fly[id] != null) return; const w = S.wig[id] || 0; if (w > 0) S.wig[id] = w - dt; S.q.userData.pose(i, { rz: w > 0 ? Math.sin(T0 * 30) * 0.3 : 0, s: S.glow && id === next() ? 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.35 : 1 }); });
       billboard(K, S.q, S.ids.length);
       if (ctx.step !== 0) return;
@@ -111,7 +111,8 @@ function step2(K) {
     room: 'out',
     cap: () => ({ x: 1.7, z: -1.5 }),
     begin(resumed, cp) {
-      S.rings = cp && Array.isArray(cp.rings) && cp.rings.length === NB[K.lv()] ? cp.rings.slice() : shuffle([...Array(NB[K.lv()] || 3).keys()].map(k => k + 1));
+      S.rings = cp && Array.isArray(cp.rings) && cp.rings.length === NB[K.lv()] ? cp.rings.slice() : null;
+      while (!S.rings || S.rings.every((r, i) => r === i + 1)) S.rings = shuffle([...Array(NB[K.lv()] || 3).keys()].map(k => k + 1));   // never already in order
       S.placed = cp && Array.isArray(cp.placed) ? cp.placed.filter(r => S.rings.includes(r)) : []; S.fin = false; S.p = null; save();
       K.say(resumed ? T.back : T.s2go, 3.5);
     },
@@ -119,7 +120,7 @@ function step2(K) {
     leave() { if (panelKind() === 'bmbroom') closePanel(); S.p = null; S.gate = null; S.mesh = null; },
     tick(dt) {
       if (!S.gate || ctx.step !== 1) return;
-      if (!S.framed && K.atGate()) { S.framed = true; K.frame({ pad: { pitch: 0.32, dist: 4.6, side: 0.3 }, phone: { pitch: 0.4, dist: 5.2, side: 0.12 } }); K.say(T.s2in, 3); K.later(3200, () => K.say(T.s2order, 3)); }
+      if (!S.framed && K.atGate()) { S.framed = true; K.frame({ pad: { pitch: 0.2, dist: 6.0, side: 0.3 }, phone: { pitch: 0.26, dist: 6.8, side: 0.12 } }); K.say(T.s2in, 3); K.later(3200, () => K.say(T.s2order, 3)); }
       if (S.framed && !S.p && !S.fin) { S.openT += dt; if (S.openT > 1.2) open(); } else S.openT = 0;
       if (S.framed && !K.atGate(16)) { S.framed = false; if (panelKind() === 'bmbroom') closePanel(); S.p = null; }
     },

@@ -55,7 +55,7 @@ function step5(K) {
     leave() { if (panelKind() === 'bmscore') closePanel(); S.p = null; S.face = null; S.gate = null; S.counting = false; },
     tick(dt) {
       if (!S.face || ctx.step !== 4) return;
-      if (arrive(K, S, null, { pad: { pitch: 0.12, dist: 4.4, side: 0.25 }, phone: { pitch: 0.1, dist: 5.0, side: 0.1 }, at: [0, -2.4], to: [0, BZ] })) { K.say(T.s5in, 3.5); if (S.plus) K.later(3600, () => K.say(T.s5plus, 2.5)); }
+      if (arrive(K, S, null, { pad: { pitch: 0.08, dist: 5.4, side: 0.25 }, phone: { pitch: 0.08, dist: 6.2, side: 0.1 }, at: [0, -2.4], to: [0, BZ] })) { K.say(T.s5in, 3.5); if (S.plus) K.later(3600, () => K.say(T.s5plus, 2.5)); }
       if (S.framed && !S.p && !S.fin && !S.counting) { S.openT += dt; if (S.openT > 1.4) open(); } else S.openT = 0;
     },
     glow(on) { S.glow = on; if (S.p) S.p.glow(S.opts.indexOf(S.ans), on); },
@@ -98,7 +98,7 @@ function step6(K) {
     leave() { S.q = null; S.gate = null; S.fly = {}; },
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const T0 = performance.now() / 1000;
-      arrive(K, S, T.s6in, { pad: { pitch: 0.12, dist: 4.4, side: 0.28 }, phone: { pitch: 0.12, dist: 5.0, side: 0.1 }, to: [0, 2.4] });
+      arrive(K, S, T.s6in, { pad: { pitch: 0.08, dist: 5.6, side: 0.3 }, phone: { pitch: 0.1, dist: 6.4, side: 0.12 }, to: [0, 2.4] });
       const w = (SPEED[K.lv()] || 0.3) * (S.glow ? 0.5 : 1);
       for (const i of left()) { S.a[i] += dt * w * (i % 2 ? -1 : 1); const v = loc(i, K.v1), it = S.q.userData.items[i]; it.x = v.x; it.y = v.y; it.z = v.z; S.q.userData.pose(i, { s: S.glow ? 1.15 + Math.abs(Math.sin(T0 * 3.3)) * 0.35 : 1, rz: Math.sin(T0 * 9 + i) * 0.12 }); }
       for (const i in S.fly) { S.fly[i] += dt / 0.6; S.q.userData.pose(+i, { s: Math.max(0, 1.6 * (1 - S.fly[i])) }); if (S.fly[i] >= 1) delete S.fly[i]; }
