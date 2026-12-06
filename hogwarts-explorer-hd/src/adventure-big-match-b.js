@@ -44,8 +44,8 @@ function step3(K) {
       S.gate = gate; S.framed = false; const sp = K.sp();
       gate.add(buildProps([{ k: 'arch', x: 0, z: 4.6 }, { k: 'crate', x: CRATE.x * sp, z: CRATE.z }, { k: 'rack', x: 2.6 * sp, z: 3.4, up: [1, 2, 3] }], K.hy, house()));
       const items = [];
-      for (let i = 0; i < S.n; i++) { const [x, z] = spot(i); items.push({ x, y: K.hy(x, z) + 0.17, z, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: i ? CELL.ball : CELL.red }); }
-      for (let i = 0; i < S.n; i++) { const [x, z] = spot(i); items.push({ x, y: K.hy(x, z) + 0.2, z: z - 0.22, w: 0.8, h: 0.42, yaw: 0, flat: false, cell: CELL.grass }); }
+      for (let i = 0; i < S.n; i++) { const [x, z] = spot(i); items.push({ x, y: K.hy(x, z) + 0.24, z, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: i ? CELL.ball : CELL.red }); }
+      for (let i = 0; i < S.n; i++) { const [x, z] = spot(i); items.push({ x, y: K.hy(x, z) + 0.17, z: z - 0.24, w: 0.9, h: 0.36, yaw: 0, flat: false, cell: CELL.grass }); }
       items.push({ x: CRATE.x * sp + 0.2, y: K.hy(CRATE.x * sp, CRATE.z) + 1.05, z: CRATE.z, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: CELL.zzz });
       S.q = cards(items, 'bm-balls', { order: 2 }); gate.add(S.q);
       for (const i of S.got) S.q.userData.pose(i, { s: 0 });
@@ -90,7 +90,7 @@ function step3(K) {
 
 // ---------------- step 4: the hoops ----------------
 const LEN = { 1: 2, 2: 3, 3: 4 }, ROUNDS = { 1: 2, 2: 2, 3: 3 };
-export const HOOPS = (sp) => [{ x: 1.9 * sp, z: 3.4, h: 2.2 }, { x: 0, z: 3.9, h: 2.6 }, { x: -1.9 * sp, z: 3.4, h: 2.2 }];
+export const HOOPS = (sp) => [{ x: 2.0 * sp, z: 3.4, h: 2.0 }, { x: 0, z: 3.9, h: 2.6 }, { x: -2.0 * sp, z: 3.4, h: 2.3 }];
 function step4(K) {
   const { ctx } = K;
   const S = { won: 0, seq: [], idx: 0, ph: 'wait', t: 0, k: 0, slow: 1, lit: -1, blink: {}, q: null, gate: null, ball: null, framed: false, glow: false, wrongs: 0, goals: 0, fin: false };
@@ -116,8 +116,8 @@ function step4(K) {
     begin(resumed, cp) { S.won = cp && Number.isInteger(cp.won) ? cp.won : 0; S.fin = false; S.ph = 'wait'; newRow(); save(); K.say(resumed && S.won ? T.back : T.s2go, 3.5); },
     enter(g, gate) {
       S.gate = gate; S.framed = false; const sp = K.sp();
-      gate.add(buildProps([{ k: 'arch', x: 0, z: 6.2 }, ...H().map(h => ({ k: 'hoop', ...h })), { k: 'crate', x: CRATE.x * sp - 0.6, z: CRATE.z - 0.4 }], K.hy, house()));
-      const items = H().map(h => ({ x: h.x, y: K.hy(h.x, h.z) + h.h - 0.62, z: h.z - 0.04, w: 1.24, h: 1.24, yaw: 0, flat: false, cell: CELL.ring }));
+      gate.add(buildProps([...H().map(h => ({ k: 'hoop', ...h })), { k: 'crate', x: CRATE.x * sp - 0.6, z: CRATE.z - 0.4 }], K.hy, house()));
+      const items = H().map(h => ({ x: h.x, y: K.hy(h.x, h.z) + h.h - 0.78, z: h.z - 0.1, w: 1.56, h: 1.56, yaw: 0, flat: false, cell: CELL.ring }));
       items.push({ x: 0, y: -50, z: 0, w: 0.34, h: 0.34, yaw: 0, flat: false, cell: CELL.red });
       S.q = cards(items, 'bm-hoops', { depthWrite: false, order: 3 }); gate.add(S.q); for (let i = 0; i < 3; i++) S.q.userData.pose(i, { s: 0 });
     },

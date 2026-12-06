@@ -65,15 +65,15 @@ export function buildProps(list, hy, house) {
       (p.down || []).forEach((r, i) => { for (const g of broomParts(-0.7 + i * 0.12, 0.04, 0.5 + i * 0.22, BROOM_LEN(r), 0.3 * (i % 2 ? 1 : -1), 0, r)) { R(g); place(g, x, hy(x, z), z); P.push(g); } });
     } else if (p.k === 'crate') {
       add(R(place(new BoxGeometry(1.2, 0.08, 0.7), 0, 0.04, 0)), WOOD, x, z);
-      for (const sz of [-0.33, 0.33]) add(R(place(new BoxGeometry(1.2, 0.5, 0.06), 0, 0.29, sz)), WOOD, x, z);
-      for (const sx of [-0.57, 0.57]) add(R(place(new BoxGeometry(0.06, 0.5, 0.7), sx, 0.29, 0)), WOOD, x, z);
-      add(R(place(new BoxGeometry(1.2, 0.06, 0.7), 0, 0.62, -0.62, -1.2, 0, 0)), WOOD, x, z);   // the open lid
-      for (const sx of [-0.3, 0.3]) { add(R(place(new SphereGeometry(0.2, 9, 6), sx, 0.36, 0)), 0x1c1c22, x, z); add(R(place(new BoxGeometry(0.05, 0.05, 0.72), sx, 0.5, 0)), 0x6a4a2a, x, z); }
+      for (const sz of [-0.33, 0.33]) add(R(place(new BoxGeometry(1.2, 0.3, 0.06), 0, 0.19, sz)), WOOD, x, z);
+      for (const sx of [-0.57, 0.57]) add(R(place(new BoxGeometry(0.06, 0.3, 0.7), sx, 0.19, 0)), WOOD, x, z);
+      add(R(place(new BoxGeometry(1.2, 0.06, 0.7), 0, 0.5, 0.62, 1.2, 0, 0)), WOOD, x, z);   // the open lid (behind the crate, seen from Harry)
+      for (const sx of [-0.3, 0.3]) { add(R(place(new SphereGeometry(0.2, 9, 6), sx, 0.38, 0)), 0x1c1c22, x, z); add(R(place(new BoxGeometry(0.05, 0.05, 0.72), sx, 0.57, 0)), 0x8a5a2a, x, z); }
       add(R(place(new BoxGeometry(0.16, 0.1, 0.16), 0.0, 0.4, 0.1)), GOLD, x, z);   // the Snitch's little box
     } else if (p.k === 'hoop') {
       const h = p.h || 2.5;
-      add(R(place(new CylinderGeometry(0.05, 0.07, h - 0.45, 6), 0, (h - 0.45) / 2, 0)), GOLD, x, z);
-      add(R(place(new TorusGeometry(0.45, 0.05, 4, 16), 0, h, 0)), GOLD, x, z);
+      add(R(place(new CylinderGeometry(0.08, 0.11, h - 0.55, 7), 0, (h - 0.55) / 2, 0)), GOLD, x, z);
+      add(R(place(new TorusGeometry(0.55, 0.08, 6, 20), 0, h, 0)), GOLD, x, z);
     } else if (p.k === 'board') {
       for (const sx of [-1.15, 1.15]) add(R(place(new BoxGeometry(0.14, 2.6, 0.14), sx, 1.3, -0.05)), WOOD, x, z);
       add(R(place(new BoxGeometry(2.5, 1.5, 0.08), 0, 1.85, -0.08)), DARK, x, z);
@@ -128,7 +128,7 @@ function cell(x, i, s) {
   else if (i === CELL.ball) { x.beginPath(); x.arc(c, c, s * 0.28, 0, 7); x.fillStyle = '#9a6a3a'; x.fill(); x.strokeStyle = '#4a2a10'; x.lineWidth = 5; x.stroke(); x.beginPath(); x.moveTo(c - s * 0.2, c); x.lineTo(c + s * 0.2, c); x.stroke(); }
   else if (i === CELL.grass) { x.strokeStyle = '#3a7a2a'; x.lineCap = 'round'; for (let k = 0; k < 13; k++) { const bx = s * 0.12 + k * s * 0.06; x.lineWidth = 7; x.beginPath(); x.moveTo(bx, s); x.quadraticCurveTo(bx + 4, s * 0.6, bx + (k % 2 ? 12 : -10), s * (0.18 + (k % 3) * 0.1)); x.stroke(); } }
   else if (i === CELL.gold || i === CELL.wings) { for (const d of [-1, 1]) { x.beginPath(); x.ellipse(c + d * s * 0.26, c - s * 0.06, s * 0.22, s * 0.1, d * -0.4, 0, 7); x.fillStyle = i === CELL.gold ? 'rgba(250,240,210,.95)' : '#fff'; x.fill(); x.strokeStyle = '#a08040'; x.lineWidth = 3; x.stroke(); } x.beginPath(); x.arc(c, c, s * 0.15, 0, 7); x.fillStyle = '#f0c040'; x.fill(); x.strokeStyle = '#8a6a1a'; x.stroke(); }
-  else if (i === CELL.ring) { x.strokeStyle = 'rgba(255,230,120,.95)'; x.lineWidth = 12; x.shadowColor = '#fff2b0'; x.shadowBlur = 16; x.beginPath(); x.arc(c, c, s * 0.38, 0, 7); x.stroke(); }
+  else if (i === CELL.ring) { const g = x.createRadialGradient(c, c, 2, c, c, s * 0.36); g.addColorStop(0, 'rgba(255,250,210,.75)'); g.addColorStop(1, 'rgba(255,220,90,.35)'); x.fillStyle = g; x.beginPath(); x.arc(c, c, s * 0.36, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,244,170,1)'; x.lineWidth = 16; x.shadowColor = '#fff2b0'; x.shadowBlur = 18; x.beginPath(); x.arc(c, c, s * 0.38, 0, 7); x.stroke(); }
   else if (i === CELL.zzz) { x.fillStyle = '#e8f0ff'; x.strokeStyle = '#2a3a6a'; x.lineWidth = 5; x.font = 'bold 44px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText('z', c - 24, c + 22); x.fillText('z', c - 24, c + 22); x.font = 'bold 62px sans-serif'; x.strokeText('Z', c + 16, c - 12); x.fillText('Z', c + 16, c - 12); }
   else if (i === CELL.spark) star(x, c, c, s * 0.4, 'rgba(255,240,160,.95)', 4);
 }

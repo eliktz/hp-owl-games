@@ -67,7 +67,7 @@ function step7(K) {
       gate.add(buildProps([{ k: 'arch', x: 0, z: 5.6 }], K.hy, H));
       S.figs = S.order.map((r, j) => { const f = buildFigure(H.col, H.col2, j + 1, { name: 'bm-mate' + j }); f.position.set(slot(j), K.hy(slot(j), 1.7), 1.7); f.rotation.y = Math.PI; gate.add(f); return f; });
       const L3 = K.lv() === 3, texts = S.order.map(r => (L3 ? ROLES[r][2] : ROLES[r][1]));
-      S.q = quadSet(S.order.map((r, j) => ({ x: slot(j), y: K.hy(slot(j), 1.7) + 2.15, z: 1.7, w: L3 ? 1.3 : 1.0, h: L3 ? 0.65 : 0.5, yaw: Math.PI, flat: false, cell: j })), labels(texts), 1, 4, 'bm-roles', { order: 2 });
+      S.q = quadSet(S.order.map((r, j) => ({ x: slot(j), y: K.hy(slot(j), 1.7) + 2.15, z: 1.7, w: L3 ? 1.5 : 1.3, h: L3 ? 0.75 : 0.65, yaw: Math.PI, flat: false, cell: j })), labels(texts), 1, 4, 'bm-roles', { order: 2 });
       gate.add(S.q);
     },
     leave() { if (panelKind() === 'bmteam') closePanel(); S.p = null; S.figs = []; S.q = null; S.gate = null; },
@@ -91,7 +91,7 @@ function step7(K) {
 
 // ---------------- step 8: the match ----------------
 const CONF = { gryf: '❤️', slyt: '💚', rave: '💙', huff: '💛' };
-const STOPS = [[0.85, 2.55, -2.3], [-0.8, 2.35, -2.1], [0.75, 3.0, -1.9]];
+const STOPS = [[1.3, 2.5, -1.0], [-1.2, 2.3, -0.6], [1.1, 2.9, -0.4]];   // ahead of Harry, clear of his body and of the team
 function step8(K) {
   const { ctx, player } = K;
   const F = { ph: 'wait', t: 0, taps: 0, sn: null, gate: null, a: 0, loops: 0, from: new Vector3(), framed: false, glow: false, won: false, Y0: 0 };
@@ -100,7 +100,7 @@ function step8(K) {
   const circ = (a, o) => o.set(Math.cos(a) * 2.4 * K.sp(), K.hy(0, 1.2) + 3.0 + Math.sin(a * 2) * 0.5, 1.2 + Math.sin(a) * 1.4);
   function start() {
     if (F.ph !== 'wait') return; F.ph = 'gather'; K.whistle(); K.say(T.s8in, 3); K.cheer = 2.5;
-    const H = house(), team = [{ x: 2.6, z: 1.0 }, { x: -2.6 * K.sp(), z: 1.4 }, { x: -1.6 * K.sp(), z: 2.6 }];
+    const H = house(), team = [{ x: 3.2, z: 2.2 }, { x: -2.6 * K.sp(), z: 1.4 }, { x: -1.6 * K.sp(), z: 2.6 }];
     T.cheer.forEach((c, i) => K.later(600 + i * 500, () => K.bubble(K.L(team[i].x, 2.2, team[i].z), c, 2.2, 'bm-cheer' + i)));
     void H;
     K.later(2600, () => { K.say(T.door, 3); K.sfx('pop'); F.ph = 'rise'; F.t = 0; F.sn.visible = true; });
@@ -114,26 +114,26 @@ function step8(K) {
   function win() {
     F.ph = 'won'; K.sfx('tada'); const k = houseKey() || 'gryf';
     try { window.HPFun.confetti([CONF[k] || '❤️', '🏆', '✨', '🧹'], 30); } catch { /* ok */ }
-    T.cheer.forEach((c, i) => K.later(500 + i * 650, () => K.bubble(K.L([2.6, -2.6, -1.6][i] * (i ? K.sp() : 1), 2.2, [1.0, 1.4, 2.6][i]), c, 2.4, 'bm-cheer' + i)));
+    T.cheer.forEach((c, i) => K.later(500 + i * 650, () => K.bubble(K.L([3.2, -2.6, -1.6][i] * (i ? K.sp() : 1), 2.2, [2.2, 1.4, 2.6][i]), c, 2.4, 'bm-cheer' + i)));
     K.cheer = 4; K.later(2600, () => K.say(T.captain, 3.5)); K.later(5600, () => K.say(T.thanks, 3)); K.later(6800, () => K.toast('🏆', T.keep, 1800));
     K.later(8200, () => { F.won = true; land(); K.done(7); });
   }
   function land() { F.ph = 'done'; try { const s = K.L(0.3, 0, -3.2); player.teleport(s.x, s.z); player.model.position.copy(player.pos); } catch { /* ok */ } }
   return {
     room: 'out',
-    cap: () => ({ x: 1.6, z: -0.6 }),
+    cap: () => ({ x: 2.6, z: 0.4 }),
     begin(resumed) { F.ph = 'wait'; F.taps = 0; F.won = false; K.say(resumed ? T.back : T.s2go, 3.5); },
     enter(g, gate) {
       F.gate = gate; F.framed = false; const H = house(), sp = K.sp();
-      gate.add(buildProps([{ k: 'arch', x: 0, z: 8.8 }, ...HOOPS(sp).map(h => ({ k: 'hoop', ...h, z: h.z + 2.4 })), { k: 'crate', x: CRATE.x * sp, z: CRATE.z + 0.4 }, { k: 'broom', x: 0, z: -3.6, y: 1.42, ry: Math.PI / 2 }], K.hy, H));
-      gate.add(buildTeam([{ x: 2.6, z: 1.0, yaw: Math.PI, k: 1 }, { x: -2.6 * sp, z: 1.4, yaw: Math.PI, k: 2 }, { x: -1.6 * sp, z: 2.6, yaw: Math.PI, k: 3 }], H.col, H.col2, K.hy));
+      gate.add(buildProps([...HOOPS(sp).map(h => ({ k: 'hoop', ...h, z: h.z + 2.4 })), { k: 'crate', x: CRATE.x * sp, z: CRATE.z + 0.4 }, { k: 'broom', x: 0, z: -3.6, y: 1.42, ry: Math.PI / 2 }], K.hy, H));
+      gate.add(buildTeam([{ x: 3.2, z: 2.2, yaw: Math.PI, k: 1 }, { x: -2.6 * sp, z: 1.4, yaw: Math.PI, k: 2 }, { x: -1.6 * sp, z: 2.6, yaw: Math.PI, k: 3 }], H.col, H.col2, K.hy));
       F.sn = buildSnitch(); F.sn.position.set(CRATE.x * sp, K.hy(CRATE.x * sp, CRATE.z) + 0.5, CRATE.z + 0.4); F.sn.visible = F.ph !== 'wait'; gate.add(F.sn);
       if (F.ph !== 'wait' && F.ph !== 'done') { F.ph = 'wait'; F.taps = 0; }
     },
     leave() { F.sn = null; F.gate = null; if (F.ph !== 'done' && F.ph !== 'won') { F.ph = 'wait'; F.taps = 0; } },
     tick(dt) {
       if (!F.sn) return; const T0 = performance.now() / 1000;
-      if (arrive(K, F, null, { pad: { pitch: 0.12, dist: 6.0, side: 0.55 }, phone: { pitch: 0.14, dist: 6.8, side: 0.35 }, to: [0, 1.5] })) K.later(1500, start);
+      if (arrive(K, F, null, { pad: { pitch: 0.24, dist: 6.2, side: 0.55 }, phone: { pitch: 0.26, dist: 7.0, side: 0.35 }, to: [0, 1.5] })) K.later(1500, start);
       if (F.ph !== 'wait' && F.ph !== 'done' && F.framed) { const s = seat(); const st = K.L(0, 0, -3.6); player.pos.x = st.x; player.pos.z = st.z; sitPose(player, s.x, s.y, s.z, K.player.yaw); }
       const p = F.sn.position, wing = F.sn; wing.rotation.z = Math.sin(T0 * 40) * 0.25;
       if (F.ph === 'rise') { F.t += dt / 1.4; p.y += dt * 2.4; if (F.t >= 1) { F.ph = 'circle'; F.loops = 1.0; F.a = 0; K.later(400, () => K.say(T.mount, 2.4)); } }

@@ -91,7 +91,7 @@ function step6(K) {
     begin(resumed, cp) { S.n = NG[K.lv()] || 3; S.got = cp && Array.isArray(cp.got) ? cp.got.filter(i => i < S.n) : []; S.a = [...Array(S.n)].map((_, i) => i * 1.9); S.fly = {}; S.fin = false; save(); K.say(resumed && S.got.length ? T.back : T.s2go, 3.5); },
     enter(g, gate) {
       S.gate = gate; S.framed = false;
-      gate.add(buildProps([{ k: 'arch', x: 0, z: 6.4 }, ...HOOPS(K.sp()).map(h => ({ k: 'hoop', ...h, z: h.z + 0.6 }))], K.hy, house()));
+      gate.add(buildProps([...HOOPS(K.sp()).map(h => ({ k: 'hoop', ...h, z: h.z + 0.6 }))], K.hy, house()));
       S.q = cards([...Array(S.n).keys()].map(i => { const v = loc(i); return { x: v.x, y: v.y, z: v.z, w: 0.46, h: 0.3, yaw: 0, flat: false, cell: CELL.gold }; }), 'bm-golds', { order: 2 });
       gate.add(S.q); for (const i of S.got) S.q.userData.pose(i, { s: 0 });
     },
