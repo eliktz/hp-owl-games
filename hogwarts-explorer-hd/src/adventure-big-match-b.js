@@ -69,8 +69,8 @@ function step3(K) {
     },
     tap(x, y) {
       if (!S.framed && !K.atGate()) return false;
-      const i = K.pick([...Array(S.n).keys()].map(k => (S.got.includes(k) || S.fly[k] != null ? null : bW(k))), x, y, K.R() * 1.6);
-      if (i >= 0) {
+      const i = K.pick([...Array(S.n).keys()].map(k => (S.got.includes(k) || S.fly[k] != null ? null : bW(k))), x, y, K.R() * 1.6), dc = K.near(crW(), x, y);
+      if (i >= 0 && K.near(bW(i), x, y) <= dc) {   // (the nearer of a ball and the crate wins)
         S.taps[i] = (S.taps[i] || 0) + 1;
         if (!K.onWheel('accio') || S.taps[i] >= 3) fetch(i); else K.say(S.taps[i] === 1 ? T.far : T.tapAgain, 2.6);
         return true;
