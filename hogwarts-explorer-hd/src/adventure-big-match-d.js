@@ -106,7 +106,7 @@ function step8(K) {
   function start() {
     if (F.ph !== 'wait') return; F.ph = 'gather'; K.whistle(); K.say(T.s8in, 3); K.cheer = 2.5;
     const H = house(), team = TEAM8(K.sp());
-    T.cheer.forEach((c, i) => K.later(600 + i * 500, () => K.bubble(K.L(team[i].x, 2.2, team[i].z), c, 2.2, 'bm-cheer' + i)));
+    T.cheer.forEach((c, i) => (K.phone() && i !== 1) || K.later(600 + i * 500, () => K.bubble(K.L(team[i].x, 2.2, team[i].z), c, 2.2, 'bm-cheer' + i)));
     void H;
     K.later(2600, () => { K.say(T.door, 3); K.sfx('pop'); F.ph = 'rise'; F.t = 0; F.sn.visible = true; });
   }
@@ -119,7 +119,7 @@ function step8(K) {
   function win() {
     F.ph = 'won'; K.sfx('tada'); const k = houseKey() || 'gryf';
     try { window.HPFun.confetti([CONF[k] || '❤️', '🏆', '✨', '🧹'], 30); } catch { /* ok */ }
-    T.cheer.forEach((c, i) => K.later(500 + i * 650, () => { const t = TEAM8(K.sp())[i]; K.bubble(K.L(t.x, 2.2, t.z), c, 2.4, 'bm-cheer' + i); }));
+    T.cheer.forEach((c, i) => (K.phone() && i !== 1) || K.later(500 + i * 650, () => { const t = TEAM8(K.sp())[i]; K.bubble(K.L(t.x, 2.2, t.z), c, 2.4, 'bm-cheer' + i); }));
     K.cheer = 4; K.later(2600, () => K.say(T.captain, 3.5)); K.later(5600, () => K.say(T.thanks, 3)); K.later(6800, () => K.toast('🏆', T.keep, 1800));
     K.later(8200, () => { F.won = true; land(); K.done(7); });
   }
