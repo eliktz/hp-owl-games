@@ -51,7 +51,7 @@ function step1(K) {
     begin(resumed, cp) {
       S.list = (LIST[K.lv()] || LIST[1]).slice(); S.ids = [...S.list, ...(DECOY[K.lv()] || DECOY[1])];
       const ph = K.phone(), sz = ph ? 1.15 : 0.95; S.sz = sz;   // a phone's narrow lens: the floor things closer together, left of centre (clear of the right button column)
-      for (const id in SPOT) { const q = SPOT[id]; S.P[id] = q.high ? q : { x: ph ? q.x * 0.55 - 0.5 : q.x, y: sz / 2 + 0.02, z: q.z }; }
+      for (const id in SPOT) { const q = SPOT[id]; S.P[id] = q.high ? q : { x: ph ? q.x * 0.46 - 1.25 : q.x, y: sz / 2 + 0.02, z: q.z }; }
       S.found = cp && Array.isArray(cp.found) ? cp.found.filter(id => S.list.includes(id)) : []; S.fly = {}; save();
       K.say(resumed && S.found.length ? T.back : T.s1go, 4);
     },
