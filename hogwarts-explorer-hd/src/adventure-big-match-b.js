@@ -22,7 +22,7 @@ const NB = { 1: 1, 2: 2, 3: 3 };
 function step3(K) {
   const { ctx, player } = K;
   const S = { n: 1, got: [], q: null, gate: null, fly: {}, taps: {}, framed: false, glow: false, wrongs: 0, tw: 3, sleeps: 0 };
-  const spot = (i) => { const s = K.sp(); return [[1.7 * s, 2.4], [-1.9 * s, 2.9], [0.5 * s, 3.7]][i]; };
+  const spot = (i) => { const s = K.sp(); return [[1.7 * s, 2.4], [-0.3 * s, 4.1], [2.7 * s, 3.8]][i]   /* (well apart from the crate on screen) */; };
   const crW = (o = new Vector3()) => K.L(CRATE.x * K.sp(), 0.5, CRATE.z, o);
   const save = () => K.cp({ got: S.got.slice() });
   const left = () => [...Array(S.n).keys()].filter(i => !S.got.includes(i));
