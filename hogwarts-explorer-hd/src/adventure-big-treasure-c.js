@@ -76,7 +76,8 @@ function step7(K) {
     begin(resumed, cp) {
       const lv = K.lv(); S.N = { 1: 4, 2: 6, 3: 8 }[lv] || 4; S.R = lv === 1 ? 1 : 2;
       const all = []; for (let t = 0; t < 4; t++) for (let e = 0; e < 2; e++) all.push({ t, e });
-      if (S.N === 4) S.gobs = [0, 1, 2, 3].map(t => ({ t, e: TABLES[t].row === 'win' ? 0 : 1 }));   // (6 Dec) level 1: each goblet at its table's outer end, so "by the window" / "by the door" reads at a glance on the map else { const pick = shuffle(all.slice()).slice(0, S.N); for (let t = 0; t < 4; t++) if (!pick.some(g => g.t === t)) pick[pick.findIndex((g, i) => pick.filter(h => h.t === g.t).length > 1)] = { t, e: 0 }; S.gobs = pick; }
+      // (6 Dec) level 1: each goblet at its table's outer end, so "by the window" / "by the door" reads at a glance on the map
+      if (S.N === 4) S.gobs = [0, 1, 2, 3].map(t => ({ t, e: TABLES[t].row === 'win' ? 0 : 1 })); else { const pick = shuffle(all.slice()).slice(0, S.N); for (let t = 0; t < 4; t++) if (!pick.some(g => g.t === t)) pick[pick.findIndex((g, i) => pick.filter(h => h.t === g.t).length > 1)] = { t, e: 0 }; S.gobs = pick; }
       S.won = cp && Number.isInteger(cp.won) ? Math.min(cp.won, S.R - 1) : 0; S.out = []; S.busy = false; S.bt = 0; S.at = -1; S.atT = 0; S.anims = []; S.t = 0; newRound();
       K.say(resumed && S.won ? T.round2 : T.s7go, 3.5);
     },
