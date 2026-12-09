@@ -10,7 +10,7 @@ import { cards, CELL, buildProps, buildShiny, buildChick, piece, place, paint, B
 import { sortPanel } from './adventure-big-creatures-ui.js';
 import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { frameOf, billboard, shuffle, SPELL_ACCIO } from './adventure-big-creatures-a.js';
-import { LOG, NEST, F3, buildEgg } from './adventure-big-creatures-b.js';
+import { LOG, NEST, F3, buildEgg, look3 } from './adventure-big-creatures-b.js';
 
 // ---------------- step 5: the treasure ----------------
 const F5 = frameOf(96.4, 65.0, LOG.x - 0.2, LOG.z);   // from the north-east, looking south-west past the log: the lawn and Hagrid at the paddock beyond
@@ -27,7 +27,7 @@ function step5(K) {
   const set = () => SETS[K.lv()] || SETS[1];
   const save = () => K.cp({ things: S.things.map(t => [t.k, t.metal]), placed: S.placed.slice() });
   const want = () => S.things.findIndex((t, i) => !S.placed.includes(i));
-  const pileW = (i, o = new Vector3()) => { const n = S.things.length, x = F5.ox(LOG.x, (i - (n - 1) / 2) * 0.36, -1.0), z = F5.oz(LOG.z, (i - (n - 1) / 2) * 0.36, -1.0); return o.set(x, K.hAt(x, z) + 0.2, z); };
+  const pileW = (i, o = new Vector3()) => { const x = LOG.x + 1.75 + (i % 2) * 0.32, z = LOG.z - 0.95 + i * 0.26; return o.set(x, K.hAt(x, z) + 0.2, z); };
   const boxXZ = (j) => { const n = set().boxes.length; return [F5.ox(LOG.x, 1.5 + j * 0.75, -0.6), F5.oz(LOG.z, 1.5 + j * 0.75, -0.6)]; };
   function open() { if (S.p || S.fin || panelKind() === 'bcrsort') return; S.p = sortPanel(S.things, set().boxes, S.placed, { onThing, onBox }); if (S.sel != null) S.p.sel(S.sel); glowNow(); }
   function glowNow() { if (!S.p) return; if (!S.glow) { S.p.glow(null, null); return; } const i = want(); if (i < 0) return; if (S.sel === i) S.p.glow(null, set().by(S.things[i])); else S.p.glow(i, null); }
@@ -74,7 +74,7 @@ function step5(K) {
 }
 
 // ---------------- step 6: the hatchling ----------------
-const WALL = { x: 83.5, z: 45.32, ry: Math.atan2(-0.6, 0.8) };   // the hut's north-west wall (Harry turns to it for the shutter)
+const WALL = { x: 82.55, z: 44.33, ry: Math.atan2(-0.83, 0.56) };   // the hut's west wall beside Harry (he turns to it for the shutter)
 const LANTERN = [-1.3, -0.4], MOB = [1.25, -0.2];   // beside the nest (lx, dz in the view's axes)
 const COSY = { 1: ['shutter', 'mobile'], 2: ['shutter', 'lamp', 'mobile'], 3: ['shutter', 'lamp', 'mobile'] };
 const ROCKS = { 1: 3, 2: 4, 3: 5 };
@@ -110,7 +110,7 @@ function step6(K) {
       S.cradle = buildCradle(); S.cradle.position.copy(K.W(NEST.x, 0.02, NEST.z)); S.cradle.rotation.y = F3.yaw; g.add(S.cradle);
       S.chick = buildChick(); S.chick.position.set(0, 0.32, 0); S.chick.rotation.y = Math.PI; S.cradle.add(S.chick); S.chick.visible = S.hatch >= 1;
       if (S.hatch < 1) { S.egg = buildEgg(); S.egg.position.set(0, 0.2, 0); S.cradle.add(S.egg); }
-      S.shutter = piece([paint(place(new BoxGeometry(0.42, 0.66, 0.04), 0.21, 0, 0), 0x6a4a2a), paint(place(new BoxGeometry(0.36, 0.05, 0.05), 0.21, 0.15, 0.02), 0x4a3018)], 'bcr-shutter');
+      S.shutter = piece([paint(place(new BoxGeometry(0.5, 0.76, 0.05), 0.25, 0, 0.06), 0x4f8a9a), paint(place(new BoxGeometry(0.44, 0.06, 0.06), 0.25, 0.18, 0.09), 0x2e5a66), paint(place(new BoxGeometry(0.44, 0.06, 0.06), 0.25, -0.18, 0.09), 0x2e5a66)], 'bcr-shutter');
       S.shutter.position.set(WALL.x - 0.38 * Math.cos(WALL.ry), K.hAt(WALL.x, WALL.z) + 1.6, WALL.z + 0.38 * Math.sin(WALL.ry)); S.shutter.rotation.y = WALL.ry; g.add(S.shutter);
       S.mobile = buildMobile(); g.add(S.mobile);
       const lp = L(LANTERN, 1.3), items = [{ x: lp.x, y: lp.y, z: lp.z, w: 0.9, h: 0.9, yaw: 0, flat: false, cell: CELL.flame }, { x: NEST.x, y: K.hAt(NEST.x, NEST.z) + 0.05, z: NEST.z, w: 0.7, h: 0.7, yaw: 0, flat: true, cell: CELL.ring }];
@@ -119,8 +119,8 @@ function step6(K) {
     leave() { S.q = null; S.egg = null; S.chick = null; S.cradle = null; S.shutter = null; S.mobile = null; S.g = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const T0 = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; S.look = 'nest'; K.view(F3.sx, F3.sz, F3.tx, F3.tz, VIEW6); }
-      { const want = S.hatch >= 1 && nextC() === 'shutter' ? 'wall' : 'nest'; if (want !== S.look && (want === 'wall' ? S.hatch >= 1 && S.wallT > 2.6 : true)) { S.look = want; if (want === 'wall') K.view(F3.sx, F3.sz, WALL.x, WALL.z, VIEW6); else K.view(F3.sx, F3.sz, F3.tx, F3.tz, VIEW6); } if (S.hatch >= 1) S.wallT = (S.wallT || 0) + dt; }
+      if (!S.framed) { S.framed = true; S.look = 'nest'; K.view(F3.sx, F3.sz, ...look3(K), VIEW6); }
+      { const want = S.hatch >= 1 && nextC() === 'shutter' ? 'wall' : 'nest'; if (want !== S.look && (want === 'wall' ? S.hatch >= 1 && S.wallT > 2.6 : true)) { S.look = want; if (want === 'wall') K.view(F3.sx, F3.sz, WALL.x, WALL.z, VIEW6); else K.view(F3.sx, F3.sz, ...look3(K), VIEW6); } if (S.hatch >= 1) S.wallT = (S.wallT || 0) + dt; }
       if (S.hatch < 1) { S.hatch += dt / 2.4; if (S.egg) S.egg.rotation.z = Math.sin(T0 * 20) * 0.15; if (S.hatch >= 1) { if (S.egg) { S.cradle.remove(S.egg); S.egg.geometry.dispose(); S.egg = null; } S.chick.visible = true; K.burst(pt.cradle(K.v1), 0xfff0b0, 24); K.sfx('pop'); K.later(500, () => K.say(T.s6in, 3.5)); K.later(4200, () => { const c = nextC(); if (c) K.say({ shutter: T.shutter, lamp: T.lamp, mobile: T.mobile }[c], 3); }); } }
       const shut = S.done.includes('shutter'); S.shutter.rotation.y = WALL.ry + (shut ? 0 : 0.5 + Math.sin(T0 * 2.2) * 0.45); if (!shut && Math.sin(T0 * 2.2) < -0.97 && !S.bang) { S.bang = 1; K.sfx('tone', 120, 0.08, 'square', 0.03); } else if (Math.sin(T0 * 2.2) > 0) S.bang = 0;
       const low = S.done.includes('lamp') || !S.list.includes('lamp'); S.q.userData.pose(0, { s: low ? 0.35 : 1 + Math.sin(T0 * 9) * 0.06, dy: low ? -0.25 : 0 });

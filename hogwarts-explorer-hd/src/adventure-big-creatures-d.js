@@ -13,8 +13,8 @@ import { houseKey, HAG } from './adventure-big-creatures.js';
 import { FONT } from './adventure-b3-map-build.js';
 
 // ---------------- step 7: the scales ----------------
-const SC = { x: 72.7, z: 51.0 };
-const F7 = frameOf(74.2, 54.9, SC.x, SC.z);   // Harry north of the scales looking south: Hagrid (the paddock teacher) stands just beyond them
+const SC = { x: 69.2, z: 43.6 };   // (the right pan stays 0.5 m clear of the pen fence)
+const F7 = frameOf(69.9, 39.4, SC.x, SC.z);   // Harry south of the scales looking north (away from the castle): Hagrid (the paddock teacher) stands just beyond them
 const ROUNDS = { 1: 2, 2: 3, 3: 3 }, MAXW = { 1: 1, 2: 2, 3: 3 };
 const WHO = ['chick', 'shiny', 'pumpkin'];
 function roundOf(lv, r) {
@@ -57,7 +57,7 @@ function step7(K) {
     leave() { if (panelKind() === 'bcrweigh') closePanel(); S.p = null; S.beam = null; S.pans = []; S.figs = {}; S.wts = null; },
     tick(dt) {
       if (!S.beam || ctx.step !== 6) return;
-      if (!S.framed) { S.framed = true; K.view(F7.sx, F7.sz, F7.tx, F7.tz, { pad: { pitch: 0.22, dist: 5.0, side: 0.3 }, phone: { pitch: 0.26, dist: 5.8, side: 0.12 } }); K.later(400, () => K.say(T.s7in, 3)); }
+      if (!S.framed) { S.framed = true; K.view(F7.sx, F7.sz, F7.tx, F7.tz, { pad: { pitch: 0.16, dist: 6.2, side: 0.3 }, phone: { pitch: 0.2, dist: 6.8, side: 0.12 } }); K.later(400, () => K.say(T.s7in, 3)); }
       if (S.framed && !S.p && !S.fin) { S.openT += dt; if (S.openT > 1.4) open(); } else S.openT = 0;
       S.tilt += (S.tiltTo - S.tilt) * Math.min(1, dt * 3); S.beam.rotation.set(0, F7.yaw, S.tilt, 'YXZ');
       [1, -1].forEach((s, i) => { const o = K.v1.set(s * 0.75, 0, 0).applyEuler(S.beam.rotation).add(S.beam.position); S.pans[i].position.set(o.x, o.y - 0.62, o.z); });
@@ -115,7 +115,7 @@ function step8(K) {
     leave() { S.q = null; S.shiny = null; S.cart = null; S.chick = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 7) return; const T0 = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; const G = GATES[nextI() < 0 ? 0 : nextI()]; K.view(START.x, START.z, G[0], G[1], { pad: { pitch: 0.3, dist: 6.4, side: 0.3 }, phone: { pitch: 0.34, dist: 7.0, side: 0.12 } }); S.crumbs = []; for (let k = 0; k < 30; k++) S.crumbs.push({ x: START.x - 0.2 * k * 0.6, z: START.z + 0.2 * k }); K.later(3600, () => K.say(T.s8order, 3)); }
+      if (!S.framed) { S.framed = true; const G = GATES[nextI() < 0 ? 0 : nextI()]; K.view(START.x, START.z, G[0], G[1], { pad: { pitch: 0.3, dist: 7.6, side: 0.6 }, phone: { pitch: 0.34, dist: 8.2, side: 0.5 } }); S.crumbs = []; for (let k = 0; k < 30; k++) S.crumbs.push({ x: START.x - 0.2 * k * 0.6, z: START.z + 0.2 * k }); K.later(3600, () => K.say(T.s8order, 3)); }
       const p = player.pos, c0 = S.crumbs[0]; if (!c0 || Math.hypot(p.x - c0.x, p.z - c0.z) > 0.35) { S.crumbs.unshift({ x: p.x, z: p.z }); if (S.crumbs.length > 60) S.crumbs.pop(); }
       const at = (d) => { let acc = 0; for (let k = 1; k < S.crumbs.length; k++) { const a = S.crumbs[k - 1], b = S.crumbs[k], s = Math.hypot(b.x - a.x, b.z - a.z); if (acc + s >= d) { const u = (d - acc) / (s || 1); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, yaw: Math.atan2(a.x - b.x, a.z - b.z) }; } acc += s; } const L = S.crumbs[S.crumbs.length - 1]; return { x: L.x, z: L.z, yaw: 0 }; };
       const hop = S.finT > 0 ? Math.abs(Math.sin(T0 * 7)) * 0.25 : 0;

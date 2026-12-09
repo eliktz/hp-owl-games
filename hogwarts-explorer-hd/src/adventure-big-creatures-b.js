@@ -11,8 +11,9 @@ import { blanketPanel } from './adventure-big-creatures-ui.js';
 import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { frameOf, billboard, shuffle, SPELL_ACCIO } from './adventure-big-creatures-a.js';
 
-export const NEST = { x: 80.5, z: 46.5 };
-export const F3 = frameOf(84.0, 50.4, 77.6, 46.9);   // Harry north-east of the nest looking west-south-west past it: Hagrid (the paddock teacher) stands beyond it
+export const NEST = { x: 82.6, z: 49.2 };   // beside the hut's north-west wall, clear of the woodpile (86.5, 46.3)
+export const F3 = frameOf(80.4, 45.8, NEST.x, NEST.z);   // Harry south-west of the nest looking north-north-east (a view west / south-west from here takes in the castle: 148 draws / 291k tris on an iPad)
+export const look3 = () => [F3.tx, F3.tz];
 export function buildEgg() { const P = [paint(place(new SphereGeometry(0.26, 12, 9), 0, 0.32, 0, 0, 0, 0, 1, 1.3, 1), 0xf4ead4)]; for (let i = 0; i < 7; i++) P.push(paint(place(new SphereGeometry(0.045, 4, 3), Math.cos(i * 2.4) * 0.23, 0.2 + (i % 4) * 0.1, Math.sin(i * 2.4) * 0.23), 0xa08a6a)); return piece(P, 'bcr-egg'); }
 const LAMPS = { 1: 2, 2: 3, 3: 4 };
 const LPOS = [[1.3, -0.5], [-1.3, -0.5], [0.8, 0.9], [-0.8, 0.9]];   // round the nest (lx, dz in the view's axes; dz < 0 = toward Harry)
@@ -62,7 +63,7 @@ function step3(K) {
     leave() { if (panelKind() === 'bcrblanket') closePanel(); S.p = null; S.q = null; S.egg = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 2) return; const T0 = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; K.view(F3.sx, F3.sz, F3.tx, F3.tz, { pad: { pitch: 0.3, dist: 5.6, side: 0.3 }, phone: { pitch: 0.36, dist: 6.4, side: 0.12 } }); K.later(500, () => K.say(S.lit.length >= S.n ? T.wantSun(BLANK[K.lv()].want) : T.lampsFirst, 3.5)); }
+      if (!S.framed) { S.framed = true; K.view(F3.sx, F3.sz, ...look3(K), { pad: { pitch: 0.3, dist: 5.6, side: 0.3 }, phone: { pitch: 0.36, dist: 6.4, side: 0.12 } }); K.later(500, () => K.say(S.lit.length >= S.n ? T.wantSun(BLANK[K.lv()].want) : T.lampsFirst, 3.5)); }
       if (S.framed && !S.p && !S.fin && S.lit.length >= S.n) { S.openT += dt; if (S.openT > 1.4) open(); } else S.openT = 0;
       billboard(K, S.q, [0, 1, 2, 3]); for (let i = 0; i < S.n; i++) if (S.lit.includes(i)) S.q.userData.pose(i, { s: 1 + Math.sin(T0 * 9 + i) * 0.08 });
       if (S.egg) { S.wob = Math.max(0, S.wob - dt); S.egg.rotation.z = S.wob > 0 ? Math.sin(T0 * 22) * 0.18 * S.wob : (S.warm ? Math.sin(T0 * 3) * 0.05 : 0); }

@@ -66,7 +66,7 @@ export function fishPanel(sign, { onFish, onOk }) {
   bcrCss(); const b = openPanel('bcrfish', T.fishTitle);
   mk('div', 'bcrSign', b, sign); const pile = mk('div', 'bcrPile', b, '');
   const row = mk('div', 'bcrRow', b), F = [];
-  for (let i = 0; i < 7; i++) { const e = mk('button', 'bcrTile', row); e.dataset.i = i; e.setAttribute('aria-label', 'דג'); tileArt(e, 'fish'); F.push(e); tapOn(e, () => { if (!e.classList.contains('used')) onFish(i); }); }
+  for (let i = 0; i < 7; i++) { const e = mk('button', 'bcrTile', row); e.dataset.i = i; e.setAttribute('aria-label', T.fishAria); tileArt(e, 'fish'); F.push(e); tapOn(e, () => { if (!e.classList.contains('used')) onFish(i); }); }
   const ok = mk('button', 'bcrOk', mk('div', 'bcrRow', b), T.doneBtn); tapOn(ok, onOk);
   return {
     set(n) { pile.textContent = n ? '🐟'.repeat(n) : '·'; F.forEach((e, i) => e.classList.toggle('used', i < n)); },
@@ -85,7 +85,7 @@ export function blanketPanel(want, opts, need, { onPick }) {
   const th = mk('div', 'bcrTherm', b); mk('span', null, th, '🥚 ' + want + ' ☀'); const cv = canvasIn(th, 300, 68, (x, w, h) => sunsArt(x, w, h, want));
   const sub = mk('div', 'bcrSign', b, T.pickN(need));
   const row = mk('div', 'bcrRow', b), E = [];
-  opts.forEach((n, j) => { const e = mk('button', 'bcrTile', row); e.dataset.j = j; e.dataset.n = n; e.setAttribute('aria-label', n + ' שמשות'); canvasIn(e, 96, 96, (x) => blanketArt(x, 96, 96, n, j)); E.push(e); tapOn(e, () => { if (!e.classList.contains('sel')) onPick(j); }); });
+  opts.forEach((n, j) => { const e = mk('button', 'bcrTile', row); e.dataset.j = j; e.dataset.n = n; e.setAttribute('aria-label', T.sunsAria(n)); canvasIn(e, 96, 96, (x) => blanketArt(x, 96, 96, n, j)); E.push(e); tapOn(e, () => { if (!e.classList.contains('sel')) onPick(j); }); });
   return {
     sel: (j, on) => E[j].classList.toggle('sel', on), clear: () => E.forEach(e => e.classList.remove('sel')),
     wobble: () => wig(cv, 'bcrShake'), sub: (t) => { sub.textContent = t; },

@@ -61,7 +61,7 @@ function step1(K) {
     leave() { S.q = null; S.fly = {}; feedStrip(null); },
     tick(dt) {
       if (!S.q || ctx.step !== 0) return; const T0 = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; K.view(F1.sx, F1.sz, F1.tx, F1.tz, { pad: { pitch: 0.28, dist: 6.0, side: 0.3 }, phone: { pitch: 0.32, dist: 6.6, side: 0.12 } }); feedStrip(S.list, S.found); K.later(600, () => K.say(T.s1in, 3.5)); }
+      if (!S.framed) { S.framed = true; K.view(F1.sx, F1.sz, F1.tx, F1.tz, { pad: { pitch: 0.28, dist: 6.0, side: -0.3 }, phone: { pitch: 0.32, dist: 6.6, side: 0.12 } }); feedStrip(S.list, S.found); K.later(600, () => K.say(T.s1in, 3.5)); }
       for (const id in S.fly) { S.fly[id] += dt / 1.3; const i = S.ids.indexOf(id), it = S.q.userData.items[i], v = iW(id, K.v1); it.x = v.x; it.y = v.y; it.z = v.z; if (S.fly[id] >= 1) got(id); }
       S.ids.forEach((id, i) => { if (S.found.includes(id) || S.fly[id] != null) return; const w = S.wig[id] || 0; if (w > 0) S.wig[id] = w - dt; S.q.userData.pose(i, { rz: w > 0 ? Math.sin(T0 * 30) * 0.3 : (id === 'seeds' ? Math.sin(T0 * 1.5) * 0.08 : 0), s: S.glow && id === next() ? 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.35 : 1 }); });
       billboard(K, S.q, S.ids.map((id, i) => i).filter(i => S.ids[i] !== 'seeds'));
@@ -87,8 +87,10 @@ function step1(K) {
 }
 
 // ---------------- step 2: Buckbeak ----------------
-export const BBQ = { x: 73.6, z: 51.4, yaw: Math.atan2(1.0, 4.2) };   // the quest's Buckbeak at the paddock, facing Harry; Hagrid (the paddock teacher) beyond him
-const F2 = frameOf(74.6, 55.6, BBQ.x, BBQ.z);
+// the quest's Buckbeak on the paddock's west side, facing Harry; Hagrid (the paddock teacher) stands beyond him. The view looks
+// north: looking south or west from the paddock the castle fills an iPad lens (measured 158 draws / 309k tris), north it does not
+export const BBQ = { x: 69.3, z: 43.6, yaw: Math.atan2(0.7, -4.4) };   // (0.9 m clear of the pen fence, r 3.2 round (74, 45))
+const F2 = frameOf(70.0, 39.2, BBQ.x, BBQ.z);   // (Buckbeak a little left of Hagrid on screen: both read)
 const ROUNDS = { 1: 1, 2: 2, 3: 2 };
 function wantOf(lv) { if (lv === 1) return { n: rnd(2, 3) }; if (lv === 2) return { n: rnd(3, 5) }; const a = rnd(2, 4), b = rnd(2, 7 - a); return { n: a + b, a, b }; }
 function step2(K) {
