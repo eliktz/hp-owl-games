@@ -80,6 +80,8 @@ const COSY = { 1: ['shutter', 'mobile'], 2: ['shutter', 'lamp', 'mobile'], 3: ['
 const ROCKS = { 1: 3, 2: 4, 3: 5 };
 function buildMobile() { const P = [paint(place(new CylinderGeometry(0.02, 0.02, 1.0, 4), 0, 0, 0, 0, 0, Math.PI / 2), WOOD)]; for (let i = 0; i < 3; i++) { const x = -0.4 + i * 0.4; P.push(paint(place(new CylinderGeometry(0.006, 0.006, 0.3, 3), x, -0.15, 0), 0xeeeeee)); P.push(paint(place(new ConeGeometry(0.09, 0.05, 5), x, -0.33, 0, Math.PI / 2), 0xffd84a)); } return piece(P, 'bcr-mobile'); }
 function buildCradle() { const P = [paint(place(new SphereGeometry(0.42, 10, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), 0, 0.42, 0), 0xb08040), paint(place(new CylinderGeometry(0.43, 0.43, 0.04, 10), 0, 0.42, 0), 0xc89858)]; return piece(P, 'bcr-cradle'); }
+const FW = frameOf(F3.sx, F3.sz, WALL.x, WALL.z);   // (a phone: the shutter right of centre, clear of the 🤝 button's box x 115..275, y 196..255)
+const wallLook = (K) => (K.phone() ? [FW.ox(WALL.x, 1.0, 0), FW.oz(WALL.z, 1.0, 0)] : [WALL.x, WALL.z]);
 const VIEW6 = { pad: { pitch: 0.3, dist: 5.6, side: 0.3 }, phone: { pitch: 0.34, dist: 6.4, side: 0.12 } };
 function step6(K) {
   const { ctx, player } = K;
@@ -120,7 +122,7 @@ function step6(K) {
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const T0 = performance.now() / 1000;
       if (!S.framed) { S.framed = true; S.look = 'nest'; K.view(F3.sx, F3.sz, ...look3(K), VIEW6); }
-      { const want = S.hatch >= 1 && nextC() === 'shutter' ? 'wall' : 'nest'; if (want !== S.look && (want === 'wall' ? S.hatch >= 1 && S.wallT > 2.6 : true)) { S.look = want; if (want === 'wall') K.view(F3.sx, F3.sz, WALL.x, WALL.z, VIEW6); else K.view(F3.sx, F3.sz, ...look3(K), VIEW6); } if (S.hatch >= 1) S.wallT = (S.wallT || 0) + dt; }
+      { const want = S.hatch >= 1 && nextC() === 'shutter' ? 'wall' : 'nest'; if (want !== S.look && (want === 'wall' ? S.hatch >= 1 && S.wallT > 2.6 : true)) { S.look = want; if (want === 'wall') K.view(F3.sx, F3.sz, ...wallLook(K), VIEW6); else K.view(F3.sx, F3.sz, ...look3(K), VIEW6); } if (S.hatch >= 1) S.wallT = (S.wallT || 0) + dt; }
       if (S.hatch < 1) { S.hatch += dt / 2.4; if (S.egg) S.egg.rotation.z = Math.sin(T0 * 20) * 0.15; if (S.hatch >= 1) { if (S.egg) { S.cradle.remove(S.egg); S.egg.geometry.dispose(); S.egg = null; } S.chick.visible = true; K.burst(pt.cradle(K.v1), 0xfff0b0, 24); K.sfx('pop'); K.later(500, () => K.say(T.s6in, 3.5)); K.later(4200, () => { const c = nextC(); if (c) K.say({ shutter: T.shutter, lamp: T.lamp, mobile: T.mobile }[c], 3); }); } }
       const shut = S.done.includes('shutter'); S.shutter.rotation.y = WALL.ry + (shut ? 0 : 0.5 + Math.sin(T0 * 2.2) * 0.45); if (!shut && Math.sin(T0 * 2.2) < -0.97 && !S.bang) { S.bang = 1; K.sfx('tone', 120, 0.08, 'square', 0.03); } else if (Math.sin(T0 * 2.2) > 0) S.bang = 0;
       const low = S.done.includes('lamp') || !S.list.includes('lamp'); S.q.userData.pose(0, { s: low ? 0.35 : 1 + Math.sin(T0 * 9) * 0.06, dy: low ? -0.25 : 0 });
