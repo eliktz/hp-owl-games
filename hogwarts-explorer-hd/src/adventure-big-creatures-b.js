@@ -13,7 +13,7 @@ import { frameOf, billboard, shuffle, SPELL_ACCIO } from './adventure-big-creatu
 
 export const NEST = { x: 82.6, z: 49.2 };   // beside the hut's north-west wall, clear of the woodpile (86.5, 46.3)
 export const F3 = frameOf(80.4, 45.8, NEST.x, NEST.z);   // Harry south-west of the nest looking north-north-east (a view west / south-west from here takes in the castle: 148 draws / 291k tris on an iPad)
-export const look3 = () => [F3.tx, F3.tz];
+export const look3 = (K) => (K && K.phone() ? [F3.ox(NEST.x, -0.6, 0), F3.oz(NEST.z, -0.6, 0)] : [F3.tx, F3.tz]);   // (a phone: the nest a little left of centre, clear of the right button column)
 export function buildEgg() { const P = [paint(place(new SphereGeometry(0.26, 12, 9), 0, 0.32, 0, 0, 0, 0, 1, 1.3, 1), 0xf4ead4)]; for (let i = 0; i < 7; i++) P.push(paint(place(new SphereGeometry(0.045, 4, 3), Math.cos(i * 2.4) * 0.23, 0.2 + (i % 4) * 0.1, Math.sin(i * 2.4) * 0.23), 0xa08a6a)); return piece(P, 'bcr-egg'); }
 const LAMPS = { 1: 2, 2: 3, 3: 4 };
 const LPOS = [[1.3, -0.5], [-1.3, -0.5], [0.8, 0.9], [-0.8, 0.9]];   // round the nest (lx, dz in the view's axes; dz < 0 = toward Harry)
@@ -21,7 +21,7 @@ const BLANK = { 1: { want: 3, need: 1, opts: [1, 3, 5] }, 2: { want: 5, need: 2,
 function step3(K) {
   const { ctx } = K;
   const S = { n: 2, lit: [], taps: {}, q: null, egg: null, p: null, sel: [], opts: [], framed: false, glow: false, wrongs: 0, warm: false, fin: false, openT: 0, wob: 0 };
-  const sp = () => (K.phone() ? 0.72 : 1);
+  const sp = () => (K.phone() ? 0.62 : 1);
   const lampW = (i, o = new Vector3()) => { const [lx, dz] = LPOS[i]; const x = F3.ox(NEST.x, lx * sp(), dz), z = F3.oz(NEST.z, lx * sp(), dz); return o.set(x, K.hAt(x, z) + 1.4, z); };
   const save = () => K.cp({ lit: S.lit.slice(), warm: S.warm });
   const nextLamp = () => [...Array(S.n).keys()].find(i => !S.lit.includes(i));

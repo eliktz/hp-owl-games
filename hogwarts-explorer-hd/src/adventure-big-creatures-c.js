@@ -84,7 +84,7 @@ const VIEW6 = { pad: { pitch: 0.3, dist: 5.6, side: 0.3 }, phone: { pitch: 0.34,
 function step6(K) {
   const { ctx, player } = K;
   const S = { list: [], done: [], taps: {}, rocks: 0, side: 1, ph: 'swing', t: 0, hatch: 0, g: null, egg: null, chick: null, cradle: null, shutter: null, mobile: null, q: null, framed: false, glow: false, fin: false, lumosN: -1, mob: 0 };
-  const sp = () => (K.phone() ? 0.7 : 1);
+  const sp = () => (K.phone() ? 0.62 : 1);
   const L = (p, y = 0, o = new Vector3()) => { const x = F3.ox(NEST.x, p[0] * sp(), p[1]), z = F3.oz(NEST.z, p[0] * sp(), p[1]); return o.set(x, K.hAt(x, z) + y, z); };
   const save = () => K.cp({ done: S.done.slice(), rocks: S.rocks });
   const nextC = () => S.list.find(k => !S.done.includes(k)) || null;
