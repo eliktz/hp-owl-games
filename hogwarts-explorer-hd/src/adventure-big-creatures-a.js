@@ -92,7 +92,7 @@ function step1(K) {
 export const BBQ = { x: 69.3, z: 43.6, yaw: Math.atan2(0.7, -4.4) };   // (0.9 m clear of the pen fence, r 3.2 round (74, 45))
 const F2 = frameOf(70.0, 39.2, BBQ.x, BBQ.z);   // (Buckbeak a little left of Hagrid on screen: both read)
 const ROUNDS = { 1: 1, 2: 2, 3: 2 };
-function wantOf(lv) { if (lv === 1) return { n: rnd(2, 3) }; if (lv === 2) return { n: rnd(3, 5) }; const a = rnd(2, 4), b = rnd(2, 7 - a); return { n: a + b, a, b }; }
+function wantOf(lv) { if (lv === 1) return { n: rnd(2, 3) }; if (lv === 2) return { n: rnd(3, 5) }; const a = rnd(2, 4), b = rnd(1, 6 - a); return { n: a + b, a, b }; }   // (a sum of at most 6 of the 7 fish: one too many is always possible)
 function step2(K) {
   const { ctx } = K;
   const S = { ph: 'bow', count: -1, ct: 0, round: 0, want: null, n: 0, p: null, q: null, framed: false, glow: false, wrongs: 0, early: 0, shake: 0, fin: false, openT: 0, onDown: null };
