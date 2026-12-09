@@ -91,7 +91,7 @@ function step8(K) {
     if (S.passed.length >= nG()) finale(); else { K.say(T.gateOk[S.passed.length % 3], 1.8); if (K.phone()) K.later(700, aim); }
   }
   function aim() {   // a phone's narrow lens: Harry turns toward the next gate (no teleport), so its number is on screen to walk to or tap
-    const j = nextI(); if (j < 0 || S.fin) return; const G = GATES[j]; K.view(null, null, G[0], G[1], { pad: { pitch: 0.3, dist: 7.6, side: 0.6 }, phone: { pitch: 0.34, dist: 8.2, side: 0.5 } });
+    const j = nextI(); if (j < 0 || S.fin) return; const G = GATES[j]; K.view(null, null, G[0], G[1], { pad: { pitch: 0.3, dist: 7.6, side: 0.6 }, phone: { pitch: 0.34, dist: 8.2, side: 0.18 } });
   }
   function finale() {
     S.fin = true; S.finT = 0.001; K.sfx('tada'); const k = houseKey() || 'gryf';
@@ -118,7 +118,7 @@ function step8(K) {
     leave() { S.q = null; S.shiny = null; S.cart = null; S.chick = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 7) return; const T0 = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; const G = GATES[nextI() < 0 ? 0 : nextI()]; K.view(START.x, START.z, G[0], G[1], { pad: { pitch: 0.3, dist: 7.6, side: 0.6 }, phone: { pitch: 0.34, dist: 8.2, side: 0.5 } }); S.crumbs = []; for (let k = 0; k < 30; k++) S.crumbs.push({ x: START.x - 0.2 * k * 0.6, z: START.z + 0.2 * k }); K.later(3600, () => K.say(T.s8order, 3)); }
+      if (!S.framed) { S.framed = true; const G = GATES[nextI() < 0 ? 0 : nextI()]; K.view(START.x, START.z, G[0], G[1], { pad: { pitch: 0.3, dist: 7.6, side: 0.6 }, phone: { pitch: 0.34, dist: 8.2, side: 0.18 } }); S.crumbs = []; for (let k = 0; k < 30; k++) S.crumbs.push({ x: START.x - 0.2 * k * 0.6, z: START.z + 0.2 * k }); K.later(3600, () => K.say(T.s8order, 3)); }
       const p = player.pos, c0 = S.crumbs[0]; if (!c0 || Math.hypot(p.x - c0.x, p.z - c0.z) > 0.35) { S.crumbs.unshift({ x: p.x, z: p.z }); if (S.crumbs.length > 60) S.crumbs.pop(); }
       const at = (d) => { let acc = 0; for (let k = 1; k < S.crumbs.length; k++) { const a = S.crumbs[k - 1], b = S.crumbs[k], s = Math.hypot(b.x - a.x, b.z - a.z); if (acc + s >= d) { const u = (d - acc) / (s || 1); return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, yaw: Math.atan2(a.x - b.x, a.z - b.z) }; } acc += s; } const L = S.crumbs[S.crumbs.length - 1]; return { x: L.x, z: L.z, yaw: 0 }; };
       const hop = S.finT > 0 ? Math.abs(Math.sin(T0 * 7)) * 0.25 : 0;
