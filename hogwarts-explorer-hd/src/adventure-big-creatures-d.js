@@ -88,7 +88,10 @@ function step8(K) {
     if (S.passed.includes(i) || S.fin || ctx.step !== 7) return;
     if (i !== nextI()) { if (S.shutI !== i || S.shutT <= 0) { S.shutI = i; S.shutT = 3; S.big[i] = 2.5; S.wrongs++; ctx.wrong(T.gateShut(S.nums[S.passed.length])); } return; }
     S.passed.push(i); save(); ctx.poke(); K.sfx('chime'); K.sfx('tone', 660 + S.passed.length * 80, 0.5, 'sine', 0.06); K.burst(gW(i), 0xff9ac8, 26); K.burst(gW(i, K.v2).setY(K.v2.y - 0.6), 0xfff070, 14);
-    if (S.passed.length >= nG()) finale(); else K.say(T.gateOk[S.passed.length % 3], 1.8);
+    if (S.passed.length >= nG()) finale(); else { K.say(T.gateOk[S.passed.length % 3], 1.8); if (K.phone()) K.later(700, aim); }
+  }
+  function aim() {   // a phone's narrow lens: Harry turns toward the next gate (no teleport), so its number is on screen to walk to or tap
+    const j = nextI(); if (j < 0 || S.fin) return; const G = GATES[j]; K.view(null, null, G[0], G[1], { pad: { pitch: 0.3, dist: 7.6, side: 0.6 }, phone: { pitch: 0.34, dist: 8.2, side: 0.5 } });
   }
   function finale() {
     S.fin = true; S.finT = 0.001; K.sfx('tada'); const k = houseKey() || 'gryf';
