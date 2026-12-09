@@ -92,6 +92,7 @@ function step8(K) {
   }
   function finale() {
     S.fin = true; S.finT = 0.001; K.sfx('tada'); const k = houseKey() || 'gryf';
+    K.later(300, () => K.view(null, null, HAG.x, HAG.z, { pad: { pitch: 0.16, dist: 6.4, side: 0.35 }, phone: { pitch: 0.18, dist: 7.2, side: 0.2 } }));   // Harry turns to Hagrid, who claps
     try { window.HPFun.confetti([CONF[k] || '❤️', '🌸', '🐾', '🌼'], 32); } catch { /* ok */ }
     K.later(600, () => { K.bubble(K.hagW(), '👏', 2.6, 'bcr-clap'); K.burst(K.hagW(), 0xff9ac8, 24); }); K.bb.replay('Bow', 0.35);
     K.later(1800, () => K.say(T.clap, 4)); K.later(6000, () => K.say(T.name, 3)); K.later(9200, () => K.say(T.thanks, 3)); K.later(10400, () => K.toast('🐾', T.keep, 1800));

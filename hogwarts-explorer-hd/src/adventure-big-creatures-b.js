@@ -12,16 +12,16 @@ import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { frameOf, billboard, shuffle, SPELL_ACCIO } from './adventure-big-creatures-a.js';
 
 export const NEST = { x: 80.5, z: 46.5 };
-export const F3 = frameOf(83.3, 49.6, NEST.x, NEST.z);   // Harry north-east of the nest looking south-west: Hagrid (the paddock teacher) stands beyond it
+export const F3 = frameOf(84.0, 50.4, 77.6, 46.9);   // Harry north-east of the nest looking west-south-west past it: Hagrid (the paddock teacher) stands beyond it
 export function buildEgg() { const P = [paint(place(new SphereGeometry(0.26, 12, 9), 0, 0.32, 0, 0, 0, 0, 1, 1.3, 1), 0xf4ead4)]; for (let i = 0; i < 7; i++) P.push(paint(place(new SphereGeometry(0.045, 4, 3), Math.cos(i * 2.4) * 0.23, 0.2 + (i % 4) * 0.1, Math.sin(i * 2.4) * 0.23), 0xa08a6a)); return piece(P, 'bcr-egg'); }
 const LAMPS = { 1: 2, 2: 3, 3: 4 };
-const LPOS = [[1.35, 3.5], [-1.35, 3.5], [0.85, 5.0], [-0.85, 5.0]];
+const LPOS = [[1.3, -0.5], [-1.3, -0.5], [0.8, 0.9], [-0.8, 0.9]];   // round the nest (lx, dz in the view's axes; dz < 0 = toward Harry)
 const BLANK = { 1: { want: 3, need: 1, opts: [1, 3, 5] }, 2: { want: 5, need: 2, opts: [1, 2, 3, 4] }, 3: { want: 8, need: 3, opts: [1, 2, 3, 4, 5] } };
 function step3(K) {
   const { ctx } = K;
   const S = { n: 2, lit: [], taps: {}, q: null, egg: null, p: null, sel: [], opts: [], framed: false, glow: false, wrongs: 0, warm: false, fin: false, openT: 0, wob: 0 };
   const sp = () => (K.phone() ? 0.72 : 1);
-  const lampW = (i, o = new Vector3()) => { const [lx, lz] = LPOS[i]; const x = F3.x(lx * sp(), lz), z = F3.z(lx * sp(), lz); return o.set(x, K.hAt(x, z) + 1.4, z); };
+  const lampW = (i, o = new Vector3()) => { const [lx, dz] = LPOS[i]; const x = F3.ox(NEST.x, lx * sp(), dz), z = F3.oz(NEST.z, lx * sp(), dz); return o.set(x, K.hAt(x, z) + 1.4, z); };
   const save = () => K.cp({ lit: S.lit.slice(), warm: S.warm });
   const nextLamp = () => [...Array(S.n).keys()].find(i => !S.lit.includes(i));
   function light(i) {
@@ -53,7 +53,7 @@ function step3(K) {
     },
     enter(g) {
       S.framed = false; const sp0 = sp(), list = [{ k: 'nest', x: NEST.x, z: NEST.z }];
-      for (let i = 0; i < S.n; i++) { const [lx, lz] = LPOS[i]; list.push({ k: 'post', x: F3.x(lx * sp0, lz), z: F3.z(lx * sp0, lz), h: 1.2 }); }
+      for (let i = 0; i < S.n; i++) { const [lx, dz] = LPOS[i]; list.push({ k: 'post', x: F3.ox(NEST.x, lx * sp0, dz), z: F3.oz(NEST.z, lx * sp0, dz), h: 1.2 }); }
       g.add(buildProps(list, K.hAt));
       S.egg = buildEgg(); S.egg.position.set(NEST.x, K.hAt(NEST.x, NEST.z) + 0.06, NEST.z); g.add(S.egg);
       const items = []; for (let i = 0; i < 4; i++) { const v = lampW(i); items.push({ x: v.x, y: v.y - 0.12, z: v.z, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: CELL.flame }); }
@@ -108,7 +108,7 @@ function step4(K) {
   }
   const real = () => S.items.map((t, i) => i).filter(i => S.items[i].real);
   const nextI = () => real().find(i => !S.got.includes(i));
-  const iW = (i, o = new Vector3()) => { const t = S.items[i]; return o.set(t.x, K.hAt(t.x, t.z) + (t.deco ? 0.25 : 0.3), t.z); };
+  const iW = (i, o = new Vector3()) => { const t = S.items[i]; return o.set(t.x, K.hAt(t.x, t.z) + (t.deco ? 0.35 : 0.45), t.z); };
   const eyesW = (o = new Vector3()) => K.W(LOG.x + 1.1, 0.5, LOG.z, o);
   function take(i) {
     const t = S.items[i]; if (!t || t.deco || S.got.includes(i) || S.gone.includes(i) || S.fin || ctx.step !== 3) return;
@@ -125,7 +125,7 @@ function step4(K) {
     enter(g) {
       S.framed = false;
       g.add(buildProps([{ k: 'log', x: LOG.x, z: LOG.z }, { k: 'box', x: PATH[0][0] - 0.9, z: PATH[0][1] - 0.6, ry: 0.4 }], K.hAt));
-      const items = S.items.map((t, i) => { const v = iW(i); const metal = { spoon: 'silver', button: 'gold', bell: 'gold', key: 'copper' }[t.k]; void metal; return { x: v.x, y: v.y, z: v.z, w: t.deco ? 0.6 : 0.5, h: t.deco ? 0.6 : 0.5, yaw: 0, flat: false, cell: CELL[t.k] }; });
+      const items = S.items.map((t, i) => { const v = iW(i); const metal = { spoon: 'silver', button: 'gold', bell: 'gold', key: 'copper' }[t.k]; void metal; return { x: v.x, y: v.y, z: v.z, w: t.deco ? 0.7 : 0.8, h: t.deco ? 0.7 : 0.8, yaw: 0, flat: false, cell: CELL[t.k] }; });
       const e = eyesW(); items.push({ x: e.x + 0.1, y: e.y, z: e.z, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: CELL.ring });
       S.q = cards(items, 'bcr-trail', { order: 2 }); g.add(S.q);
       S.items.forEach((t, i) => { if (!t.deco) S.q.userData.tintRGB(i, ...({ spoon: [0.86, 0.88, 0.92], button: [1, 0.82, 0.3], bell: [1, 0.8, 0.28], key: [0.95, 0.58, 0.34] }[t.k] || [1, 1, 1])); });

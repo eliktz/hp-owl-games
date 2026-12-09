@@ -13,13 +13,13 @@ import { BB } from './adventure-big-creatures-bb.js';
 export const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 // a stand point and a look point: the local frame (+lz = the way Harry looks, +lx = to his LEFT on screen)
-export function frameOf(sx, sz, tx, tz) { const yaw = Math.atan2(tx - sx, tz - sz), c = Math.cos(yaw), s = Math.sin(yaw); return { sx, sz, tx, tz, yaw, x: (lx, lz) => sx + lx * c + lz * s, z: (lx, lz) => sz - lx * s + lz * c }; }
+export function frameOf(sx, sz, tx, tz) { const yaw = Math.atan2(tx - sx, tz - sz), c = Math.cos(yaw), s = Math.sin(yaw); return { sx, sz, tx, tz, yaw, x: (lx, lz) => sx + lx * c + lz * s, z: (lx, lz) => sz - lx * s + lz * c, ox: (bx, lx, dz) => bx + lx * c + dz * s, oz: (bz, lx, dz) => bz - lx * s + dz * c }; }
 export function billboard(K, q, list) { const c = K.ctx.camera.position; for (const i of list) { const it = q.userData.items[i]; it.yaw = Math.atan2(c.x - it.x, c.z - it.z); q.userData.pose(i, {}); } }
 export const SPELL_ACCIO = ['accio', 'leviosa', 'incendio', 'alohomora', 'reparo', 'engorgio', 'reducio', 'glisseo', 'diffindo', 'aguamenti'];
 
 // ---------------- step 1: the feed basket ----------------
 const F1 = frameOf(76.5, 40.5, 82, 42);
-const HOOK = { x: 81.95, z: 41.75, y: 2.1 };   // the seed bag under a peg on the hut's west wall (wall at x ~82.1)
+const HOOK = { x: 81.7, z: 41.9, y: 1.9 };   // the seed bag under a peg on the hut's west wall (wall at x ~82.1)
 const SPOT = { carrot: [-1.1, 3.1], apple: [1.5, 4.3], fish: [0.2, 5.5], lettuce: [-2.0, 4.9], boot: [2.4, 3.0], teapot: [-0.3, 3.9] };
 const LIST = { 1: ['carrot', 'apple', 'seeds'], 2: ['carrot', 'apple', 'fish', 'seeds'], 3: ['carrot', 'apple', 'fish', 'lettuce', 'seeds'] };
 const DECOY = ['boot', 'teapot'];
@@ -48,13 +48,13 @@ function step1(K) {
     line: () => (K.phone() && left().length && S.framed ? T.feedLine + left().map(id => EMO[id]).join(' ') : null),
     begin(resumed, cp) {
       S.list = (LIST[K.lv()] || LIST[1]).slice(); S.ids = [...S.list, ...DECOY]; S.highTaps = 0;
-      const ph = K.phone(), sz = ph ? 0.85 : 0.75; S.sz = sz;
-      for (const id of S.ids) { if (id === 'seeds') { S.P[id] = { x: HOOK.x - 0.08, y: K.hAt(HOOK.x, HOOK.z) + HOOK.y, z: HOOK.z }; continue; } const [lx, lz] = SPOT[id], x = F1.x(ph ? lx * 0.55 + 0.25 : lx, lz), z = F1.z(ph ? lx * 0.55 + 0.25 : lx, lz); S.P[id] = { x, y: K.hAt(x, z) + sz / 2 + 0.02, z }; }
+      const ph = K.phone(), sz = ph ? 1.0 : 0.8; S.sz = sz;
+      for (const id of S.ids) { if (id === 'seeds') { S.P[id] = { x: HOOK.x - 0.08, y: K.hAt(HOOK.x, HOOK.z) + HOOK.y, z: HOOK.z }; continue; } const [lx, lz0] = SPOT[id], lz = ph ? lz0 * 1.15 + 0.6 : lz0, x = F1.x(ph ? lx * 0.6 + 0.2 : lx, lz), z = F1.z(ph ? lx * 0.6 + 0.2 : lx, lz); S.P[id] = { x, y: K.hAt(x, z) + sz / 2 + 0.02, z }; }
       S.found = cp && Array.isArray(cp.found) ? cp.found.filter(id => S.list.includes(id)) : []; S.fly = {}; save();
       K.say(resumed && S.found.length ? T.back : T.s1in, 4);
     },
     enter(g) {
-      S.q = cards(S.ids.map((id) => { const s = S.P[id]; return { x: s.x, y: s.y, z: s.z, w: id === 'seeds' ? 0.6 : S.sz, h: id === 'seeds' ? 0.6 : S.sz, yaw: 0, flat: false, cell: CELL[id] }; }), 'bcr-feed', { order: 2 });
+      S.q = cards(S.ids.map((id) => { const s = S.P[id]; return { x: s.x, y: s.y, z: s.z, w: id === 'seeds' ? 0.8 : S.sz, h: id === 'seeds' ? 0.8 : S.sz, yaw: id === 'seeds' ? -Math.PI / 2 : 0, flat: false, cell: CELL[id] }; }), 'bcr-feed', { order: 2 });
       g.add(S.q); g.add(buildProps([{ k: 'basket', x: F1.x(1.3, 1.7), z: F1.z(1.3, 1.7) }, { k: 'hook', x: HOOK.x, z: HOOK.z, h: HOOK.y + 0.42, ry: -Math.PI / 2 }], K.hAt));
       paint(); S.fly = {}; S.framed = false;
     },
@@ -87,14 +87,15 @@ function step1(K) {
 }
 
 // ---------------- step 2: Buckbeak ----------------
-const F2 = frameOf(75.4, 50.5, BB.x, BB.z);
+export const BBQ = { x: 73.6, z: 51.4, yaw: Math.atan2(1.0, 4.2) };   // the quest's Buckbeak at the paddock, facing Harry; Hagrid (the paddock teacher) beyond him
+const F2 = frameOf(74.6, 55.6, BBQ.x, BBQ.z);
 const ROUNDS = { 1: 1, 2: 2, 3: 2 };
 function wantOf(lv) { if (lv === 1) return { n: rnd(2, 3) }; if (lv === 2) return { n: rnd(3, 5) }; const a = rnd(2, 4), b = rnd(2, 7 - a); return { n: a + b, a, b }; }
 function step2(K) {
   const { ctx } = K;
   const S = { ph: 'bow', count: -1, ct: 0, round: 0, want: null, n: 0, p: null, q: null, framed: false, glow: false, wrongs: 0, early: 0, shake: 0, fin: false, openT: 0, onDown: null };
   const save = () => K.cp({ bow: S.ph !== 'bow', round: S.round });
-  const fishW = (i, o = new Vector3()) => K.W(BB.x - 2.2, 0.15, BB.z - 0.9 + i * 0.3, o);
+  const fishW = (i, o = new Vector3()) => K.W(F2.ox(BBQ.x, (i - 3) * 0.3, -1.9), 0.15, F2.oz(BBQ.z, (i - 3) * 0.3, -1.9), o);
   function listen(on) { if (on && !S.onDown) { S.onDown = () => early(); document.addEventListener('pointerdown', S.onDown, true); } else if (!on && S.onDown) { document.removeEventListener('pointerdown', S.onDown, true); S.onDown = null; } }
   function early() { if (S.count < 0 || S.ph !== 'bow') return; S.early++; S.count = 0; S.ct = 0; if (S.p) S.p.dots(0); K.say(T.bowEarly, 2.6); }
   function startBow() { if (S.ph !== 'bow' || S.count >= 0) return; ctx.poke(); K.sfx('soft'); S.count = 0; S.ct = 0; K.bb.bowHarry(true); if (S.p) { S.p.hideBtn(true); S.p.dots(0); } K.say(T.bowWait, 3); setTimeout(() => listen(true), 450); }
@@ -127,7 +128,7 @@ function step2(K) {
       K.say(resumed ? T.back : T.s2in, 3.5);
     },
     enter(g) {
-      K.bb.show(BB.x, BB.z, BB.yaw); S.framed = false;
+      K.bb.show(BBQ.x, BBQ.z, BBQ.yaw); S.framed = false;
       const items = []; for (let i = 0; i < 7; i++) { const v = fishW(i); items.push({ x: v.x, y: v.y, z: v.z, w: 0.42, h: 0.42, yaw: 0, flat: true, cell: CELL.fish }); }
       S.q = cards(items, 'bcr-fish', { order: 2 }); g.add(S.q); paintFish();
       g.add(buildProps([{ k: 'basket', x: F2.x(-1.2, 1.2), z: F2.z(-1.2, 1.2) }], K.hAt));
@@ -135,10 +136,10 @@ function step2(K) {
     leave() { listen(false); K.bb.bowHarry(false); if (panelKind() === 'bcrbow' || panelKind() === 'bcrfish') closePanel(); S.p = null; S.q = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 1) return;
-      if (!S.framed) { S.framed = true; K.view(F2.sx, F2.sz, F2.tx, F2.tz, { pad: { pitch: 0.16, dist: 8.2, side: 0.62 }, phone: { pitch: 0.2, dist: 9.4, side: 0.45 } }); K.later(400, () => K.say(T.s2in, 3.5)); }
+      if (!S.framed) { S.framed = true; K.view(F2.sx, F2.sz, F2.tx, F2.tz, { pad: { pitch: 0.16, dist: 7.0, side: 0.3 }, phone: { pitch: 0.18, dist: 7.8, side: 0.12 } }); K.later(400, () => K.say(T.s2in, 3.5)); }
       if (S.framed && !S.p && !S.fin) { S.openT += dt; if (S.openT > 1.2 && (S.ph === 'fish' ? !!S.want || S.count < 0 : true)) open(); } else S.openT = 0;
       if (S.count >= 0) { S.ct += dt; const n = Math.min(3, Math.floor(S.ct / 1.1)); if (n !== S.count) { S.count = n; if (S.p) S.p.dots(n); if (n > 0) K.sfx('tink', 0.8 + n * 0.2); } if (S.ct >= 3.5) bowed(); }
-      if (S.shake > 0) { S.shake -= dt; const o = K.bb.pos(); if (o) K.bb.place(BB.x, BB.z, BB.yaw + Math.sin(S.shake * 20) * 0.12 * S.shake); if (S.shake <= 0) K.bb.place(BB.x, BB.z, BB.yaw); }
+      if (S.shake > 0) { S.shake -= dt; const o = K.bb.pos(); if (o) K.bb.place(BBQ.x, BBQ.z, BBQ.yaw + Math.sin(S.shake * 20) * 0.12 * S.shake); if (S.shake <= 0) K.bb.place(BBQ.x, BBQ.z, BBQ.yaw); }
     },
     tap(x, y) { if (S.count >= 0) return true; const h = K.bb.headW(K.v2); if (K.bb.ready() && K.near(h, x, y) < K.R() * 2.2) { K.bb.replay('Nuzzle', 0.25); K.burst(h, 0xff8ab0, 10); return true; } return false; },
     glow(on) { S.glow = on; if (!S.p) return; if (S.ph === 'bow') S.p.glow(on); else S.p.glow(on ? (S.n < S.want.n ? 'fish' : 'ok') : null); },

@@ -14,7 +14,7 @@ export function bcrCss() {
   const s = document.createElement('style'); s.id = 'bcrCss';
   s.textContent = `
   @media (max-width:700px){html body.bcrHigh:not(:has(#advTogether.on)) #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}}
-  body.bcrYard #funPrompt{display:none !important}
+  body.bcrYard #funPrompt,body.bcrYard #spPrompt{display:none !important}
   #bcrFeed{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;display:none;gap:6px;padding:6px 8px;border-radius:16px;
     background:rgba(40,24,10,.78);border:2px solid #d8a830;pointer-events:none;direction:rtl;font-family:${FONT}}
   #bcrFeed.on{display:flex} @media (max-width:700px){#bcrFeed.on{display:none}} body.modalOn #bcrFeed,body.inSpell #bcrFeed,body:has(#fcWheel.on) #bcrFeed{display:none}
