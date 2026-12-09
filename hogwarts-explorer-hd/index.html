@@ -171,6 +171,19 @@
 <script src="../hogwarts-explorer/lessons/transfiguration.js"></script>
 <script src="../hogwarts-explorer/lessons/astronomy.js"></script>
 <script src="../hogwarts-explorer/lessons/creatures.js"></script>
-<script type="module" src="./src/main.js"></script>
+<script>
+  // If a game file fails to download (a flaky connection, or a half-updated cache right after a
+  // new version goes live) the module graph never starts and the loader would spin forever.
+  // Say so, with a button that tries again.
+  window.__loadFail = function () {
+    if (window.__game) return;
+    var l = document.getElementById('load'); if (!l || l.classList.contains('hide') || l.dataset.failed) return;
+    l.dataset.failed = '1';
+    l.innerHTML = '<div style="text-align:center">\u{1F989} \u05DE\u05E9\u05D4\u05D5 \u05DC\u05D0 \u05E0\u05D8\u05E2\u05DF<br><br><button id="loadRetry" style="font:inherit;font-size:28px;padding:12px 30px;border-radius:26px;border:4px solid #ffd76a;background:rgba(60,40,120,.9);color:#ffe9a8">\u{1F504} \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1</button></div>';
+    document.getElementById('loadRetry').onclick = function () { location.reload(); };
+  };
+  setTimeout(window.__loadFail, 60000);
+</script>
+<script type="module" src="./src/main.js" onerror="window.__loadFail()"></script>
 </body>
 </html>
