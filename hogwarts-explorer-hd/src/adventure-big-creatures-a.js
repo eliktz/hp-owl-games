@@ -61,7 +61,7 @@ function step1(K) {
     leave() { S.q = null; S.fly = {}; feedStrip(null); },
     tick(dt) {
       if (!S.q || ctx.step !== 0) return; const T0 = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; K.view(F1.sx, F1.sz, F1.tx, F1.tz, { pad: { pitch: 0.28, dist: 6.0, side: -0.3 }, phone: { pitch: 0.32, dist: 6.6, side: 0.12 } }); feedStrip(S.list, S.found); K.later(600, () => K.say(T.s1in, 3.5)); }
+      if (!S.framed) { S.framed = true; K.view(F1.sx, F1.sz, F1.tx, F1.tz, { pad: { pitch: 0.3, dist: 5.2, side: 0.0 }, phone: { pitch: 0.32, dist: 6.6, side: 0.12 } }); feedStrip(S.list, S.found); K.later(600, () => K.say(T.s1in, 3.5)); }
       for (const id in S.fly) { S.fly[id] += dt / 1.3; const i = S.ids.indexOf(id), it = S.q.userData.items[i], v = iW(id, K.v1); it.x = v.x; it.y = v.y; it.z = v.z; if (S.fly[id] >= 1) got(id); }
       S.ids.forEach((id, i) => { if (S.found.includes(id) || S.fly[id] != null) return; const w = S.wig[id] || 0; if (w > 0) S.wig[id] = w - dt; S.q.userData.pose(i, { rz: w > 0 ? Math.sin(T0 * 30) * 0.3 : (id === 'seeds' ? Math.sin(T0 * 1.5) * 0.08 : 0), s: S.glow && id === next() ? 1 + Math.abs(Math.sin(T0 * 3.3)) * 0.35 : 1 }); });
       billboard(K, S.q, S.ids.map((id, i) => i).filter(i => S.ids[i] !== 'seeds'));
