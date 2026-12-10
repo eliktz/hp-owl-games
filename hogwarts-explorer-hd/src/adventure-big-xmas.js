@@ -128,7 +128,8 @@ function xmasScene(ctx) {
       try { bxmCss(); document.body.classList.add('bxmHigh'); } catch { /* ok */ }
       strip(null);
       const m = M(step); if (!m) return;
-      try { m.begin(resumed, cp || null); } catch (e) { console.warn('[big-xmas] begin -', e && e.message || e); }
+      try { m.begin(resumed, cp || null); } catch (e) { console.warn('[big-xmas] begin -', e && e.message || e); K.dbg.beginErr = String(e && e.message || e); }
+      (K.dbg.begins = K.dbg.begins || []).push({ step, resumed: !!resumed, cp: !!cp, lv: K.lv() });
       autoTrip(m);
     },
     update(dt, step) {

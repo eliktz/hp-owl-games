@@ -25,6 +25,7 @@ export const STEPS = [
 export const ORN = { ball: 'כדור', star: 'כוכב', bell: 'פעמון' };
 export const COL = { red: 'אדום', gold: 'זהב', blue: 'כחול', green: 'ירוק', purple: 'סגול', white: 'לבן', pink: 'ורוד' };
 export const DISH = { plate: 'צלחות', cup: 'גביעים', pud: 'פודינגים' };
+export const DISH1 = { plate: 'צלחת אחת', cup: 'גביע אחד', pud: 'פודינג אחד' };   // (one of a kind: Hebrew says the noun, then 'one')
 export const SNOW = { tophat: 'כובע', woolhat: 'כובע צמר', scarf: 'צעיף אדום', gscarf: 'צעיף ירוק', carrot: 'גזר', buttons: 'כפתורים', cone: 'אצטרובל' };
 export const PRIZE = { hat: 'כובע נייר', whistle: 'משרוקית', mouse: 'עכבר צעצוע', top: 'סביבון', crown: 'כתר', bell: 'פעמון' };
 export const T = {
@@ -57,7 +58,7 @@ export const T = {
   s3in: 'מי עורך את השולחן? 🍽️',
   tableTitle: '🍽️ לערוך את השולחן',
   order: (parts) => 'הגמדון צריך: ' + parts.join(', '),
-  part: (n, k) => n + ' ' + DISH[k],
+  part: (n, k) => (n === 1 ? DISH1[k] : n + ' ' + DISH[k]),
   partSum: (a, b, k) => a + ' + ' + b + ' ' + DISH[k],
   tooManyD: 'יותר מדי! הם קופצים בחזרה 🙂',
   fewD: 'עוד לא. בדוק את הכרטיס 🍽️',
