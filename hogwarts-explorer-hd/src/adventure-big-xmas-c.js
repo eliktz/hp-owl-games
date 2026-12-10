@@ -15,6 +15,7 @@ const STACK = { x: 0.3, z: 44.8 };
 const DRIFTS = [[-6, 44, 1.6], [6.5, 45, 1.8], [-8, 52, 2.2], [8, 53, 2.4], [-3.5, 55, 2], [4, 57, 2.2], [-10, 40, 1.8], [10, 40, 1.8]];
 // the snowy yard shared by both steps: ground, drifts (+ more), flakes, the elf
 function yardBase(K, g, more = []) {
+  K.bloom(true);
   g.add(buildSnow(0, 50, 46, 36, K.hAt));
   g.add(buildYard([...DRIFTS.map(([x, z, r]) => ({ k: 'drift', x, z, r })), ...more], K.hAt));
   const f = buildFlakes(120, { x0: -12, x1: 12, y0: K.hAt(0, 46) - 0.2, y1: K.hAt(0, 46) + 7, z0: 37, z1: 58, size: 0.08 }); g.add(f);
@@ -22,6 +23,7 @@ function yardBase(K, g, more = []) {
   return f;
 }
 const groundY = (K, x, z) => K.hAt(x, z) + 0.14;
+const PX = (K) => (K.phone() ? 0.55 : 1);   // a phone's narrow lens: everything the child taps sits closer to the middle
 
 // ---------------- step 5: the snowman ----------------
 const RADII = { 1: [0.5, 0.38, 0.27], 2: [0.5, 0.38, 0.27], 3: [0.5, 0.44, 0.38, 0.32, 0.26, 0.2] };
@@ -38,7 +40,7 @@ function step5(K) {
   const head = () => { const k = S.stack.length - 1, i = S.stack[k]; return { y: ballY(k) + S.r[i], r: S.r[i] }; };
   const slotOf = (kind) => { const h = head(), mid = S.stack.length > 1 ? S.stack[S.stack.length - 2] : S.stack[0], ym = ballY(Math.max(0, S.stack.length - 2)) + S.r[mid];
     return { tophat: { x: STACK.x, y: h.y + h.r + 0.14, z: STACK.z }, scarf: { x: STACK.x, y: h.y - h.r * 0.95, z: STACK.z - h.r * 0.75 }, carrot: { x: STACK.x + 0.12, y: h.y, z: STACK.z - h.r - 0.05 }, buttons: { x: STACK.x, y: ym, z: STACK.z - S.r[mid] - 0.02 } }[kind]; };
-  const pileP = (j) => ({ x: -2.6 + j * (5.2 / Math.max(1, S.pile.length - 1)), z: 42.0 });
+  const pileP = (j) => ({ x: (-2.6 + j * (5.2 / Math.max(1, S.pile.length - 1))) * PX(K), z: 42.0 });
   const thingW = (j, o) => { const it = S.q.userData.items[j]; return o.set(it.x, it.y, it.z); };
   const nextT = () => S.pile.findIndex((k, j) => S.need.includes(k) && !S.dressed.includes(k) && S.fly[j] == null);
   function stripNow() { strip({ key: 'snow' + S.need.join(), items: S.need.map(k => ({ art: (x, s) => snowArt(x, k, s), got: S.dressed.includes(k) })) }); }
@@ -63,7 +65,7 @@ function step5(K) {
     room: 'out',
     line: () => (K.phone() && S.ph === 'dress' ? T.snowLine + S.need.filter(k => !S.dressed.includes(k)).length : null),
     begin(resumed, cp) {
-      const lv = K.lv(); S.r = RADII[lv] || RADII[1]; S.need0 = NEED[lv] || 3; S.at = shuffle(BALLP.slice()).slice(0, S.r.length);
+      const lv = K.lv(); S.r = RADII[lv] || RADII[1]; S.need0 = NEED[lv] || 3; S.at = shuffle(BALLP.map(([x, z]) => [x * PX(K), z])).slice(0, S.r.length);
       const n = cp && cp.stack ? Math.min(cp.stack | 0, S.need0) : 0; S.stack = S.r.map((_, i) => i).sort((a, b) => S.r[b] - S.r[a]).slice(0, n);
       const D = DRESS[lv] || DRESS[1]; S.need = D[0].slice(); S.pile = shuffle([...D[0], ...D[1]]); S.dressed = cp && Array.isArray(cp.dressed) ? cp.dressed.filter(k => S.need.includes(k)) : [];
       S.ph = n >= S.need0 ? 'dress' : 'balls'; S.fin = false; S.roll = {}; S.fly = {}; save(); K.say(resumed && n ? T.back : T.s5in, 4);
@@ -108,7 +110,8 @@ function step6(K) {
   const S = { nums: [], hit: [], q: null, balls: null, flakes: null, throwing: null, spin: {}, wob: {}, glow: false, wrongs: 0, framed: false, fin: false };
   const save = () => K.cp({ nums: S.nums, hit: S.hit.slice() });
   const lv = () => K.lv(), N = () => S.nums.length;
-  const top = (b) => { const s = BSP[b]; return { x: s[0], y: K.hAt(s[0], s[1]) + (s[2] ? 2.12 : 1.4), z: s[1] }; };
+  const bx = (b) => BSP[b][0] * PX(K);
+  const top = (b) => { const s = BSP[b], x = bx(b); return { x, y: K.hAt(x, s[1]) + (s[2] ? 2.12 : 1.4), z: s[1] }; };
   const boardW = (b, o) => { const p = top(b); return o.set(p.x, p.y, p.z); };
   const asked = (b) => (lv() === 1 ? true : lv() === 2 ? S.nums[b] <= 5 : S.nums[b] !== 1 && S.nums[b] !== 5);
   const need = () => (lv() === 1 ? 3 : lv() === 2 ? 5 : 6);
@@ -132,14 +135,14 @@ function step6(K) {
     line: () => (K.phone() ? sign() : null),
     begin(resumed, cp) { S.nums = cp && Array.isArray(cp.nums) && cp.nums.length === boardsOf(lv()).nums.length ? cp.nums : boardsOf(lv()).nums; S.hit = cp && Array.isArray(cp.hit) ? cp.hit.filter(b => b < S.nums.length) : []; S.fin = false; S.throwing = null; save(); K.say(resumed && S.hit.length ? T.back : T.s6in, 4); },
     enter(g) {
-      const more = [{ k: 'snowman', x: BSP[0][0], z: BSP[0][1] }, { k: 'snowman', x: STACK.x, z: STACK.z, bucket: false }];
-      for (let b = 1; b < N(); b++) more.push({ k: 'board', x: BSP[b][0], z: BSP[b][1], ry: Math.atan2(YST.x - BSP[b][0], YST.z - BSP[b][1]) });
+      const more = [{ k: 'snowman', x: bx(0), z: BSP[0][1] }, { k: 'snowman', x: STACK.x, z: STACK.z, bucket: false }];
+      for (let b = 1; b < N(); b++) more.push({ k: 'board', x: bx(b), z: BSP[b][1], ry: Math.atan2(YST.x - bx(b), YST.z - BSP[b][1]) });
       S.flakes = yardBase(K, g, more); S.balls = buildBalls(1); g.add(S.balls); S.framed = false;
-      const items = S.nums.map((n, b) => { const p = top(b); return { x: p.x, y: p.y, z: p.z, w: 0.72, h: 0.72, yaw: 0, flat: false, cell: digCell(n) }; });
+      const items = S.nums.map((n, b) => { const p = top(b); return { x: p.x, y: p.y, z: p.z - 0.1, w: 0.72, h: 0.72, yaw: 0, flat: false, cell: digCell(n) }; });
       S.nums.forEach((n, b) => { const p = top(b); items.push({ x: p.x, y: p.y + 0.5, z: p.z, w: 0.4, h: 0.4, yaw: 0, flat: false, cell: CELL.q }); });
       const hy = K.hAt(STACK.x, STACK.z); items.push({ x: STACK.x, y: hy + 1.92, z: STACK.z, w: 0.4, h: 0.4, yaw: 0, flat: false, cell: snowCell('tophat') }, { x: STACK.x, y: hy + 1.22, z: STACK.z - 0.2, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: snowCell('scarf') });
       S.q = cards(items, 'bxm-boards', { order: 2 }); g.add(S.q);
-      K.col([{ type: 'circle', x: STACK.x, z: STACK.z, r: 0.55 }, { type: 'circle', x: BSP[0][0], z: BSP[0][1], r: 0.5 }]);
+      K.col([{ type: 'circle', x: STACK.x, z: STACK.z, r: 0.55 }, { type: 'circle', x: bx(0), z: BSP[0][1], r: 0.5 }]);
     },
     leave() { strip(null); S.q = null; S.balls = null; S.flakes = null; S.throwing = null; },
     tick(dt) {

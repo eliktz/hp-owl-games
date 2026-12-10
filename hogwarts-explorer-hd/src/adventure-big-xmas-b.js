@@ -70,10 +70,11 @@ function step3(K) {
 
 // ---------------- step 4: the presents ----------------
 const SPOTS = {
-  commonroom: { st: [0.6, 2.6, 0, -5], f: [[-2.2, -6.0], [2.0, -6.6], [-0.8, -4.6], [2.6, -3.6], [-2.6, -3.8], [0.6, -6.9], [-1.2, -0.4], [1.4, -4.8]], high: { x: 1.4, y: 4.0, z: -7.25 } },
+  commonroom: { st: [0.6, 2.6, 0.4, -6.5], f: [[-2.2, -6.0], [2.0, -6.6], [-0.8, -4.6], [2.6, -3.6], [-2.6, -3.8], [0.6, -6.9], [-1.2, -0.4], [1.4, -4.8]], high: { x: 1.4, y: 4.0, z: -7.25 },
+    pf: [[-1.3, -5.6], [-0.4, -6.0], [0.5, -5.6], [1.4, -6.0], [2.1, -5.6], [-0.9, -6.9], [0.9, -6.9], [1.9, -6.9]] },   // (in front of the hearth: seen through the gap between the table and the sofa)
   entrancehall: { st: [0, 3.5, 0, -5], f: [[-2.6, -3.0], [2.4, -5.2], [-1.6, -6.8], [2.8, -1.6], [-2.8, -1.0], [1.0, -7.4]] },
 };
-export const PRESVIEW = { pad: { pitch: 0.12, dist: 4.6, side: 0.25 }, phone: { pitch: 0.14, dist: 5.2, side: 0.08 } };
+export const PRESVIEW = { pad: { pitch: 0.2, dist: 4.6, side: 0.25 }, phone: { pitch: 0.14, dist: 5.2, side: 0.08 } };
 function plan(lv) {
   const all = []; for (const p of PAPER) for (const r of RIB) all.push({ p, r });
   let L, A;
@@ -91,7 +92,7 @@ function step4(K) {
   const save = () => K.cp({ L: S.L, A: S.A, D: S.D, found: S.found.slice() });
   const left = () => S.L.map((_, i) => i).filter(i => !S.found.includes(i));
   const room = () => { const i = left()[0]; return i == null ? 'commonroom' : S.L[i].room; };
-  const posOf = (o) => (o.spot < 0 ? { ...SPOTS.commonroom.high } : { x: SPOTS[o.room].f[o.spot][0], y: 0.32, z: SPOTS[o.room].f[o.spot][1] });
+  const posOf = (o) => { if (o.spot < 0) return { ...SPOTS.commonroom.high, x: K.phone() ? 0.5 : 1.6 }; const R = SPOTS[o.room]; if (R.pf) return { x: R.pf[o.spot][0], y: 0.32, z: R.pf[o.spot][1] }; const x = R.f[o.spot][0]; return { x: K.phone() ? x * 0.5 : x, y: 0.32, z: R.f[o.spot][1] }; };
   const iW = (j, o) => { const h = S.here[j], f = S.fly[j]; if (!h) return null; if (f != null) { const u = Math.min(1, f), p = player.pos, Y = K.Y(); return o.set(h.x + (p.x - h.x) * u, Y + h.y + (1.2 - h.y) * u + Math.sin(u * Math.PI) * 0.5, h.z + (p.z - h.z) * u); } return K.W(h.x, h.y, h.z, o); };
   const nextJ = () => { const L = left().filter(i => S.L[i].room === interiors.active); const i = L.find(i => S.L[i].spot >= 0) ?? L[0]; return i == null ? -1 : S.here.findIndex(h => h.t === 'L' && h.i === i); };
   function stripNow() { strip({ key: 'pres' + S.L.map(c => c.p + c.r).join(), items: S.L.map((c, i) => ({ art: K.lv() === 1 ? (x, s) => presArt(x, c.p, 'gold', s) : (x, s) => presArt(x, c.p, c.r, s), got: S.found.includes(i) })) }); }
@@ -127,7 +128,7 @@ function step4(K) {
       S.A.forEach((c, i) => { if (c.room === r) S.here.push({ t: 'A', i, cell: presCell(c.p, c.r), ...posOf(c) }); });
       S.D.forEach((c, i) => { if (c.room === r && c.spot != null) S.here.push({ t: 'D', i, cell: CELL[c.k], ...posOf(c) }); });
       S.q = cards(S.here.map(h => ({ x: h.x, y: h.y, z: h.z, w: 0.62, h: 0.62, yaw: 0, flat: false, cell: h.cell })), 'bxm-presents', { order: 2 }); g.add(S.q);
-      if (r === 'commonroom') K.elf(g, -1.6, -1.6, 2.6); stripNow();
+      if (r === 'commonroom') K.elf(g, 2.6, -6.2, -2.6); stripNow();
     },
     leave() { S.q = null; S.here = []; S.fly = {}; },
     tick(dt) {

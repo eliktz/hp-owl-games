@@ -17,6 +17,7 @@ import { makeD } from './adventure-big-xmas-d.js';
 import { closePanel } from './adventure-big-party-ui.js';
 import { drawCard, drawKeep, bxmCss, strip } from './adventure-big-xmas-ui.js';
 import { buildElf } from './adventure-big-xmas-build.js';
+import { BLOOM } from './config.js';
 
 export const BIG_XMAS = {
   id: 'big-xmas', book: 'big', long: true, open: true, title: TITLE, ico: '🎄', col: '#8a1e2a', col2: '#f4ecd0', helper: { ico: '🧦', name: HELPER },
@@ -84,6 +85,9 @@ function xmasScene(ctx) {
       if (room === 'out') { if (interiors.active) interiors.exit(); K.soon(() => K.out(), () => { try { player.teleport(0, 39); } catch { /* ok */ } }); }
       else if (interiors.active !== room) interiors.enter(room);
     },
+    // sunlit snow over a whole view crosses the bloom threshold (a white haze over everything, measured 10 Dec): while the
+    // snowy yard is built the threshold goes up (the public __game.post.set), and it is put back the moment the view goes
+    bloom(on) { try { const P = window.__game.post; if (!P || !P.set) return; P.set({ threshold: on ? 2.6 : BLOOM.threshold }); K.bloomed = on; } catch { /* no post tier */ } },
     v1: new Vector3(), v2: new Vector3(),
   };
   const mods = [...makeA(K), ...makeB(K), ...makeC(K), ...makeD(K)];
@@ -97,6 +101,7 @@ function xmasScene(ctx) {
     if (c.room) { try { if (m) m.leave(); } catch (e) { console.warn('[big-xmas] leave -', e && e.message || e); } }
     if (c.g) { if (c.g.parent) c.g.parent.remove(c.g); dispose(c.g); }
     const C = player.colliders; if (Array.isArray(C)) for (const q of K.cols) { const i = C.indexOf(q); if (i >= 0) C.splice(i, 1); }
+    if (K.bloomed) K.bloom(false);
     K.cols.length = 0; K.elves.length = 0; c.room = null; c.g = null; c.step = -1;
   }
   function watch() {

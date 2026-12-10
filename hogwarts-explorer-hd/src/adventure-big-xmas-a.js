@@ -13,7 +13,7 @@ export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export function billboard(K, q, list) { const c = K.ctx.camera.position, Y = K.Y(); for (const i of list) { const it = q.userData.items[i]; it.yaw = Math.atan2(c.x - it.x, c.z - it.z); q.userData.pose(i, {}); } void Y; }
 // the hall layout (room-local): the big fir, the small one, where Harry stands, the elf, the crate, the star's box
 export const TREE = { x: 2.0, z: -10.5, h: 3.6, r: 1.3 }, TREE2 = { x: -2.3, z: -11.0, h: 2.5, r: 0.9 };
-export const ST = { x: 0.9, z: -5.0 }, ELF = { x: -1.5, z: -8.4 }, CRATE = { x: -0.3, z: -7.5 };
+export const ST = { x: 0.9, z: -5.0 }, ELF = { x: -1.5, z: -8.4 }, CRATE = { x: 0.0, z: -7.5 };
 export const FACE = Math.atan2(ST.x - TREE.x, ST.z - TREE.z);
 export const HALLVIEW = { pad: { pitch: 0.26, dist: 6.0, side: 0.3 }, phone: { pitch: 0.24, dist: 7.0, side: 0.1 } };
 export function hallBase(K, g, opt = {}) {
