@@ -12,7 +12,7 @@ export { quiet };
 const mat = (o = {}) => new MeshStandardMaterial({ vertexColors: true, roughness: 0.8, ...o });
 export const cards = (items, name, opt) => quadSet(items, atlas(), 8, 8, name, opt);
 export const triCount = (o) => { let n = 0; o.traverse(m => { if (m.isMesh) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); } }); return Math.round(n); };
-const FIR = 0x1f5a32, FIR2 = 0x2a7040, WOOD = 0x6a4428, GOLD = 0xe0b040, RED = 0xb8202a, WHITE = 0xf2f4f8, SNOWC = 0xeef3fa;
+const FIR = 0x1f5a32, FIR2 = 0x2a7040, WOOD = 0x6a4428, GOLD = 0xe0b040, RED = 0xb8202a, WHITE = 0xf2f4f8, SNOWC = 0xb8c2d0;
 
 // ---- the house-elf: big ears, big eyes, a tea-towel tunic, a woolly hat; facing +z, origin at the feet, ~0.95 m ----
 export function buildElf(hat = 0xd03a3a, name = 'bxm-elf') {
@@ -78,7 +78,7 @@ export function buildCrate(name = 'bxm-crate') {
 // ---- the snowy courtyard: ONE ground mesh over the terrain (+5 cm), drifts, snowmen, boards; world x / z ----
 export function buildSnow(cx, cz, w, d, hAt, name = 'bxm-snow') {
   const g = new PlaneGeometry(w, d, 26, 22); g.rotateX(-Math.PI / 2);
-  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, hAt(x, z) + 0.06, z); }
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, hAt(x, z) + 0.14, z); }
   g.computeVertexNormals(); paint(g, SNOWC);
   return quiet(new Mesh(g, mat({ roughness: 0.95 })), name);
 }

@@ -12,10 +12,10 @@ export const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export function billboard(K, q, list) { const c = K.ctx.camera.position, Y = K.Y(); for (const i of list) { const it = q.userData.items[i]; it.yaw = Math.atan2(c.x - it.x, c.z - it.z); q.userData.pose(i, {}); } void Y; }
 // the hall layout (room-local): the big fir, the small one, where Harry stands, the elf, the crate, the star's box
-export const TREE = { x: 2.0, z: -10.5, h: 4.3, r: 1.35 }, TREE2 = { x: -2.3, z: -11.0, h: 2.8, r: 0.95 };
-export const ST = { x: 0.9, z: -5.0 }, ELF = { x: -0.5, z: -8.6 }, CRATE = { x: 0.9, z: -8.2 };
+export const TREE = { x: 2.0, z: -10.5, h: 3.6, r: 1.3 }, TREE2 = { x: -2.3, z: -11.0, h: 2.5, r: 0.9 };
+export const ST = { x: 0.9, z: -5.0 }, ELF = { x: -1.5, z: -8.4 }, CRATE = { x: -0.3, z: -7.5 };
 export const FACE = Math.atan2(ST.x - TREE.x, ST.z - TREE.z);
-export const HALLVIEW = { pad: { pitch: 0.2, dist: 5.4, side: 0.3 }, phone: { pitch: 0.16, dist: 6.4, side: 0.1 } };
+export const HALLVIEW = { pad: { pitch: 0.26, dist: 6.0, side: 0.3 }, phone: { pitch: 0.24, dist: 7.0, side: 0.1 } };
 export function hallBase(K, g, opt = {}) {
   g.add(buildHall([{ k: 'tree', ...TREE, candles: true }, { k: 'tree', ...TREE2 }, ...(opt.more || [])]));
   K.elf(g, ELF.x, ELF.z, Math.atan2(ST.x - ELF.x, ST.z - ELF.z));
@@ -103,7 +103,7 @@ function step2(K) {
   const N = () => S.row.length;
   const save = () => K.cp({ open: S.ph !== 'crate', hung: S.hung, seq: S.seq.map(oid), dis: S.dis.map(oid) });
   const crateW = (o) => K.W(CRATE.x, 0.45, CRATE.z, o);
-  const rowPos = (j) => { const per = Math.ceil(N() / 2), r = Math.floor(j / per), c = j % per, n = r ? N() - per : per; return { x: 1.25 + (c - (n - 1) / 2) * 0.58, y: 2.35 - r * 0.7, z: -8.0 }; };
+  const rowPos = (j) => { const per = Math.ceil(N() / 2), r = Math.floor(j / per), c = j % per, n = r ? N() - per : per; return { x: 0.9 + (c - (n - 1) / 2) * 0.56, y: 2.2 - r * 0.66, z: -7.6 }; };
   const cardW = (j, o) => { const it = S.q.userData.items[j]; return o.set(it.x, K.Y() + it.y, it.z); };
   const want = () => (S.hung < S.seq.length ? oid(S.seq[S.hung]) : null);
   const rightJ = () => S.row.findIndex((o, j) => S.at[j] < 0 && S.fly[j] == null && oid(o) === want());

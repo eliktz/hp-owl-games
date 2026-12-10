@@ -70,10 +70,10 @@ function step3(K) {
 
 // ---------------- step 4: the presents ----------------
 const SPOTS = {
-  commonroom: { st: [0.6, 2.4, 0, -5], f: [[-2.4, -6.2], [2.3, -6.6], [-0.7, -4.4], [4.8, -3.0], [-5.2, -3.2], [0.6, -6.9], [-3.0, -0.4], [5.4, -6.0]], high: { x: 1.3, y: 4.0, z: -7.25 } },
-  entrancehall: { st: [0, 3.5, 0, -5], f: [[-3.4, -3.0], [3.0, -5.2], [-2.0, -6.8], [4.0, -1.6], [-4.5, -1.0], [1.2, -7.4]] },
+  commonroom: { st: [0.6, 2.6, 0, -5], f: [[-2.2, -6.0], [2.0, -6.6], [-0.8, -4.6], [2.6, -3.6], [-2.6, -3.8], [0.6, -6.9], [-1.2, -0.4], [1.4, -4.8]], high: { x: 1.4, y: 4.0, z: -7.25 } },
+  entrancehall: { st: [0, 3.5, 0, -5], f: [[-2.6, -3.0], [2.4, -5.2], [-1.6, -6.8], [2.8, -1.6], [-2.8, -1.0], [1.0, -7.4]] },
 };
-export const PRESVIEW = { pad: { pitch: 0.34, dist: 4.6, side: 0.3 }, phone: { pitch: 0.36, dist: 5.4, side: 0.1 } };
+export const PRESVIEW = { pad: { pitch: 0.12, dist: 4.6, side: 0.25 }, phone: { pitch: 0.14, dist: 5.2, side: 0.08 } };
 function plan(lv) {
   const all = []; for (const p of PAPER) for (const r of RIB) all.push({ p, r });
   let L, A;

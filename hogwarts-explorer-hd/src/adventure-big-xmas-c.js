@@ -10,18 +10,18 @@ import { strip } from './adventure-big-xmas-ui.js';
 import { shuffle, billboard } from './adventure-big-xmas-a.js';
 
 export const YST = { x: 0, z: 39, tx: 0, tz: 46 };
-export const YARDVIEW = { pad: { pitch: 0.3, dist: 5.4, side: 0.25 }, phone: { pitch: 0.34, dist: 6.6, side: 0.08 } };
+export const YARDVIEW = { pad: { pitch: 0.42, dist: 6.0, side: 0.25 }, phone: { pitch: 0.44, dist: 7.0, side: 0.08 } };
 const STACK = { x: 0.3, z: 44.8 };
 const DRIFTS = [[-6, 44, 1.6], [6.5, 45, 1.8], [-8, 52, 2.2], [8, 53, 2.4], [-3.5, 55, 2], [4, 57, 2.2], [-10, 40, 1.8], [10, 40, 1.8]];
 // the snowy yard shared by both steps: ground, drifts (+ more), flakes, the elf
 function yardBase(K, g, more = []) {
   g.add(buildSnow(0, 50, 46, 36, K.hAt));
   g.add(buildYard([...DRIFTS.map(([x, z, r]) => ({ k: 'drift', x, z, r })), ...more], K.hAt));
-  const f = buildFlakes(160, { x0: -12, x1: 12, y0: K.hAt(0, 46) - 0.2, y1: K.hAt(0, 46) + 7, z0: 37, z1: 58, size: 0.12 }); g.add(f);
+  const f = buildFlakes(120, { x0: -12, x1: 12, y0: K.hAt(0, 46) - 0.2, y1: K.hAt(0, 46) + 7, z0: 37, z1: 58, size: 0.08 }); g.add(f);
   K.elf(g, -2.3, 41.6, Math.atan2(YST.x + 2.3, YST.z - 41.6));
   return f;
 }
-const groundY = (K, x, z) => K.hAt(x, z) + 0.06;
+const groundY = (K, x, z) => K.hAt(x, z) + 0.14;
 
 // ---------------- step 5: the snowman ----------------
 const RADII = { 1: [0.5, 0.38, 0.27], 2: [0.5, 0.38, 0.27], 3: [0.5, 0.44, 0.38, 0.32, 0.26, 0.2] };
@@ -101,7 +101,7 @@ function step5(K) {
 }
 
 // ---------------- step 6: the snowball game ----------------
-const BSP = [[3.6, 46.2, 1], [-4.0, 47.4], [-2.4, 49.0], [-0.6, 49.8], [1.2, 49.8], [3.0, 48.6], [-1.7, 46.6], [4.6, 48.8]];   // [x, z, on the snowman]
+const BSP = [[3.0, 44.6, 1], [-3.4, 45.2], [-2.2, 46.6], [-0.9, 47.2], [1.4, 47.2], [2.4, 46.4], [-1.6, 44.4], [4.2, 46.6]];   // [x, z, on the snowman]
 function boardsOf(lv) { if (lv === 1) return { nums: shuffle([1, 2, 3, 4, 5]) }; if (lv === 2) return { nums: shuffle([1, 2, 3, 4, 5, 6, 7]) }; return { nums: shuffle([2, 8, 3, 7, 4, 6, 1, 5]) }; }
 function step6(K) {
   const { ctx, player } = K;
@@ -135,7 +135,7 @@ function step6(K) {
       const more = [{ k: 'snowman', x: BSP[0][0], z: BSP[0][1] }, { k: 'snowman', x: STACK.x, z: STACK.z, bucket: false }];
       for (let b = 1; b < N(); b++) more.push({ k: 'board', x: BSP[b][0], z: BSP[b][1], ry: Math.atan2(YST.x - BSP[b][0], YST.z - BSP[b][1]) });
       S.flakes = yardBase(K, g, more); S.balls = buildBalls(1); g.add(S.balls); S.framed = false;
-      const items = S.nums.map((n, b) => { const p = top(b); return { x: p.x, y: p.y, z: p.z, w: 0.62, h: 0.62, yaw: 0, flat: false, cell: digCell(n) }; });
+      const items = S.nums.map((n, b) => { const p = top(b); return { x: p.x, y: p.y, z: p.z, w: 0.72, h: 0.72, yaw: 0, flat: false, cell: digCell(n) }; });
       S.nums.forEach((n, b) => { const p = top(b); items.push({ x: p.x, y: p.y + 0.5, z: p.z, w: 0.4, h: 0.4, yaw: 0, flat: false, cell: CELL.q }); });
       const hy = K.hAt(STACK.x, STACK.z); items.push({ x: STACK.x, y: hy + 1.92, z: STACK.z, w: 0.4, h: 0.4, yaw: 0, flat: false, cell: snowCell('tophat') }, { x: STACK.x, y: hy + 1.22, z: STACK.z - 0.2, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: snowCell('scarf') });
       S.q = cards(items, 'bxm-boards', { order: 2 }); g.add(S.q);
