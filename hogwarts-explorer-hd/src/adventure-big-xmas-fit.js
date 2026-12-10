@@ -45,8 +45,12 @@ export function makeFit(K) {
     // a step framed its view: search a moment later (its things are built by then)
     start() { if (!K.phone()) return; F.on = true; F.wait = 0.5; F.tries = 0; F.best = 1e9; F.list = null; },
     // the view goes (or the quest ends): the camera looks at Harry's head again
-    reset() { F.on = false; F.list = null; const c = C(); if (c && F.head0 != null) c.headY = F.head0; F.head0 = null; },
+    reset() { F.on = false; F.list = null; F.n = null; const c = C(); if (c && F.head0 != null) c.headY = F.head0; F.head0 = null; },
     tick(dt) {
+      if (!F.on && K.phone() && C()) {   // more things appeared (the ornament row after the crate, the dress pile, Harry's presents): frame again
+        const P = K.fitPts ? K.fitPts() : null, n = P ? P.filter(Boolean).length : -1;
+        if (F.n != null && n > F.n) { F.n = n; this.start(); return; } F.n = n;
+      }
       if (!F.on || !C()) return;
       if (F.wait > 0) { F.wait -= dt; return; }
       if (!F.list) {   // a coarse grid round the step's framing: look point x arm length x pitch

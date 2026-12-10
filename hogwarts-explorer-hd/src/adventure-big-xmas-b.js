@@ -74,9 +74,10 @@ const SPOTS = {
   // (-1.5, -2.9), a real Accio target, is off to the side and does not take the cast (freecast's aim score)
   commonroom: { st: [2.4, -2.4, 0.6, -6.6], f: [[-2.2, -6.0], [2.0, -6.6], [-0.8, -4.6], [2.6, -3.6], [-2.6, -3.8], [0.6, -6.9], [-1.2, -0.4], [1.4, -4.8]], high: { x: 1.4, y: 4.0, z: -7.25 },
     pf: [[-1.3, -5.6], [-0.4, -6.0], [0.5, -5.6], [1.4, -6.0], [2.1, -5.6], [-0.9, -6.9], [0.9, -6.9], [1.9, -6.9]] },   // (in front of the hearth: seen through the gap between the table and the sofa)
-  entrancehall: { st: [0, 3.5, 0, -5], f: [[-2.6, -3.0], [2.4, -5.2], [-1.6, -6.8], [2.8, -1.6], [-2.8, -1.0], [1.0, -7.4]],
+  entrancehall: { st: [0, 3.5, 0, -5], stp: [0, 1.5, 0, -5], f: [[-2.6, -3.0], [2.4, -5.2], [-1.6, -6.8], [2.8, -1.6], [-2.8, -1.0], [1.0, -7.4]],
     pp: [[-1.0, -4.0], [1.0, -5.6], [-1.0, -5.6], [1.0, -4.0], [0.0, -4.6], [0.0, -6.2]] },   // (a phone: two rows ahead, well inside its narrow lens)
 };
+const EHVIEW = { pad: { pitch: 0.2, dist: 4.6, side: 0.25 }, phone: { pitch: 0.3, dist: 5.0, side: 0.0 } };   // (the entrance hall: a phone looks straight down the hall, its arm clear of the walls)
 export const PRESVIEW = { pad: { pitch: 0.2, dist: 4.6, side: 0.25 }, phone: { pitch: 0.2, dist: 5.2, side: 0.32 } };   // (a phone looks past Harry's shoulder at the hearth)
 function plan(lv) {
   const all = []; for (const p of PAPER) for (const r of RIB) all.push({ p, r });
@@ -136,7 +137,7 @@ function step4(K) {
     leave() { S.q = null; S.here = []; S.fly = {}; },
     tick(dt) {
       if (!S.q || ctx.step !== 3) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; const v = SPOTS[interiors.active].st; K.view(v[0], v[1], v[2], v[3], PRESVIEW); stripNow(); K.later(600, () => K.say(left().every(i => S.L[i].spot < 0) ? T.highP : T.s4in, 3.5)); }
+      if (!S.framed) { S.framed = true; const R0 = SPOTS[interiors.active], v = (K.phone() && R0.stp) || R0.st; K.view(v[0], v[1], v[2], v[3], interiors.active === 'entrancehall' ? EHVIEW : PRESVIEW); stripNow(); K.later(600, () => K.say(left().every(i => S.L[i].spot < 0) ? T.highP : T.s4in, 3.5)); }
       for (const j in S.fly) { S.fly[j] += dt / 1.3; const v = iW(+j, K.v1), it = U.items[j]; it.x = v.x; it.y = v.y - K.Y(); it.z = v.z; if (S.fly[j] >= 1) got(+j); }
       const nj = nextJ();
       S.here.forEach((h, j) => { const w = S.wig[j] || 0; if (w > 0) S.wig[j] = w - dt; U.pose(j, { s: h.gone ? 0 : (S.glow && j === nj ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.3 : 1), rz: w > 0 ? Math.sin(t * 30) * 0.3 : 0 }); });
