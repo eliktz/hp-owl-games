@@ -70,8 +70,9 @@ function step3(K) {
 
 // ---------------- step 4: the presents ----------------
 const SPOTS = {
-  // the common room stand is within 8 m of the mantel present (Accio's reach)
-  commonroom: { st: [0.8, 0.2, 0.4, -6.5], f: [[-2.2, -6.0], [2.0, -6.6], [-0.8, -4.6], [2.6, -3.6], [-2.6, -3.8], [0.6, -6.9], [-1.2, -0.4], [1.4, -4.8]], high: { x: 1.4, y: 4.0, z: -7.25 },
+  // the common room stand: within 8 m of the mantel present (Accio's reach) and to the right, so the chessboard at
+  // (-1.5, -2.9), a real Accio target, is off to the side and does not take the cast (freecast's aim score)
+  commonroom: { st: [2.4, -2.4, 0.6, -6.6], f: [[-2.2, -6.0], [2.0, -6.6], [-0.8, -4.6], [2.6, -3.6], [-2.6, -3.8], [0.6, -6.9], [-1.2, -0.4], [1.4, -4.8]], high: { x: 1.4, y: 4.0, z: -7.25 },
     pf: [[-1.3, -5.6], [-0.4, -6.0], [0.5, -5.6], [1.4, -6.0], [2.1, -5.6], [-0.9, -6.9], [0.9, -6.9], [1.9, -6.9]] },   // (in front of the hearth: seen through the gap between the table and the sofa)
   entrancehall: { st: [0, 3.5, 0, -5], f: [[-2.6, -3.0], [2.4, -5.2], [-1.6, -6.8], [2.8, -1.6], [-2.8, -1.0], [1.0, -7.4]] },
 };
@@ -93,7 +94,7 @@ function step4(K) {
   const save = () => K.cp({ L: S.L, A: S.A, D: S.D, found: S.found.slice() });
   const left = () => S.L.map((_, i) => i).filter(i => !S.found.includes(i));
   const room = () => { const i = left()[0]; return i == null ? 'commonroom' : S.L[i].room; };
-  const posOf = (o) => { if (o.spot < 0) return { ...SPOTS.commonroom.high, x: K.phone() ? 0.5 : 1.6 }; const R = SPOTS[o.room]; if (R.pf) return { x: R.pf[o.spot][0], y: 0.32, z: R.pf[o.spot][1] }; const x = R.f[o.spot][0]; return { x: K.phone() ? x * 0.5 : x, y: 0.32, z: R.f[o.spot][1] }; };
+  const posOf = (o) => { if (o.spot < 0) return { ...SPOTS.commonroom.high, x: K.phone() ? 1.2 : 1.6 }; const R = SPOTS[o.room]; if (R.pf) return { x: R.pf[o.spot][0], y: 0.32, z: R.pf[o.spot][1] }; const x = R.f[o.spot][0]; return { x: K.phone() ? x * 0.5 : x, y: 0.32, z: R.f[o.spot][1] }; };
   const iW = (j, o) => { const h = S.here[j], f = S.fly[j]; if (!h) return null; if (f != null) { const u = Math.min(1, f), p = player.pos, Y = K.Y(); return o.set(h.x + (p.x - h.x) * u, Y + h.y + (1.2 - h.y) * u + Math.sin(u * Math.PI) * 0.5, h.z + (p.z - h.z) * u); } return K.W(h.x, h.y, h.z, o); };
   const nextJ = () => { const L = left().filter(i => S.L[i].room === interiors.active); const i = L.find(i => S.L[i].spot >= 0) ?? L[0]; return i == null ? -1 : S.here.findIndex(h => h.t === 'L' && h.i === i); };
   function stripNow() { strip({ key: 'pres' + S.L.map(c => c.p + c.r).join(), items: S.L.map((c, i) => ({ art: K.lv() === 1 ? (x, s) => presArt(x, c.p, 'gold', s) : (x, s) => presArt(x, c.p, c.r, s), got: S.found.includes(i) })) }); }
