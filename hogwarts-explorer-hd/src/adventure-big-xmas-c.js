@@ -22,7 +22,7 @@ function yardBase(K, g, more = []) {
   return f;
 }
 const groundY = (K, x, z) => K.hAt(x, z) + 0.14;
-const PX = (K) => (K.phone() ? 0.55 : 1);
+const PX = (K) => (K.phone() ? 0.45 : 1);
 const PZ = (K, z) => (K.phone() ? 39 + (z - 39) * 0.72 : z);   // (and nearer: far things sat under the phone's 🤝 button)   // a phone's narrow lens: everything the child taps sits closer to the middle
 
 // ---------------- step 5: the snowman ----------------
