@@ -14,7 +14,7 @@ export function bxmCss() {
   const s = document.createElement('style'); s.id = 'bxmCss';
   s.textContent = `
   @media (max-width:700px){html body.bxmHigh:not(:has(#advTogether.on)) #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}}
-  @media (max-width:700px){body.bpOn:has(#bpPanel[data-kind="bxmcandle"]) #fcBtn{visibility:visible}}
+  @media (max-width:700px){#bpPanel[data-kind="bxmcandle"]{right:calc(206px + env(safe-area-inset-right))} body.bpOn:has(#bpPanel[data-kind="bxmcandle"]) #fcBtn,body.bpOn:has(#bpPanel[data-kind="bxmcandle"]) #wandBtn{visibility:visible}}
   body.bxmHall #funPrompt,body.bxmHall #spPrompt,body.bxmYard #funPrompt,body.bxmYard #spPrompt{display:none !important}
   #bxmStrip{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;display:none;align-items:center;gap:4px;padding:5px 7px;border-radius:16px;
     background:rgba(60,14,20,.82);border:2px solid #e0b040;pointer-events:none;direction:ltr;font-family:${FONT};max-width:calc(100vw - 130px);flex-wrap:wrap}
