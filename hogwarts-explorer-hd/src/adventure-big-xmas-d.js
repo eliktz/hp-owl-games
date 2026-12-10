@@ -129,6 +129,7 @@ function step8(K) {
     glow(on) { S.glow = on; },
     goal(out) { if (S.ph === 'star' || S.ph === 'light') return starW(out); const k = nextG(); return k >= 0 ? giftW(k, out) : null; },
     next() { if (S.fin) return false; if (S.ph === 'star') lift(); else if (S.ph === 'light') light(); else if (S.ph === 'gifts') { const k = nextG(); if (k >= 0) openG(k); } return !S.fin; },
+    pts: () => (S.q ? [K.W(BOX.x, 0.55, BOX.z), K.W(TOP.x, TOP.y, TOP.z), ...S.order.map((_, k) => giftW(k, K.W(0, 0, 0)))] : null),
     state: () => ({ s8: { ph: S.ph, tags: S.tags, order: S.order, opened: S.opened.slice(), next: nextG(), built: !!S.q, framed: S.framed, wrongs: S.wrongs, flakes: !!(S.flakes && S.flakes.visible), fin: S.fin } }),
     dbg: Object.assign(K.dbg, { starW: () => (S.q && (S.ph === 'star' || S.ph === 'light') ? starW(K.v1.clone()) : null), giftW: (k) => (S.q && S.ph === 'gifts' && !S.opened.includes(k) ? giftW(k, K.v1.clone()) : null) }),
   };

@@ -48,13 +48,15 @@ export const envR = (T, y) => Math.max(0.05, T.r * (0.55 + T.h - y) / T.h);
 export function spot(T, fy, a, out = { x: 0, y: 0, z: 0 }, k = 0.94) { const y = 0.55 + T.h * fy, r = envR(T, y) * k; out.x = T.x + Math.sin(a) * r; out.y = y; out.z = T.z + Math.cos(a) * r; return out; }
 // the candles (9 white sticks) on the front of the big tree: their tops = where the flames sit
 export const CANDLES = [[0.14, -0.9], [0.14, 0.05], [0.14, 0.95], [0.38, -0.6], [0.38, 0.45], [0.6, -0.95], [0.6, 0.0], [0.6, 0.9], [0.8, -0.3]];
+// on a phone the candles sit lower on the tree (its top half would reach the 🤝 button's place on a short phone)
+export const CFY = (fy) => (innerWidth / Math.max(1, innerHeight) < 0.8 ? fy * 0.75 : fy);
 export const HOOKS = [[0.27, -1.0], [0.27, -0.35], [0.27, 0.3], [0.27, 0.95], [0.5, -0.8], [0.5, -0.15], [0.5, 0.5], [0.7, 0.35]];
 
 // ---- the hall props: list of { k, ... } in room-local x / z; ONE merged mesh ----
 export function buildHall(list, name = 'bxm-hall') {
   const P = [];
   for (const p of list) {
-    if (p.k === 'tree') { treeParts(p, P, p.garland !== false); if (p.candles) for (const [fy, a] of CANDLES) { const s = spot(p, fy, a, {}, 0.98); P.push(paint(place(new CylinderGeometry(0.035, 0.035, 0.2, 5), s.x, s.y + 0.1, s.z), WHITE)); } }
+    if (p.k === 'tree') { treeParts(p, P, p.garland !== false); if (p.candles) for (const [fy, a] of CANDLES) { const s = spot(p, CFY(fy), a, {}, 0.98); P.push(paint(place(new CylinderGeometry(0.035, 0.035, 0.2, 5), s.x, s.y + 0.1, s.z), WHITE)); } }
     else if (p.k === 'trestle') {
       P.push(paint(place(new BoxGeometry(p.w, 0.06, p.d), p.x, 0.82, p.z, 0, p.ry || 0), WOOD));
       P.push(paint(place(new BoxGeometry(p.w + 0.08, 0.02, p.d + 0.1), p.x, 0.86, p.z, 0, p.ry || 0), 0xf4ecd8));

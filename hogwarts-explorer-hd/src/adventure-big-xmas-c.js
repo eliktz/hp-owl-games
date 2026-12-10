@@ -97,6 +97,7 @@ function step5(K) {
     goal(out) { if (S.ph === 'balls') { const b = bigJ(); return b != null ? ballW(b, out) : null; } const j = nextT(); return j >= 0 ? thingW(j, out) : null; },
     next() { if (S.fin) return false; if (Object.keys(S.roll).length || Object.keys(S.fly).length) return true; if (S.ph === 'balls') tapBall(bigJ()); else { const j = nextT(); if (j >= 0) tapThing(j); } return !S.fin; },
     fast() { strip(null); },
+    pts: () => (S.q ? [...S.r.map((_, i) => ballW(i, K.W(0, 0, 0))), ...S.pile.map((_, j) => thingW(j, K.W(0, 0, 0)))] : null),
     state: () => ({ s5: { ph: S.ph, r: S.r, stack: S.stack.slice(), need0: S.need0, big: bigJ(), need: S.need, pile: S.pile, dressed: S.dressed.slice(), next: nextT(), rolling: Object.keys(S.roll).length, built: !!S.q, framed: S.framed, wrongs: S.wrongs, fin: S.fin } }),
     dbg: Object.assign(K.dbg, { ballW: (i) => (S.balls && !S.stack.includes(i) ? ballW(i, K.v1.clone()) : null), thingW: (j) => (S.q && S.ph === 'dress' && !S.dressed.includes(S.pile[j]) ? thingW(j, K.v1.clone()) : null) }),
   };
@@ -162,6 +163,7 @@ function step6(K) {
     goal(out) { const b = nextB(); return b >= 0 ? boardW(b, out) : null; },
     next() { if (S.fin) return false; if (S.throwing) return true; const b = nextB(); if (b >= 0) tapB(b); return !S.fin; },
     fast() { strip(null); },
+    pts: () => (S.q ? S.nums.map((_, b) => boardW(b, K.W(0, 0, 0))) : null),
     state: () => ({ s6: { nums: S.nums, hit: S.hit.slice(), need: need(), next: nextB(), wrong: S.nums.findIndex((n, b) => !S.hit.includes(b) && !asked(b) && lv() > 1), throwing: !!S.throwing, built: !!S.q, framed: S.framed, wrongs: S.wrongs, fin: S.fin } }),
     dbg: Object.assign(K.dbg, { boardW: (b) => (S.q ? boardW(b, K.v1.clone()) : null) }),
   };

@@ -94,7 +94,7 @@ function step4(K) {
   const save = () => K.cp({ L: S.L, A: S.A, D: S.D, found: S.found.slice() });
   const left = () => S.L.map((_, i) => i).filter(i => !S.found.includes(i));
   const room = () => { const i = left()[0]; return i == null ? 'commonroom' : S.L[i].room; };
-  const posOf = (o) => { if (o.spot < 0) return { ...SPOTS.commonroom.high, x: K.phone() ? 1.2 : 1.6 }; const R = SPOTS[o.room]; if (R.pf) return { x: R.pf[o.spot][0], y: 0.32, z: R.pf[o.spot][1] }; const x = R.f[o.spot][0]; return { x: K.phone() ? x * 0.5 : x, y: 0.32, z: R.f[o.spot][1] }; };
+  const posOf = (o) => { if (o.spot < 0) return { ...SPOTS.commonroom.high, x: K.phone() ? 0.7 : 1.6 }; const R = SPOTS[o.room]; if (R.pf) return { x: K.phone() ? 0.4 + (R.pf[o.spot][0] - 0.4) * 0.7 : R.pf[o.spot][0], y: 0.32, z: R.pf[o.spot][1] };   // (narrower on a phone) const x = R.f[o.spot][0]; return { x: K.phone() ? x * 0.5 : x, y: 0.32, z: R.f[o.spot][1] }; };
   const iW = (j, o) => { const h = S.here[j], f = S.fly[j]; if (!h) return null; if (f != null) { const u = Math.min(1, f), p = player.pos, Y = K.Y(); return o.set(h.x + (p.x - h.x) * u, Y + h.y + (1.2 - h.y) * u + Math.sin(u * Math.PI) * 0.5, h.z + (p.z - h.z) * u); } return K.W(h.x, h.y, h.z, o); };
   const nextJ = () => { const L = left().filter(i => S.L[i].room === interiors.active); const i = L.find(i => S.L[i].spot >= 0) ?? L[0]; return i == null ? -1 : S.here.findIndex(h => h.t === 'L' && h.i === i); };
   function stripNow() { strip({ key: 'pres' + S.L.map(c => c.p + c.r).join(), items: S.L.map((c, i) => ({ art: K.lv() === 1 ? (x, s) => presArt(x, c.p, 'gold', s) : (x, s) => presArt(x, c.p, c.r, s), got: S.found.includes(i) })) }); }
@@ -148,6 +148,7 @@ function step4(K) {
     goal(out) { const j = nextJ(); return j >= 0 ? iW(j, out) : null; },
     next() { const j = nextJ(); if (j < 0) return false; const h = S.here[j]; if (S.L[h.i].spot < 0) fetch(j); else got(j); return left().length > 1; },
     fast() { strip(null); },
+    pts: () => (S.q ? S.here.map((h, j) => (h.gone ? null : iW(j, K.W(0, 0, 0)))) : null),
     state: () => ({ s4: { L: S.L, A: S.A, found: S.found.slice(), room: room(), here: S.here.map(h => h.t + h.i + (h.gone ? 'x' : '')), built: !!S.q, framed: S.framed, wrongs: S.wrongs, next: nextJ(), high: highJ() } }),
     dbg: Object.assign(K.dbg, { presW: (j) => (S.q && S.here[j] && !S.here[j].gone ? iW(j, K.v1.clone()) : null), presIdx: (t, i) => S.here.findIndex(h => h.t === t && h.i === i) }),
   };

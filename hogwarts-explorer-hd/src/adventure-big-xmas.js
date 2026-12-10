@@ -18,6 +18,7 @@ import { closePanel } from './adventure-big-party-ui.js';
 import { drawCard, drawKeep, bxmCss, strip } from './adventure-big-xmas-ui.js';
 import { buildElf } from './adventure-big-xmas-build.js';
 import { BLOOM } from './config.js';
+import { makeFit } from './adventure-big-xmas-fit.js';
 
 export const BIG_XMAS = {
   id: 'big-xmas', book: 'big', long: true, open: true, title: TITLE, ico: '🎄', col: '#8a1e2a', col2: '#f4ecd0', helper: { ico: '🧦', name: HELPER },
@@ -63,6 +64,7 @@ function xmasScene(ctx) {
         const yaw = Math.atan2(tx - sx, tz - sz);
         player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
         if (C) { C.yaw = yaw + Math.PI + (o.side ?? (ph ? 0.12 : 0.3)); C.pitch = o.pitch ?? 0.25; C.dist = o.dist ?? (ph ? 5.6 : 5.0); C.userControlled = false; C.idle = 0; }
+        if (K.fit) K.fit.start();
       } catch { /* ok */ }
     },
     targets: [],
@@ -91,6 +93,7 @@ function xmasScene(ctx) {
     v1: new Vector3(), v2: new Vector3(),
   };
   const mods = [...makeA(K), ...makeB(K), ...makeC(K), ...makeD(K)];
+  K.fit = makeFit(K); K.fitPts = () => { const m = M(ctx.step); return m && m.pts && K.cur.room ? m.pts() : null; };
   ctx._xmas = K.dbg; ctx._party = K.dbg;   // (the long-quest test lib reads ctx._party)
   LIVE.K = K;
   const M = (i) => mods[i] || null;
@@ -102,6 +105,7 @@ function xmasScene(ctx) {
     if (c.g) { if (c.g.parent) c.g.parent.remove(c.g); dispose(c.g); }
     const C = player.colliders; if (Array.isArray(C)) for (const q of K.cols) { const i = C.indexOf(q); if (i >= 0) C.splice(i, 1); }
     if (K.bloomed) K.bloom(false);
+    if (K.fit) K.fit.reset();
     K.cols.length = 0; K.elves.length = 0; c.room = null; c.g = null; c.step = -1;
   }
   function watch() {
@@ -128,12 +132,11 @@ function xmasScene(ctx) {
       try { bxmCss(); document.body.classList.add('bxmHigh'); } catch { /* ok */ }
       strip(null);
       const m = M(step); if (!m) return;
-      try { m.begin(resumed, cp || null); } catch (e) { console.warn('[big-xmas] begin -', e && e.message || e); K.dbg.beginErr = String(e && e.message || e); }
-      (K.dbg.begins = K.dbg.begins || []).push({ step, resumed: !!resumed, cp: !!cp, lv: K.lv() });
+      try { m.begin(resumed, cp || null); } catch (e) { console.warn('[big-xmas] begin -', e && e.message || e) }
       autoTrip(m);
     },
     update(dt, step) {
-      watch(); places();
+      watch(); places(); K.fit.tick(dt);
       const m = M(step); if (!m) return;
       try {
         if (K.cur.room) { m.tick(dt); const t = performance.now() / 1000; for (const e of K.elves) { const c = e.userData.clap > 0; if (c) e.userData.clap -= dt; e.position.y = e.userData.base + (c ? Math.abs(Math.sin(t * 9 + e.userData.ph)) * 0.14 : Math.abs(Math.sin(t * 2 + e.userData.ph)) * 0.03); } }
@@ -158,7 +161,7 @@ function xmasScene(ctx) {
       for (const m of mods) { try { if (m.end) m.end(finished); } catch { /* ok */ } }
     },
     state() {
-      const o = { room: interiors.active || 'out', inStep: K.cur.room ? K.cur.step : -1, assist: K.assist, house: houseKey(), cls: ['bxmHall', 'bxmYard', 'bxmHigh'].filter(c => document.body.classList.contains(c)) };
+      const o = { room: interiors.active || 'out', inStep: K.cur.room ? K.cur.step : -1, assist: K.assist, house: houseKey(), cls: ['bxmHall', 'bxmYard', 'bxmHigh'].filter(c => document.body.classList.contains(c)), fit: K.fit.state() };
       const m = M(ctx.step); if (m && m.state) { try { o.step = m.state(); } catch { o.step = null; } }
       try { const g = K.cur.g; let n = 0, t = 0; if (g) g.traverse(q => { if (!q.isMesh && !q.isPoints) return; let v = true; for (let p = q; p; p = p.parent) if (p.visible === false) v = false; if (!v || (q.isInstancedMesh && q.count === 0)) return; n++; if (q.isPoints) return; const gg = q.geometry, per = (gg.index ? gg.index.count : gg.attributes.position.count) / 3; t += q.isInstancedMesh ? per * q.count : per; }); o.own = { draws: n, tris: Math.round(t) }; } catch { /* ok */ }
       return o;

@@ -3,7 +3,7 @@
 // says how many; one too many puffs out kindly; then ✔. 2 the ornaments: Wingardium Leviosa at the crate (or a tap after two
 // tries), they float out in two rows; hang them on the glowing hooks in the order of the elf's strip ("?" = continue it).
 import { T } from './adventure-big-xmas-words.js';
-import { cards, buildHall, buildCrate, spot, CANDLES, HOOKS } from './adventure-big-xmas-build.js';
+import { cards, buildHall, buildCrate, spot, CANDLES, CFY, HOOKS } from './adventure-big-xmas-build.js';
 import { CELL, ornCell, ornArt, OSH, OCO } from './adventure-big-xmas-art.js';
 import { candlePanel, strip } from './adventure-big-xmas-ui.js';
 import { closePanel, panelKind } from './adventure-big-party-ui.js';
@@ -21,7 +21,7 @@ export function hallBase(K, g, opt = {}) {
   K.elf(g, ELF.x, ELF.z, Math.atan2(ST.x - ELF.x, ST.z - ELF.z));
   K.col([{ type: 'circle', x: TREE.x, z: TREE.z, r: 1.15 }, { type: 'circle', x: TREE2.x, z: TREE2.z, r: 0.75 }]);
 }
-export const flameAt = (i, o = {}) => { const [fy, a] = CANDLES[i], s = spot(TREE, fy, a + FACE, o, 0.98); s.y += 0.27; return s; };
+export const flameAt = (i, o = {}) => { const [fy, a] = CANDLES[i], s = spot(TREE, CFY(fy), a + FACE, o, 0.98); s.y += 0.27; return s; };
 export const hookAt = (i, o = {}) => { const [fy, a] = HOOKS[i]; return spot(TREE, fy, a + FACE, o, 1.02); };
 
 // ---------------- step 1: the candles ----------------
@@ -79,6 +79,7 @@ function step1(K) {
     glow(on) { S.glow = on; glowNow(); },
     goal(out) { const i = nextC(); return i >= 0 ? fW(i, out) : null; },
     next() { if (S.fin) return false; if (!S.p) { open(); return true; } const i = nextC(); if (i >= 0) { light(i); return true; } ok(); return false; },
+    pts: () => (S.q ? [...Array(9).keys()].map(i => fW(i)) : null),   // (the phone framing rule: every candle, the spare ones too)
     state: () => ({ s1: { want: S.want, lit: S.lit.slice(), n: 9, built: !!S.q, framed: S.framed, panel: panelKind(), wrongs: S.wrongs, next: nextC(), fin: S.fin } }),
     dbg: Object.assign(K.dbg, { candleW: (i) => (S.q && !S.lit.includes(i) ? fW(i) : null), litCandleW: (i) => (S.q ? fW(S.lit[i] ?? 0) : null) }),
   };
@@ -166,6 +167,7 @@ function step2(K) {
     goal(out) { if (S.ph === 'crate') return crateW(out); const j = rightJ(); return j >= 0 && S.q ? cardW(j, out) : null; },
     next() { if (S.fin) return false; if (S.ph === 'crate') { openCrate(); return true; } if (Object.keys(S.fly).length) return true; const j = rightJ(); if (j >= 0) pickJ(j); return !S.fin; },
     fast() { strip(null); },
+    pts: () => (S.q ? [crateW(), ...S.row.map((_, j) => cardW(j, K.W(0, 0, 0)))] : null),
     state: () => ({ s2: { ph: S.ph, seq: S.seq.map(oid), row: S.row.map(oid), hung: S.hung, n: S.seq.length, q: QN[K.lv()], right: rightJ(), built: !!S.q, framed: S.framed, wrongs: S.wrongs, flying: Object.keys(S.fly).length, fin: S.fin } }),
     dbg: Object.assign(K.dbg, { crateW: () => (S.q && S.ph === 'crate' ? crateW(K.v1.clone()) : null), ornW: (j) => (S.q && S.at[j] < 0 ? cardW(j, K.v1.clone()) : null) }),
   };
