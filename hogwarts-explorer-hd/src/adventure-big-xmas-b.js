@@ -76,7 +76,7 @@ const SPOTS = {
     pf: [[-1.3, -5.6], [-0.4, -6.0], [0.5, -5.6], [1.4, -6.0], [2.1, -5.6], [-0.9, -6.9], [0.9, -6.9], [1.9, -6.9]] },   // (in front of the hearth: seen through the gap between the table and the sofa)
   entrancehall: { st: [0, 3.5, 0, -5], f: [[-2.6, -3.0], [2.4, -5.2], [-1.6, -6.8], [2.8, -1.6], [-2.8, -1.0], [1.0, -7.4]] },
 };
-export const PRESVIEW = { pad: { pitch: 0.2, dist: 4.6, side: 0.25 }, phone: { pitch: 0.14, dist: 5.2, side: 0.08 } };
+export const PRESVIEW = { pad: { pitch: 0.2, dist: 4.6, side: 0.25 }, phone: { pitch: 0.2, dist: 5.2, side: 0.32 } };   // (a phone looks past Harry's shoulder at the hearth)
 function plan(lv) {
   const all = []; for (const p of PAPER) for (const r of RIB) all.push({ p, r });
   let L, A;
