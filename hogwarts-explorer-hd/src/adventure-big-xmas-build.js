@@ -76,14 +76,14 @@ export function buildCrate(name = 'bxm-crate') {
 }
 
 // ---- the snowy courtyard: ONE ground mesh over the terrain (+5 cm), drifts, snowmen, boards; world x / z ----
-export function buildSnow(cx, cz, w, d, hAt, name = 'bxm-snow') {
+export function snowSheet(cx, cz, w, d, hAt) {
   const g = new PlaneGeometry(w, d, 26, 22); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, hAt(x, z) + 0.14, z); }
-  g.computeVertexNormals(); paint(g, SNOWC);
-  return quiet(new Mesh(g, mat({ roughness: 0.95 })), name);
+  g.computeVertexNormals(); return paint(g, SNOWC);
 }
-export function buildYard(list, hAt, name = 'bxm-yard') {
-  const P = [];
+// (the snow sheet is merged into the yard mesh: one draw call for snow, drifts, snowmen and boards)
+export function buildYard(list, hAt, name = 'bxm-yard', sheet = null) {
+  const P = sheet ? [sheet] : [];
   for (const p of list) {
     const y0 = hAt(p.x, p.z);
     if (p.k === 'drift') P.push(paint(place(new SphereGeometry(p.r || 1, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), p.x, y0 - 0.02, p.z, 0, p.ry || 0, 0, 1, 0.28, 0.7), SNOWC));

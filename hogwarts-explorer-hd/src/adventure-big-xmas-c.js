@@ -4,7 +4,7 @@
 // 5 the snowman: tap the balls from the biggest to the smallest (L3: 4 of 6), then dress him from the elf's picture.
 // 6 the snowball game: tap a painted board, Harry throws a snowball by hand, it always flies true; the sign says which.
 import { T } from './adventure-big-xmas-words.js';
-import { cards, buildSnow, buildYard, buildBalls, buildFlakes } from './adventure-big-xmas-build.js';
+import { cards, snowSheet, buildYard, buildBalls, buildFlakes } from './adventure-big-xmas-build.js';
 import { CELL, snowCell, snowArt, digCell, digArt } from './adventure-big-xmas-art.js';
 import { strip } from './adventure-big-xmas-ui.js';
 import { shuffle, billboard } from './adventure-big-xmas-a.js';
@@ -16,8 +16,7 @@ const DRIFTS = [[-6, 44, 1.6], [6.5, 45, 1.8], [-8, 52, 2.2], [8, 53, 2.4], [-3.
 // the snowy yard shared by both steps: ground, drifts (+ more), flakes, the elf
 function yardBase(K, g, more = []) {
   K.bloom(true);
-  g.add(buildSnow(0, 50, 46, 36, K.hAt));
-  g.add(buildYard([...DRIFTS.map(([x, z, r]) => ({ k: 'drift', x, z, r })), ...more], K.hAt));
+  g.add(buildYard([...DRIFTS.map(([x, z, r]) => ({ k: 'drift', x, z, r })), ...more], K.hAt, 'bxm-snow', snowSheet(0, 50, 46, 36, K.hAt)));
   const f = buildFlakes(120, { x0: -12, x1: 12, y0: K.hAt(0, 46) - 0.2, y1: K.hAt(0, 46) + 7, z0: 37, z1: 58, size: 0.08 }); g.add(f);
   K.elf(g, -2.3, 41.6, Math.atan2(YST.x + 2.3, YST.z - 41.6));
   return f;
