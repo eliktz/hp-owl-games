@@ -167,7 +167,7 @@ function step2(K) {
     goal(out) { if (S.ph === 'crate') return crateW(out); const j = rightJ(); return j >= 0 && S.q ? cardW(j, out) : null; },
     next() { if (S.fin) return false; if (S.ph === 'crate') { openCrate(); return true; } if (Object.keys(S.fly).length) return true; const j = rightJ(); if (j >= 0) pickJ(j); return !S.fin; },
     fast() { strip(null); },
-    pts: () => (S.q ? [crateW(), ...S.row.map((_, j) => cardW(j, K.W(0, 0, 0)))] : null),
+    pts: () => (S.q ? [crateW(), ...S.row.map((_, j) => { const p = rowPos(j); return K.W(p.x, p.y, p.z); })] : null),   // (where the row floats once the crate opens)
     state: () => ({ s2: { ph: S.ph, seq: S.seq.map(oid), row: S.row.map(oid), hung: S.hung, n: S.seq.length, q: QN[K.lv()], right: rightJ(), built: !!S.q, framed: S.framed, wrongs: S.wrongs, flying: Object.keys(S.fly).length, fin: S.fin } }),
     dbg: Object.assign(K.dbg, { crateW: () => (S.q && S.ph === 'crate' ? crateW(K.v1.clone()) : null), ornW: (j) => (S.q && S.at[j] < 0 ? cardW(j, K.v1.clone()) : null) }),
   };
