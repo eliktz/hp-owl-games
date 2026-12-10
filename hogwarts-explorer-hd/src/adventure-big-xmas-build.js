@@ -16,7 +16,7 @@ const FIR = 0x1f5a32, FIR2 = 0x2a7040, WOOD = 0x6a4428, GOLD = 0xe0b040, RED = 0
 
 // ---- the house-elf: big ears, big eyes, a tea-towel tunic, a woolly hat; facing +z, origin at the feet, ~0.95 m ----
 export function buildElf(hat = 0xd03a3a, name = 'bxm-elf') {
-  const P = [], SK = 0xd8c0a8, TOWEL = 0xf0ead8;
+  const P = [], SK = 0xd8c0a8, TOWEL = 0xc8a064;   // a warm tea-towel: a pale one vanished against the snow
   P.push(paint(place(new CylinderGeometry(0.15, 0.24, 0.42, 8), 0, 0.36, 0), TOWEL));
   P.push(paint(place(new BoxGeometry(0.3, 0.04, 0.02), 0, 0.42, 0.18), 0xc84a4a));   // the towel's stripe
   for (const s of [-1, 1]) {

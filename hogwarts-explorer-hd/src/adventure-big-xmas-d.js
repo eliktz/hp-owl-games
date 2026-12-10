@@ -98,7 +98,7 @@ function step8(K) {
       for (const [fy, a] of LIGHTS) { const s = spot(TREE, fy, a + FACE, {}, 1.0); items.push({ x: s.x, y: s.y, z: s.z, w: 0.26, h: 0.26, yaw: 0, flat: false, cell: CELL.glow }); }
       const PP = [['red', 'gold'], ['green', 'white'], ['purple', 'pink'], ['blue', 'gold']];
       S.order.forEach((gi, k) => items.push({ x: GP[gi][0], y: 0.3, z: GP[gi][1], w: 0.62, h: 0.62, yaw: 0, flat: false, cell: presCell(PP[k][0], PP[k][1]) }));
-      S.order.forEach((gi, k) => items.push({ x: GP[gi][0], y: 0.82, z: GP[gi][1], w: 0.36, h: 0.36, yaw: 0, flat: false, cell: digCell(S.tags[k]) }));
+      S.order.forEach((gi, k) => items.push({ x: GP[gi][0], y: 0.9, z: GP[gi][1], w: 0.5, h: 0.5, yaw: 0, flat: false, cell: digCell(S.tags[k]) }));
       S.q = cards(items, 'bxm-feast', { depthWrite: false, order: 3 }); g.add(S.q);
       S.flakes = buildFlakes(140, { x0: -5, x1: 7, y0: 3.2, y1: 10, z0: -15, z1: -3, size: 0.1 }); S.flakes.visible = S.ph !== 'star' && S.ph !== 'up' && S.ph !== 'light'; g.add(S.flakes);
       S.framed = false;
