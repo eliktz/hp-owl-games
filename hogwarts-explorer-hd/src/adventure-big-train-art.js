@@ -42,6 +42,14 @@ export function boxArt(x, col, s) {
   x.fillStyle = HEX[col]; x.fillRect(s * 0.44, s * 0.3, s * 0.14, s * 0.4); x.beginPath(); x.ellipse(s * 0.44, s * 0.28, s * 0.12, s * 0.07, 0.5, 0, 7); x.ellipse(s * 0.58, s * 0.28, s * 0.12, s * 0.07, -0.5, 0, 7); x.fill();
   x.strokeStyle = INK; x.lineWidth = s * 0.025; x.strokeRect(s * 0.05, s * 0.3, s * 0.9, s * 0.4);
 }
+// a wand box for the counter: the long dark box, its ribbon and bow, its length on its own white label
+export function boxLabelArt(x, col, n, s) {
+  x.fillStyle = '#4a2c18'; x.fillRect(s * 0.03, s * 0.42, s * 0.94, s * 0.36); x.fillStyle = '#6a4226'; x.fillRect(s * 0.03, s * 0.42, s * 0.94, s * 0.07);
+  x.strokeStyle = INK; x.lineWidth = s * 0.025; x.strokeRect(s * 0.03, s * 0.42, s * 0.94, s * 0.36);
+  x.fillStyle = HEX[col]; x.fillRect(s * 0.16, s * 0.42, s * 0.12, s * 0.36); x.beginPath(); x.ellipse(s * 0.15, s * 0.39, s * 0.1, s * 0.06, 0.5, 0, 7); x.ellipse(s * 0.29, s * 0.39, s * 0.1, s * 0.06, -0.5, 0, 7); x.fill(); x.stroke();
+  x.fillStyle = '#fbf4e0'; x.beginPath(); x.roundRect(s * 0.4, s * 0.45, s * 0.5, s * 0.3, s * 0.04); x.fill(); x.stroke();
+  x.fillStyle = '#2a1a0a'; x.font = 'bold ' + (s * 0.26) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), s * 0.65, s * 0.61);
+}
 export function numArt(x, t, s, bg = '#fff4d0', fg = '#3a2410') {
   x.fillStyle = bg; x.strokeStyle = '#8a6a2a'; x.lineWidth = s * 0.06; x.beginPath(); x.arc(s / 2, s / 2, s * 0.44, 0, 7); x.fill(); x.stroke();
   x.fillStyle = fg; x.font = 'bold ' + (String(t).length > 2 ? s * 0.34 : s * 0.5) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(t), s / 2, s * 0.53);

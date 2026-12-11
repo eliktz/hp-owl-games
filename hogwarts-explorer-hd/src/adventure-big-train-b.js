@@ -4,39 +4,43 @@
 // the stool hops) and he says the clue again; after two wrong tries the right box wiggles. 4 the lamps on the back shelves
 // blink in an order; tap them in the same order (each tap a little Lumos puff); a wrong lamp: all dim, the order plays again
 // slower. Then Lumos at the big lamp over the door (or a tap after two tries): the door opens.
-import { Group, Mesh, MeshStandardMaterial, CylinderGeometry, SphereGeometry, BoxGeometry, ConeGeometry } from 'three';
+import { Group, Mesh, MeshStandardMaterial, CylinderGeometry, SphereGeometry, ConeGeometry, PlaneGeometry, DoubleSide } from 'three';
 import { T, MAKER } from './adventure-big-train-words.js';
 import { WAND } from './adventure-big-train-rooms.js';
-import { CELL, RIBS, boxArt, HEX } from './adventure-big-train-art.js';
+import { CELL, RIBS, boxArt, boxLabelArt, HEX } from './adventure-big-train-art.js';
 import { atlas } from './adventure-big-train-art.js';
-import { quadSet, vmesh, place, paint } from './adventure-big-treasure-build.js';
+import { quadSet, vmesh, place, paint, atlas as atlas0, star } from './adventure-big-treasure-build.js';
 import { buildMaker, box, cyl, ball, vcMat } from './adventure-big-train-figs.js';
 import { strip } from './adventure-big-train-ui.js';
 import { shuffle, rnd } from './adventure-big-train-a.js';
 import { house } from './adventure-big-train.js';
 
-export const SHOPVIEW = { pad: { pitch: 0.2, dist: 4.6, side: 0.2 }, phone: { pitch: 0.18, dist: 4.6, side: 0.06 } };
+export const SHOPVIEW = { pad: { pitch: 0.26, dist: 3.5, side: 0.15 }, phone: { pitch: 0.5, dist: 3.8, side: 0.0 } };   // (a phone looks down over Harry's head: the boxes show above it)
 const say = (K, t, s = 3.2) => K.say(t, s, MAKER);
 // the shop's movable things (each its own small mesh: they move when a wand misfires)
 function props(g) {
   const P1 = []; box(P1, 0.5, 0.05, 0.5, 0, 0.62, 0, 0x6a4428); for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) box(P1, 0.04, 0.62, 0.04, x, 0.31, z, 0x5a3a20, 0, x * 0.3, z * 0.3);
   const stool = vmesh(P1, 'bht-stool', vcMat()); stool.position.set(WAND.stool.x, 0, WAND.stool.z); g.add(stool);
-  const shade = new MeshStandardMaterial({ color: 0xf0d890, emissive: 0xffc060, emissiveIntensity: 0.6, roughness: 0.6 });
-  const lamp = new Group(); lamp.position.set(WAND.lamp.x, WAND.counter.y, WAND.lamp.z);
-  const base = new Mesh(new CylinderGeometry(0.03, 0.08, 0.36, 8), new MeshStandardMaterial({ color: 0x8a6a30, metalness: 0.4, roughness: 0.5 })); base.position.y = 0.18; lamp.add(base);
-  const sh = new Mesh(new ConeGeometry(0.17, 0.2, 10, 1, true), shade); sh.position.y = 0.42; lamp.add(sh); g.add(lamp);
-  const P2 = []; cyl(P2, 0.07, 0.1, 0.24, 0, 0.12, 0, 0x4a7ab0, 10);
-  const vase = vmesh(P2, 'bht-vase', vcMat()); vase.position.set(WAND.vase.x, WAND.counter.y, WAND.vase.z); g.add(vase);
-  const P3 = []; for (let k = 0; k < 5; k++) { const a = k * 1.25; cyl(P3, 0.008, 0.008, 0.3, Math.cos(a) * 0.03, 0.15, Math.sin(a) * 0.03, 0x3a8a3a, 3); ball(P3, 0.045, Math.cos(a) * 0.07, 0.31, Math.sin(a) * 0.07, [0xf04a6a, 0xf0c040, 0xffffff, 0xc060e0, 0xf08040][k], 1, 0.6, 1, 6); }
-  const flowers = vmesh(P3, 'bht-flowers', vcMat()); flowers.position.set(WAND.vase.x, WAND.counter.y + 0.2, WAND.vase.z); g.add(flowers);
+  // the warm lamp hanging from the ceiling (it turns green when a wand misfires)
+  const shade = new MeshStandardMaterial({ color: 0xf0d890, emissive: 0xffb850, emissiveIntensity: 0.9, roughness: 0.6, side: DoubleSide });
+  const lamp = new Group(); lamp.position.set(WAND.lamp.x, WAND.lamp.y, WAND.lamp.z);
+  const cord = new Mesh(new CylinderGeometry(0.012, 0.012, 0.8, 4), new MeshStandardMaterial({ color: 0x2a2018 })); cord.position.y = 0.42; lamp.add(cord);
+  const sh = new Mesh(new ConeGeometry(0.26, 0.24, 12, 1, true), shade); sh.position.y = 0.0; lamp.add(sh);
+  const bulb = new Mesh(new SphereGeometry(0.07, 8, 6), shade); bulb.position.y = -0.08; lamp.add(bulb); g.add(lamp);
+  // a little round table with a vase of flowers, front right
+  const P2 = []; cyl(P2, 0.3, 0.3, 0.04, 0, 0.7, 0, 0x6a4428, 14); cyl(P2, 0.04, 0.06, 0.7, 0, 0.35, 0, 0x5a3a20, 6); cyl(P2, 0.07, 0.1, 0.24, 0, 0.84, 0, 0x4a7ab0, 10);
+  const vase = vmesh(P2, 'bht-vase', vcMat()); vase.position.set(WAND.vase.x, 0, WAND.vase.z); g.add(vase);
+  const P3 = []; for (let k = 0; k < 5; k++) { const a = k * 1.25; cyl(P3, 0.008, 0.008, 0.3, Math.cos(a) * 0.03, 0.15, Math.sin(a) * 0.03, 0x3a8a3a, 3); ball(P3, 0.05, Math.cos(a) * 0.07, 0.31, Math.sin(a) * 0.07, [0xf04a6a, 0xf0c040, 0xffffff, 0xc060e0, 0xf08040][k], 1, 0.6, 1, 6); }
+  const flowers = vmesh(P3, 'bht-flowers', vcMat()); flowers.position.set(WAND.vase.x, 0.92, WAND.vase.z); g.add(flowers);
+  // a pile of boxes on the floor by the right wall (it tumbles toward the wall: it never hides the counter)
   const P4 = []; for (let k = 0; k < 9; k++) box(P4, 0.5, 0.1, 0.14, (k % 3 - 1) * 0.02, 0.05 + k * 0.1, ((k * 7) % 3 - 1) * 0.04, [0x5a3a24, 0x7a5030, 0x3a2a20, 0x6a2a24][k % 4], (k % 4) * 0.4);
   const pile = vmesh(P4, 'bht-pile', vcMat()); pile.position.set(WAND.pile.x, 0, WAND.pile.z); g.add(pile);
-  const maker = buildMaker(); maker.position.set(WAND.maker.x, 0, WAND.maker.z); g.add(maker);
-  return { stool, lamp, shade, flowers, pile, maker };
+  const maker = buildMaker(); maker.scale.setScalar(1.1); maker.position.set(WAND.maker.x, 0, WAND.maker.z); maker.rotation.y = Math.atan2(WAND.stand.x - WAND.maker.x, WAND.stand.z - WAND.maker.z); g.add(maker);
+  return { stool, lamp, shade, flowers, pile, maker, yaw0: maker.rotation.y };
 }
 function mishap(O, k, t) {   // t: 0..1 through the 2.4 s of the joke; k: which object
   const s = Math.sin(Math.min(1, t) * Math.PI);
-  if (k === 0) { O.pile.rotation.z = -s * 1.2; O.pile.position.x = WAND.pile.x - s * 0.4; }
+  if (k === 0) { O.pile.rotation.z = -s * 1.2; O.pile.position.x = WAND.pile.x + s * 0.25; }
   else if (k === 1) { O.shade.color.setHex(t < 1 ? 0x60f070 : 0xf0d890); O.shade.emissive.setHex(t < 1 ? 0x30ff40 : 0xffc060); }
   else if (k === 2) { O.flowers.scale.y = 1 + s * 3; O.flowers.scale.x = O.flowers.scale.z = 1 + s * 0.6; }
   else { O.stool.position.y = Math.abs(Math.sin(t * Math.PI * 4)) * 0.4 * (1 - t); O.stool.rotation.y = s * 1.5; }
@@ -56,8 +60,8 @@ function step3(K) {
   const { ctx } = K;
   const S = { rounds: 1, round: 0, d: null, q: null, O: null, tries: 0, framed: false, glow: false, wrongs: 0, fin: false, busy: false, drop: 0, mis: 0, joke: null };
   const save = () => K.cp({ round: S.round });
-  const n = () => S.d.boxes.length, bx = (i) => (i - (n() - 1) / 2) * (n() > 4 ? 0.78 : 0.92);
-  const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.3, WAND.counter.z + 0.1, o);
+  const n = () => S.d.boxes.length, sp = () => (n() >= 5 ? 0.6 : 0.8), bx = (i) => WAND.counter.x + (i - (n() - 1) / 2) * sp();
+  const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.22, WAND.counter.z + 0.05, o);
   const clueText = () => { const c = S.d.clue; return c.range ? T.clueRange : c.odd != null ? T.clueOdd(c.col, c.odd) : T.clueCol(c.col); };
   function stripNow() {
     const c = S.d.clue; strip({ key: 'clue' + S.round + JSON.stringify(c), title: '🧙', items: [{ wide: !!(c.range || c.odd != null), art: (x, w, h) => {
@@ -67,11 +71,11 @@ function step3(K) {
       if (c.odd != null) { x.fillStyle = '#3a2410'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.odd ? '1 3 5' : '2 4 6', w * 0.72, h / 2); } } }] });
   }
   function build(g) {
-    const items = [];
-    S.d.boxes.forEach((b, i) => items.push({ x: bx(i), y: WAND.counter.y + 0.2, z: WAND.counter.z + 0.1, w: 0.8, h: 0.8, yaw: 0, flat: false, cell: CELL.box(b.col) }));
-    S.d.boxes.forEach((b, i) => items.push({ x: bx(i), y: WAND.counter.y + 0.7, z: WAND.counter.z + 0.12, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: CELL.num(b.len) }));
-    for (let k = 0; k < 8; k++) items.push({ x: 0, y: -9, z: 0, w: 0.18, h: 0.18, yaw: 0, flat: false, cell: CELL.spark });
-    S.q = quadSet(items, atlas(), 8, 8, 'bht-boxes', { order: 2 }); g.add(S.q); S.drop = 1;
+    // this round's boxes, each with its ribbon and its length on its own label: one small 4 x 2 texture (cell 7: a spark)
+    const B = S.d.boxes, tex = atlas0(4, 2, 128, (x, i, s) => { if (i < B.length) boxLabelArt(x, B[i].col, B[i].len, s); else if (i === 7) star(x, s / 2, s / 2, s * 0.42, '#fff6b0', 4); });
+    const w = sp() * 0.96, items = B.map((b, i) => ({ x: bx(i), y: WAND.counter.y + w * 0.29, z: WAND.counter.z + 0.05, w, h: w, yaw: 0, flat: false, cell: i }));
+    for (let k = 0; k < 8; k++) items.push({ x: 0, y: -9, z: 0, w: 0.18, h: 0.18, yaw: 0, flat: false, cell: 7 });
+    S.q = quadSet(items, tex, 4, 2, 'bht-boxes', { order: 2 }); g.add(S.q); S.drop = 1;
   }
   function newRound(g) { S.d = deal(K.lv()); S.tries = 0; if (S.q) { S.q.parent.remove(S.q); S.q.geometry.dispose(); } build(g || K.cur.g); stripNow(); K.later(900, () => say(K, clueText(), 4)); }
   function tryBox(i) {
@@ -91,13 +95,13 @@ function step3(K) {
     leave() { strip(null); S.q = null; S.O = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 2) return; const t = performance.now() / 1000, U = S.q.userData, N = n();
-      if (!S.framed) { S.framed = true; K.view(WAND.stand.x, WAND.stand.z, 0, WAND.counter.z, SHOPVIEW); }
+      if (!S.framed) { S.framed = true; K.view(WAND.stand.x, WAND.stand.z, WAND.counter.x, WAND.counter.z, SHOPVIEW); }
       if (S.drop > 0) S.drop = Math.max(0, S.drop - dt / 1.2);
       const wig = S.glow || S.tries >= 2;
-      for (let i = 0; i < N; i++) { const dy = S.drop * 2.6 * (1 + i * 0.15); U.pose(i, { dy, rz: wig && i === S.d.right ? Math.sin(t * 14) * 0.12 : 0, s: S.busy && i === S.d.right ? 1.15 : 1 }); U.pose(N + i, { dy }); }
-      for (let k = 0; k < 8; k++) { const on = S.busy && !S.fin ? 1 : S.fin ? 1 : 0, a = t * 3 + k * 0.8, it = U.items[2 * N + k], r = S.d.right; it.x = bx(r) + Math.cos(a) * 0.4; it.y = WAND.counter.y + 0.5 + Math.sin(a * 1.3) * 0.3; it.z = WAND.counter.z + 0.3; U.pose(2 * N + k, { s: on }); }
+      for (let i = 0; i < N; i++) { const dy = S.drop * 2.2 * (1 + i * 0.15); U.pose(i, { dy, rz: wig && i === S.d.right ? Math.sin(t * 14) * 0.12 : 0, s: S.busy && i === S.d.right ? 1.12 : 1 }); }
+      for (let k = 0; k < 8; k++) { const on = S.busy || S.fin ? 1 : 0, a = t * 3 + k * 0.8, it = U.items[N + k], r = S.d.right; it.x = bx(r) + Math.cos(a) * 0.4; it.y = WAND.counter.y + 0.6 + Math.sin(a * 1.3) * 0.3; it.z = WAND.counter.z + 0.35; U.pose(N + k, { s: on }); }
       if (S.joke) { S.joke.t += dt / 2.4; mishap(S.O, S.joke.k, S.joke.t); if (S.joke.t >= 1) { mishap(S.O, S.joke.k, 1); S.joke = null; } }
-      if (S.O) S.O.maker.rotation.y = Math.sin(t * 0.7) * 0.15;
+      if (S.O) S.O.maker.rotation.y = S.O.yaw0 + Math.sin(t * 0.7) * 0.15;
       K.spell = null;
     },
     tap(x, y) { if (!S.d) return false; const i = K.pick(S.d.boxes.map((_, i) => boxW(i)), x, y, K.R() * 1.3); if (i < 0) return false; tryBox(i); return true; },
@@ -118,7 +122,8 @@ function step4(K) {
   const S = { seqs: [], si: 0, seq: [], ph: 'show', show: 0, slow: 1, got: 0, lit: {}, q: null, door: null, framed: false, doorFramed: false, glow: false, wrongs: 0, fin: false, taps: 0, open: 0 };
   const save = () => K.cp({ si: S.si, door: S.ph === 'door' || S.ph === 'open' });
   const LX = (x) => x * (K.phone() ? 0.6 : 1);   // (on a phone the five lamps hang closer together: all inside the phone's safe box)
-  const lampW = (i, o) => { const [x, y, z] = WAND.lamps[i]; return K.W(LX(x), y, z + 0.15, o); };
+  const LY = (y) => y - (K.phone() ? 0.5 : 0);
+  const lampW = (i, o) => { const [x, y, z] = WAND.lamps[i]; return K.W(LX(x), LY(y), z + 0.15, o); };
   const doorLampW = (o) => K.W(WAND.door.x, WAND.door.y, WAND.door.z - 0.2, o);
   const mk = (len) => { const s = []; while (s.length < len) { const i = rnd(0, 4); if (i !== s[s.length - 1]) s.push(i); } return s; };
   function play() { S.ph = 'show'; S.show = -0.8; S.got = 0; S.lit = {}; K.say(T.watch, 2); }
@@ -147,21 +152,21 @@ function step4(K) {
       S.ph = cp && cp.door ? 'door' : 'wait'; save(); K.say(resumed ? T.back : T.s4in, 3.5, MAKER);
     },
     enter(g) {
-      props(g); S.framed = false; S.doorFramed = false;
-      const items = WAND.lamps.map(([x, y, z]) => ({ x: LX(x), y, z: z + 0.15, w: 0.85, h: 0.85, yaw: 0, flat: false, cell: CELL.lampOff }));
-      WAND.lamps.forEach(([x, y, z]) => items.push({ x: LX(x), y, z: z + 0.2, w: 1.0, h: 1.0, yaw: 0, flat: false, cell: CELL.lampOn }));
+      const O = props(g); O.lamp.position.set(-1.0, 2.75, -1.4); S.framed = false; S.doorFramed = false;   // (the hanging lamp moves aside: the five lamps on the back wall stay clear)
+      const items = WAND.lamps.map(([x, y, z]) => ({ x: LX(x), y: LY(y), z: z + 0.15, w: 0.85, h: 0.85, yaw: 0, flat: false, cell: CELL.lampOff }));
+      WAND.lamps.forEach(([x, y, z]) => items.push({ x: LX(x), y: LY(y), z: z + 0.2, w: 1.0, h: 1.0, yaw: 0, flat: false, cell: CELL.lampOn }));
       items.push({ x: WAND.door.x, y: WAND.door.y, z: WAND.door.z - 0.15, w: 0.8, h: 0.8, yaw: Math.PI, flat: false, cell: CELL.lampOff });
       items.push({ x: WAND.door.x, y: WAND.door.y, z: WAND.door.z - 0.2, w: 1.0, h: 1.0, yaw: Math.PI, flat: false, cell: CELL.lampOn });
       S.q = quadSet(items, atlas(), 8, 8, 'bht-lamps', { depthWrite: false, order: 2 }); g.add(S.q);
-      const P = []; box(P, 1.25, 2.45, 0.1, 0.62, 1.23, 0, 0x4a2c1a); box(P, 0.08, 0.08, 0.06, 1.1, 1.2, -0.08, 0xc8a040);
-      S.door = vmesh(P, 'bht-door', vcMat()); S.door.position.set(-0.62, 0, 4.38); g.add(S.door);
+      const P = []; P.push(paint(place(new PlaneGeometry(1.2, 2.3), 0.6, 1.15, 0, 0, Math.PI, 0), 0x4a2c1a)); P.push(paint(place(new PlaneGeometry(0.1, 0.1), 1.05, 1.15, -0.01, 0, Math.PI, 0), 0xc8a040));   // (single-sided like the wall it sits in)
+      S.door = vmesh(P, 'bht-door', vcMat()); S.door.position.set(-0.6, 0, 2.44); g.add(S.door);
       if (S.ph === 'wait') K.later(1400, play);
     },
     leave() { S.q = null; S.door = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 3) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; K.view(0, 1.2, 0, -5.5, { pad: { pitch: 0.12, dist: 3.4, side: 0.12 }, phone: { pitch: 0.1, dist: 3.4, side: 0.04 } }); }
-      if ((S.ph === 'door' || S.ph === 'open') && !S.doorFramed) { S.doorFramed = true; K.view(0, -0.6, 0, 4.2, { pad: { pitch: 0.22, dist: 3.2, side: 0.3 }, phone: { pitch: 0.2, dist: 3.0, side: 0.1 } }); K.say(T.doorIn, 4); }
+      if (!S.framed) { S.framed = true; K.view(0, -1.0, 0, -4.3, { pad: { pitch: 0.12, dist: 3.4, side: 0.12 }, phone: { pitch: 0.16, dist: 3.4, side: 0.04 } }); }
+      if ((S.ph === 'door' || S.ph === 'open') && !S.doorFramed) { S.doorFramed = true; K.view(0, 0.3, 0, 2.4, { pad: { pitch: 0.24, dist: 2.2, side: 0.3 }, phone: { pitch: 0.24, dist: 2.2, side: 0.1 } }); K.say(T.doorIn, 4); }
       if (S.ph === 'show') { S.show += dt / (0.75 * S.slow); const k = Math.floor(S.show), f = S.show - k; if (k >= S.seq.length) { S.ph = 'input'; K.say(T.yourTurn, 2.5); } else if (k >= 0) { S.lit = { [S.seq[k]]: f < 0.7 ? 1 : 0 }; if (f < dt * 2) K.sfx('tink', S.seq[k] * 2); } }
       for (const k in S.lit) if (S.ph !== 'show' && S.lit[k] > 0) S.lit[k] -= dt;
       const nx = S.ph === 'input' ? S.seq[S.got] : -1;

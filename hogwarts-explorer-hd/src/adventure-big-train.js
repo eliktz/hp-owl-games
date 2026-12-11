@@ -117,7 +117,11 @@ function trainScene(ctx) {
       try { m.enter(g); } catch (e) { console.warn('[big-train] enter -', e && e.message || e); }
     } else if (!want && K.cur.room) leave();
   }
-  function places() { const b = document.body.classList, on = K.active && MINE.includes(interiors.active); if (b.contains('bhtRoom') !== on) { b.toggle('bhtRoom', on); b.toggle('boStreet', on); b.toggle('bsHatOff', on); } }
+  function places() {
+    const b = document.body.classList, on = K.active && MINE.includes(interiors.active), hat = K.active;   // (the hat's world bubbles share FLOOR_Y with the quest rooms: it rests for the whole run)
+    if (b.contains('bhtRoom') !== on) { b.toggle('bhtRoom', on); b.toggle('boStreet', on); }
+    if (hat && !b.contains('bsHatOff')) { b.add('bsHatOff'); K.hatOff = 1; } else if (!hat && K.hatOff) { b.remove('bsHatOff'); K.hatOff = 0; }
+  }
   function autoTrip(m) { K.later(1200, () => { if (!K.inRoom(m.room)) { K.say(T.travel[m.room] || T.back, 3); K.later(1200, () => K.trip(m.room)); } }); }
   function goHome() {
     let f = null; try { f = JSON.parse(localStorage.getItem(FROM_KEY) || 'null'); } catch { f = null; }
@@ -154,7 +158,7 @@ function trainScene(ctx) {
     lineText(step) { const m = M(step); return m && m.line ? m.line() : null; },
     end(finished) {
       K.active = false; const b = document.body.classList; b.remove('bhtHigh');
-      if (b.contains('bhtRoom')) b.remove('bhtRoom', 'boStreet', 'bsHatOff');
+      if (b.contains('bhtRoom')) b.remove('bhtRoom', 'boStreet'); if (K.hatOff) { b.remove('bsHatOff'); K.hatOff = 0; }
       leave(); closePanel(); strip(null); K.dropTargets();
       for (const m of mods) { try { if (m.end) m.end(finished); } catch { /* ok */ } }
       try { goHome(); } catch (e) { console.warn('[big-train] home -', e && e.message || e); }

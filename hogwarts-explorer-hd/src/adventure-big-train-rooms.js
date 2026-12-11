@@ -1,48 +1,52 @@
 // "השרביט והרכבת": two quest-only rooms registered in BUILDERS from here (rooms.js untouched).
-// `bhwand` the wand shop: narrow and dusty gold (x -3..3, z -6..4.5, 4.6 m high), long thin boxes on shelves to the ceiling on
-// three walls, a counter across the room (z -2.6), a shop window and the door in the south wall. Harry starts at (0, 1.5).
+// `bhwand` the wand shop: narrow and cosy (4.5 x 7 m, 3.4 m high), boxes floor to ceiling on three walls, a counter with the
+// wand-maker beside its left end, the door and a window in the south wall (a skin the camera can look through from outside).
 // `bhcar` the train carriage: one open compartment (x -1.5..1.5, z -1.9..1.0) with two red benches, a little table and the
 // window (a scrolling strip: WIN.band / WIN.boost), the corridor behind it (z 1.0..2.6, x -4..4) for the sweets trolley.
 // The carriage sways gently; the window is the only thing that "moves". Draws: shop 2, carriage 3 (+ the window).
 import { Group, Mesh, PlaneGeometry, MeshBasicMaterial, RepeatWrapping } from 'three';
 import { BUILDERS, FLOOR_Y } from './rooms.js';
-import { vmesh, quadSet } from './adventure-big-treasure-build.js';
+import { vmesh, place, paint } from './adventure-big-treasure-build.js';
 import { box, cyl, ball, vcMat, solid } from './adventure-big-train-figs.js';
-import { atlas, CELL, windowTex } from './adventure-big-train-art.js';
+import { windowTex } from './adventure-big-train-art.js';
 
 const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const BOXC = [0x5a3a24, 0x7a5030, 0x3a2a20, 0x8a6a3a, 0x4a3a2a, 0x6a2a24, 0x2a3a4a, 0x8a7a5a];
-// ---- the wand shop ----
-export const WAND = { stand: { x: 0, z: 0.6 }, counter: { z: -2.6, y: 1.02 }, maker: { x: 0, z: -3.7 }, door: { x: 0, y: 3.3, z: 4.2 },
-  lamps: [[-2.0, 3.0, -5.5], [-1.0, 3.45, -5.5], [0, 3.75, -5.5], [1.0, 3.45, -5.5], [2.0, 3.0, -5.5]],
-  stool: { x: -2.1, z: -1.2 }, lamp: { x: -1.55, z: -2.55 }, vase: { x: 1.6, z: -2.55 }, pile: { x: 2.1, z: -1.0 } };
-function shelves(P, along, fixed, a0, a1, side) {
-  for (let r = 0; r < 13; r++) {
-    const y = 0.35 + r * 0.33; let a = a0, i = r * 97;
-    box(P, along === 'z' ? 0.42 : a1 - a0, 0.03, along === 'z' ? a1 - a0 : 0.42, along === 'z' ? fixed : (a0 + a1) / 2, y - 0.02, along === 'z' ? (a0 + a1) / 2 : fixed, 0x4a3020);
-    while (a < a1 - 0.2) { const w = 0.13 + rnd(i) * 0.1, h = 0.1 + rnd(i + 1) * 0.06; i += 3; if (rnd(i) < 0.08) { a += w; continue; }
-      const c = BOXC[(i * 7) % 8], tilt = rnd(i + 5) < 0.1 ? 0.25 : 0;
-      if (along === 'z') box(P, 0.38, h, w - 0.015, fixed + side * 0.02, y + h / 2, a + w / 2, c, 0, 0, tilt); else box(P, w - 0.015, h, 0.38, a + w / 2, y + h / 2, fixed + side * 0.02, c, 0, tilt);
+// ---- the wand shop: narrow and cosy, x -2.25..2.25, z -4.6..2.5, 3.4 m high. The south wall (door + window) and the ceiling
+// are single-sided skins: the camera may stand outside them and still look in (a doll's house), so the room stays narrow ----
+export const WAND = { stand: { x: 0, z: -1.0 }, counter: { z: -3.25, y: 1.0, x: 0.4, w: 2.8 }, maker: { x: -1.5, z: -3.1 }, door: { x: 0, y: 2.75, z: 2.4 },
+  lamps: [[-1.5, 2.3, -4.3], [-0.75, 2.75, -4.3], [0, 2.95, -4.3], [0.75, 2.75, -4.3], [1.5, 2.3, -4.3]],
+  stool: { x: -1.35, z: -1.7 }, lamp: { x: 0.4, y: 2.62, z: -2.3 }, vase: { x: 1.5, z: -1.8 }, pile: { x: 1.65, z: -0.4 } };   // (the camera stands inside the south wall: nothing seen from behind)
+function shelves(P, along, fixed, a0, a1, side, rows = 9) {
+  for (let r = 0; r < rows; r++) {
+    const y = 0.3 + r * 0.33; let a = a0, i = r * 97 + Math.round(fixed * 13);
+    box(P, along === 'z' ? 0.42 : a1 - a0, 0.03, along === 'z' ? a1 - a0 : 0.42, along === 'z' ? fixed : (a0 + a1) / 2, y - 0.02, along === 'z' ? (a0 + a1) / 2 : fixed, 0x3e2616);
+    while (a < a1 - 0.2) { const w = 0.12 + rnd(i) * 0.08, h = 0.09 + rnd(i + 1) * 0.06; i += 3; if (rnd(i) < 0.06) { a += w; continue; }
+      const c = BOXC[(i * 7) % 8], tilt = rnd(i + 5) < 0.1 ? 0.22 : 0;
+      if (along === 'z') box(P, 0.36, h, w - 0.015, fixed + side * 0.02, y + h / 2, a + w / 2, c, 0, 0, tilt); else box(P, w - 0.015, h, 0.36, a + w / 2, y + h / 2, fixed + side * 0.02, c, 0, tilt);
       a += w; }
   }
+  for (const a of [a0, a1]) box(P, along === 'z' ? 0.44 : 0.06, 3.1, along === 'z' ? 0.06 : 0.44, along === 'z' ? fixed : a, 1.55, along === 'z' ? a : fixed, 0x3a2214);   // the cases' uprights
 }
+const skinFace = (P, w, h, x, y, z, ry, col, rx = 0) => P.push(paint(place(new PlaneGeometry(w, h), x, y, z, rx, ry, 0), col));
 export function buildWandShop() {
-  const g = new Group(); g.name = 'bht-wand'; const P = [], cols = [];
-  for (let k = 0; k < 12; k++) box(P, 0.5, 0.06, 10.6, -2.75 + k * 0.5, -0.03, -0.75, [0x7a5232, 0x6e4a2c, 0x845a36][k % 3]);   // floor boards
-  box(P, 6.2, 0.2, 10.6, 0, 4.7, -0.75, 0x4a3020); for (let k = 0; k < 5; k++) box(P, 0.2, 0.25, 10.6, -2.4 + k * 1.2, 4.5, -0.75, 0x3a2416);   // ceiling + beams
-  for (const s of [-1, 1]) { box(P, 0.2, 4.8, 10.6, s * 3.1, 2.4, -0.75, 0xa07a40); shelves(P, 'z', s * 2.78, -5.6, 3.4, -s); }
-  box(P, 6.2, 4.8, 0.2, 0, 2.4, -6.1, 0xa07a40); shelves(P, 'x', -5.78, -2.6, 2.6, 1);
-  box(P, 6.2, 4.8, 0.2, 0, 2.4, 4.6, 0x9a7038);   // the south wall: the door and the window
-  box(P, 1.3, 2.5, 0.12, 0, 1.25, 4.46, 0x3a2416); box(P, 1.5, 0.14, 0.16, 0, 2.55, 4.44, 0xc8a040);
-  box(P, 1.6, 1.5, 0.08, -1.9, 1.6, 4.46, 0xf4e4b0); for (const dx of [-0.4, 0.4]) box(P, 0.05, 1.5, 0.12, -1.9 + dx, 1.6, 4.44, 0x3a2416);
-  box(P, 4.4, 1.0, 0.7, 0, 0.5, WAND.counter.z, 0x5a3420); box(P, 4.6, 0.06, 0.85, 0, 1.0, WAND.counter.z, 0x7a4a2a);   // the counter
-  box(P, 1.0, 0.04, 0.4, -0.6, 1.04, -2.5, 0x2a6a3a);   // a green cloth on it
-  cyl(P, 0.05, 0.05, 0.1, 1.0, 1.08, -2.7, 0x2a2a3a, 6); for (let k = 0; k < 6; k++) box(P, 0.5, 0.07, 0.14, 1.0 + (k % 2) * 0.05, 1.08 + k * 0.07, -2.4, BOXC[k], 0.2 * (k % 3 - 1));   // a little stack
-  cols.push({ type: 'box', x: 0, z: WAND.counter.z, hw: 2.4, hd: 0.5, angle: 0 });
-  for (const s of [-1, 1]) cols.push({ type: 'box', x: s * 3.0, z: 0, hw: 0.4, hd: 7, angle: 0 });
-  cols.push({ type: 'box', x: 0, z: -6.1, hw: 4, hd: 0.3, angle: 0 }, { type: 'box', x: 0, z: 4.6, hw: 4, hd: 0.3, angle: 0 });
+  const g = new Group(); g.name = 'bht-wand'; const P = [], S = [], cols = [];
+  for (let k = 0; k < 9; k++) box(P, 0.5, 0.06, 7.1, -2.0 + k * 0.5, -0.03, -1.05, [0x5a3a22, 0x50341e, 0x623f25][k % 3]);   // floor boards
+  for (const s of [-1, 1]) { box(P, 0.16, 3.4, 7.1, s * 2.33, 1.7, -1.05, 0x6a4a2e); shelves(P, 'z', s * 1.98, -4.35, 1.3, -s); box(P, 0.05, 1.2, 1.0, s * 2.24, 1.6, 1.95, 0x8a6a40); }
+  box(P, 4.8, 3.4, 0.16, 0, 1.7, -4.68, 0x6a4a2e); shelves(P, 'x', -4.38, -1.75, 1.75, 1);
+  box(P, WAND.counter.w, 0.94, 0.6, WAND.counter.x, 0.47, WAND.counter.z, 0x4a2a18); box(P, WAND.counter.w + 0.12, 0.06, 0.72, WAND.counter.x, 0.97, WAND.counter.z, 0x6e4426);   // the counter
+  box(P, WAND.counter.w - 0.2, 0.08, 0.02, WAND.counter.x, 0.75, WAND.counter.z + 0.31, 0xb88a3a);   // a brass rail on its front
+  for (const z of [-3.4, -1.2, 1.0]) box(P, 4.5, 0.16, 0.18, 0, 3.3, z, 0x2a180c);   // ceiling beams
+  // the skins (single-sided): the ceiling, the south wall with its door, the window full of street light, a gold frame
+  skinFace(S, 4.7, 7.2, 0, 3.4, -1.05, 0, 0x3a2414, Math.PI / 2);
+  skinFace(S, 4.7, 3.4, 0, 1.7, 2.5, Math.PI, 0x6a4a2e);
+  skinFace(S, 1.2, 2.3, 0, 1.15, 2.47, Math.PI, 0x3a2012); skinFace(S, 1.4, 0.14, 0, 2.36, 2.46, Math.PI, 0xc8a040);
+  skinFace(S, 1.3, 1.3, -1.45, 1.55, 2.47, Math.PI, 0xfff2c8); skinFace(S, 0.06, 1.3, -1.45, 1.55, 2.46, Math.PI, 0x3a2012); skinFace(S, 1.3, 0.06, -1.45, 1.55, 2.46, Math.PI, 0x3a2012);
+  cols.push({ type: 'box', x: WAND.counter.x, z: WAND.counter.z, hw: WAND.counter.w / 2 + 0.05, hd: 0.36, angle: 0 });
+  for (const s of [-1, 1]) cols.push({ type: 'box', x: s * 2.05, z: 0, hw: 0.3, hd: 6, angle: 0 });
+  cols.push({ type: 'box', x: 0, z: -4.5, hw: 3, hd: 0.3, angle: 0 }, { type: 'box', x: 0, z: 2.6, hw: 3, hd: 0.2, angle: 0 });
   g.add(solid(vmesh(P, 'bht-wand-shop', vcMat())));
-  g.add(quadSet([{ x: 0, y: 4.0, z: 4.45, w: 1.3, h: 1.3, yaw: Math.PI, flat: false, cell: CELL.wand }], atlas(), 8, 8, 'bht-wand-signs'));
+  g.add(solid(vmesh(S, 'bht-wand-skin', vcMat())));   // (one-sided, yet it stops the camera arm: the camera stays in the room)
   return { g, cols };
 }
 BUILDERS.bhwand = () => { const { g, cols } = buildWandShop(); g.position.y = FLOOR_Y; return { group: g, colliders: cols, portals: [], spawn: { x: WAND.stand.x, z: WAND.stand.z, y: FLOOR_Y, yaw: Math.PI }, update() {} }; };

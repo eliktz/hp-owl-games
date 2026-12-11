@@ -14,7 +14,7 @@ export function bhtCss() {
   const s = document.createElement('style'); s.id = 'bhtCss';
   s.textContent = `
   @media (max-width:700px){html body.bhtHigh:not(:has(#advTogether.on)) #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}}
-  body.bhtRoom #funPrompt,body.bhtRoom #spPrompt,body.bhtRoom #exitBtn,body.bhtRoom #mapBtn,body.bhtRoom #enterBtn{display:none !important}
+  body.bhtRoom #funPrompt,body.bhtRoom #spPrompt,body.bhtRoom #exitBtn,body.bhtRoom #mapBtn,body.bhtRoom #enterBtn,body.bhtRoom .funBub{display:none !important}
   #bhtStrip{position:fixed;left:calc(8px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;display:none;align-items:center;gap:4px;padding:5px 7px;border-radius:16px;
     background:rgba(40,24,60,.84);border:2px solid #e0b040;pointer-events:none;direction:rtl;font-family:${FONT};max-width:calc(100vw - 130px);flex-wrap:wrap}
   #bhtStrip.on{display:flex} body.modalOn #bhtStrip,body.inSpell #bhtStrip,body:has(#fcWheel.on) #bhtStrip,body.bpOn #bhtStrip{display:none}
