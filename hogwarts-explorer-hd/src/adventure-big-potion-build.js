@@ -9,13 +9,13 @@ import { atlas } from './adventure-big-potion-art.js';
 
 export const cards = (items, name, opt) => quadSet(items, atlas(), 8, 8, name, opt);
 // the dungeon layout: Harry's spot, his cauldron, the desk, the quest's shelf (Snape's own station is at (-2.6, -7.2))
-export const ST = { x: -2.5, z: -1.3 }, CA = { x: -1.75, z: -4.5, r: 0.55, y: 1.02 }, DESK = { x: -3.75, z: -4.3, w: 1.7, d: 0.8, top: 0.86 };
-export const SHELF = { x: -5.45, z: -5.0, ry: 0.55, w: 1.8, rows: [1.0, 1.55], top: 2.35 };
+export const ST = { x: -2.3, z: -1.5 }, CA = { x: -1.45, z: -4.0, r: 0.6, y: 1.0 }, DESK = { x: -3.15, z: -4.25, w: 1.5, d: 0.75, top: 0.86 };
+export const SHELF = { x: -4.55, z: -5.0, ry: 0.45, w: 2.0, rows: [0.85, 1.55], top: 2.25 };
 export const BURNER = { x: CA.x, y: 0.3, z: CA.z };
-const IRON = 0x5a5a68, WOOD = 0x8a5a32, WOOD2 = 0x6a4224, BRASS = 0xd8a840;
+const IRON = 0x383842, WOOD = 0x8a5a32, WOOD2 = 0x6a4224, BRASS = 0xd8a840;
 const mat = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, emissive: 0x2c2218, side: DoubleSide });
 // a point on the shelf: row r (0, 1, or 2 = the high top), slot u (-1 .. 1 across)
-export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.42; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.2; return out; }
+export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.42; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.32; return out; }
 export const deskAt = (u, dz = 0, out = { x: 0, y: 0, z: 0 }) => { out.x = DESK.x + u * DESK.w * 0.42; out.y = DESK.top; out.z = DESK.z + dz; return out; };
 
 export function buildWork(name = 'bpo-work') {
@@ -30,8 +30,8 @@ export function buildWork(name = 'bpo-work') {
   for (const y of [0.3, ...S.rows, S.top]) { const [x, , z] = at(0, 0, 0); P.push(paint(place(new BoxGeometry(S.w, 0.05, 0.42), x, y - 0.025, z, 0, S.ry), WOOD)); }
   { const [x, , z] = at(0, 0, -0.2); P.push(paint(place(new BoxGeometry(S.w, top, 0.03), x, top / 2, z, 0, S.ry), 0x4a3020)); }
   // Harry's cauldron on a tripod over a brass burner bowl
-  P.push(paint(place(new SphereGeometry(CA.r, 16, 10, 0, Math.PI * 2, 0.35, 2.4), CA.x, CA.y - 0.08, CA.z, 0, 0, 0, 1, 0.85, 1), IRON));
-  P.push(paint(place(new TorusGeometry(CA.r * 0.92, 0.045, 5, 18), CA.x, CA.y + 0.0, CA.z, Math.PI / 2), 0x3a3a46));
+  P.push(paint(place(new SphereGeometry(CA.r, 18, 9, 0, Math.PI * 2, 1.0, Math.PI - 1.0), CA.x, CA.y - CA.r * 0.46, CA.z, 0, 0, 0, 1, 0.85, 1), IRON));   // (an open bowl: the brew shows)
+  P.push(paint(place(new TorusGeometry(CA.r * 0.84, 0.05, 5, 20), CA.x, CA.y, CA.z, Math.PI / 2), BRASS));
   for (let i = 0; i < 3; i++) { const a = i * 2.094; P.push(paint(place(new CylinderGeometry(0.03, 0.03, 1.0, 5), CA.x + Math.cos(a) * 0.5, 0.48, CA.z + Math.sin(a) * 0.5, Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18), 0x2e2e36)); }
   P.push(paint(place(new CylinderGeometry(0.2, 0.14, 0.12, 12), BURNER.x, 0.18, BURNER.z), BRASS));
   P.push(paint(place(new CylinderGeometry(0.04, 0.05, 0.12, 6), BURNER.x, 0.06, BURNER.z), BRASS));
@@ -42,7 +42,7 @@ export function buildWork(name = 'bpo-work') {
 // the brew: a glowing disc in the cauldron; set(hex) eases to a colour, tick(dt, boil, swirl) bubbles / swirls it
 export function buildBrew(hex = 0x6a8ab0, name = 'bpo-brew') {
   const m = new MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.85, roughness: 0.3 });
-  const b = quiet(new Mesh(new CircleGeometry(CA.r * 0.86, 20), m), name); b.rotation.x = -Math.PI / 2; b.position.set(CA.x, CA.y - 0.04, CA.z);
+  const b = quiet(new Mesh(new CircleGeometry(CA.r * 0.8, 20), m), name); b.rotation.x = -Math.PI / 2; b.position.set(CA.x, CA.y - 0.04, CA.z);
   const want = new Color(hex), t0 = new Color();
   b.userData.set = (h, now = false) => { want.setHex(h); if (now) { m.color.setHex(h); m.emissive.setHex(h); } };
   b.userData.tick = (dt, boil, t) => {

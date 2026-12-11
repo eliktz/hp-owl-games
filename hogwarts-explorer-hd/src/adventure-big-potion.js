@@ -35,7 +35,7 @@ export const house = () => HOUSES[houseKey()] || HOUSES.gryf;
 // the brew's colour as each step starts (water until the recipe goes in; then purple; gold for the bottling)
 export const WATER = 0x5a8ab8, PURPLE = 0x9a50e8, GOLD = 0xffc030;
 const BREW0 = [WATER, WATER, WATER, WATER, WATER, PURPLE, PURPLE, GOLD];
-export const DUNVIEW = { pad: { pitch: 0.42, dist: 4.6, side: 0.32 }, phone: { pitch: 0.42, dist: 6.2, side: 0.1 } };
+export const DUNVIEW = { pad: { pitch: 0.5, dist: 4.4, side: 0.3 }, phone: { pitch: 0.52, dist: 5.6, side: 0.06 } };
 function dispose(o) { o.traverse((q) => { if (!q.isMesh && !q.isPoints) return; try { q.geometry.dispose(); const m = q.material; if (m && m.map && !m.map.userData.keep) m.map.dispose(); if (m && m.dispose) m.dispose(); } catch { /* ok */ } }); }
 const NFX = 17;   // the effect cards: 0 the flame, 1..6 bubbles, 7..10 puffs, 11..16 stars
 
@@ -67,7 +67,7 @@ function potionScene(ctx) {
         if (K.fit) K.fit.start();
       } catch { /* ok */ }
     },
-    desk() { K.view(ST.x, ST.z, CA.x + 0.4, CA.z); },
+    desk() { K.view(ST.x, ST.z, ST.x, CA.z); },
     targets: [],
     fi: () => { try { return window.__game.freecast._internal; } catch { return null; } },
     onWheel(k) { const e = document.querySelector('#fcWheel .sp'); if (!e) { const F = K.fi(); return !!(F && F.SP && F.SP[k]); } return !!document.querySelector('#fcWheel .sp[data-k="' + k + '"]'); },
@@ -92,6 +92,7 @@ function potionScene(ctx) {
   };
   const mods = [...makeA(K), ...makeB(K), ...makeC(K), ...makeD(K)];
   K.fit = makeFit(K); K.fitPts = () => { const m = M(ctx.step); return m && m.pts && K.cur.room ? m.pts() : null; };
+  K.dbg.brewW = () => (K.B.brew ? K.brewW(new Vector3()) : null);
   ctx._potion = K.dbg; ctx._party = K.dbg;   // (the long-quest test lib reads ctx._party)
   LIVE.K = K;
   const M = (i) => mods[i] || null;
@@ -102,7 +103,7 @@ function potionScene(ctx) {
     const items = []; for (let i = 0; i < NFX; i++) items.push({ x: CA.x, y: CA.y, z: CA.z, w: 0.2, h: 0.2, yaw: 0, flat: false, cell: i === 0 ? CELL.flame : i < 7 ? CELL.bubble : i < 11 ? CELL.cloud : CELL.star });
     Object.assign(items[0], { x: BURNER.x, y: BURNER.y + 0.02, z: BURNER.z, w: 0.42, h: 0.5 });
     K.B.fx = cards(items, 'bpo-fx', { depthWrite: false, order: 4 }); g.add(K.B.fx); K.B.puffs = []; K.B.stars = [];
-    K.col([{ type: 'circle', x: CA.x, z: CA.z, r: 0.7 }, { type: 'box', x: -3.75, z: -4.3, hw: 0.95, hd: 0.5, angle: 0 }, { type: 'circle', x: -5.45, z: -5.0, r: 0.9 }]);
+    K.col([{ type: 'circle', x: CA.x, z: CA.z, r: 0.75 }, { type: 'box', x: -3.15, z: -4.25, hw: 0.85, hd: 0.45, angle: 0 }, { type: 'circle', x: -4.55, z: -5.0, r: 0.9 }]);
   };
   const face = (U, i) => { const c = ctx.camera.position, it = U.items[i]; it.yaw = Math.atan2(c.x - it.x, c.z - (it.z)); };
   function fxTick(dt) {
