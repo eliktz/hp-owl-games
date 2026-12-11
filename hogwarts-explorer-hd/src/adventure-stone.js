@@ -34,6 +34,7 @@ import { BIG_MATCH } from './adventure-big-match.js';   // (quests7) long quest 
 import { BIG_CREATURES } from './adventure-big-creatures.js';   // (quests8) long quest F "יום החיות של האגריד"
 import { BIG_XMAS } from './adventure-big-xmas.js';   // (quests9) long quest G "חג המולד בהוגוורטס"
 import { BIG_TRAIN } from './adventure-big-train.js';   // (quests10) long quest H "השרביט והרכבת"
+import { BIG_POTION } from './adventure-big-potion.js';   // (quests11) long quest I "שיעור שיקויים"
 import { WZ_MISSION } from './weasley-mission.js';   // (weasleys1) "עוזרים לפרד וג'ורג'"
 import { SK_MISSION } from './shack-mission.js';   // (shack1) "סודות הצריף המצווח"
 import { buildChambers, drawMirror, SPOTS, DOOR_Z, zc, sq, BOARD, COLOURS, FLOOR_Y, FONT, N } from './adventure-stone-build.js';
@@ -86,6 +87,7 @@ export const QUESTS = [
   BIG_CREATURES,   // (quests8) open from the start (open: true)
   BIG_XMAS,   // (quests9) open from the start (open: true)
   BIG_TRAIN,   // (quests10) open from the start (open: true)
+  BIG_POTION,   // (quests11) open from the start (open: true)
 ];
 
 // The chambers interior: always registered (built from the quest's progress at build time, or for free play).
