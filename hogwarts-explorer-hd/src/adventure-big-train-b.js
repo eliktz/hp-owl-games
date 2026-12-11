@@ -56,7 +56,7 @@ function step3(K) {
   const { ctx } = K;
   const S = { rounds: 1, round: 0, d: null, q: null, O: null, tries: 0, framed: false, glow: false, wrongs: 0, fin: false, busy: false, drop: 0, mis: 0, joke: null };
   const save = () => K.cp({ round: S.round });
-  const n = () => S.d.boxes.length, bx = (i) => (i - (n() - 1) / 2) * (n() > 4 ? 0.72 : 0.85);
+  const n = () => S.d.boxes.length, bx = (i) => (i - (n() - 1) / 2) * (n() > 4 ? 0.78 : 0.92);
   const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.3, WAND.counter.z + 0.1, o);
   const clueText = () => { const c = S.d.clue; return c.range ? T.clueRange : c.odd != null ? T.clueOdd(c.col, c.odd) : T.clueCol(c.col); };
   function stripNow() {
@@ -68,8 +68,8 @@ function step3(K) {
   }
   function build(g) {
     const items = [];
-    S.d.boxes.forEach((b, i) => items.push({ x: bx(i), y: WAND.counter.y + 0.2, z: WAND.counter.z + 0.1, w: 0.62, h: 0.62, yaw: 0, flat: false, cell: CELL.box(b.col) }));
-    S.d.boxes.forEach((b, i) => items.push({ x: bx(i), y: WAND.counter.y + 0.62, z: WAND.counter.z + 0.12, w: 0.3, h: 0.3, yaw: 0, flat: false, cell: CELL.num(b.len) }));
+    S.d.boxes.forEach((b, i) => items.push({ x: bx(i), y: WAND.counter.y + 0.2, z: WAND.counter.z + 0.1, w: 0.8, h: 0.8, yaw: 0, flat: false, cell: CELL.box(b.col) }));
+    S.d.boxes.forEach((b, i) => items.push({ x: bx(i), y: WAND.counter.y + 0.7, z: WAND.counter.z + 0.12, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: CELL.num(b.len) }));
     for (let k = 0; k < 8; k++) items.push({ x: 0, y: -9, z: 0, w: 0.18, h: 0.18, yaw: 0, flat: false, cell: CELL.spark });
     S.q = quadSet(items, atlas(), 8, 8, 'bht-boxes', { order: 2 }); g.add(S.q); S.drop = 1;
   }
@@ -117,7 +117,8 @@ function step4(K) {
   const { ctx } = K;
   const S = { seqs: [], si: 0, seq: [], ph: 'show', show: 0, slow: 1, got: 0, lit: {}, q: null, door: null, framed: false, doorFramed: false, glow: false, wrongs: 0, fin: false, taps: 0, open: 0 };
   const save = () => K.cp({ si: S.si, door: S.ph === 'door' || S.ph === 'open' });
-  const lampW = (i, o) => { const [x, y, z] = WAND.lamps[i]; return K.W(x, y, z + 0.15, o); };
+  const LX = (x) => x * (K.phone() ? 0.6 : 1);   // (on a phone the five lamps hang closer together: all inside the phone's safe box)
+  const lampW = (i, o) => { const [x, y, z] = WAND.lamps[i]; return K.W(LX(x), y, z + 0.15, o); };
   const doorLampW = (o) => K.W(WAND.door.x, WAND.door.y, WAND.door.z - 0.2, o);
   const mk = (len) => { const s = []; while (s.length < len) { const i = rnd(0, 4); if (i !== s[s.length - 1]) s.push(i); } return s; };
   function play() { S.ph = 'show'; S.show = -0.8; S.got = 0; S.lit = {}; K.say(T.watch, 2); }
@@ -147,8 +148,8 @@ function step4(K) {
     },
     enter(g) {
       props(g); S.framed = false; S.doorFramed = false;
-      const items = WAND.lamps.map(([x, y, z]) => ({ x, y, z: z + 0.15, w: 0.85, h: 0.85, yaw: 0, flat: false, cell: CELL.lampOff }));
-      WAND.lamps.forEach(([x, y, z]) => items.push({ x, y, z: z + 0.2, w: 1.0, h: 1.0, yaw: 0, flat: false, cell: CELL.lampOn }));
+      const items = WAND.lamps.map(([x, y, z]) => ({ x: LX(x), y, z: z + 0.15, w: 0.85, h: 0.85, yaw: 0, flat: false, cell: CELL.lampOff }));
+      WAND.lamps.forEach(([x, y, z]) => items.push({ x: LX(x), y, z: z + 0.2, w: 1.0, h: 1.0, yaw: 0, flat: false, cell: CELL.lampOn }));
       items.push({ x: WAND.door.x, y: WAND.door.y, z: WAND.door.z - 0.15, w: 0.8, h: 0.8, yaw: Math.PI, flat: false, cell: CELL.lampOff });
       items.push({ x: WAND.door.x, y: WAND.door.y, z: WAND.door.z - 0.2, w: 1.0, h: 1.0, yaw: Math.PI, flat: false, cell: CELL.lampOn });
       S.q = quadSet(items, atlas(), 8, 8, 'bht-lamps', { depthWrite: false, order: 2 }); g.add(S.q);

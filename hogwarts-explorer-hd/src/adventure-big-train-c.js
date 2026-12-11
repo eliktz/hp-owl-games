@@ -74,7 +74,7 @@ function step5(K) {
     glow(on) { S.glow = on; },
     goal: (out) => K.W(secX(Math.max(0, S.right)), 0, 1.5, out),
     next() { if (S.fin) return false; if (S.run) return true; if (S.sec !== S.right) { try { K.player.teleport(secX(S.right), 1.6); } catch { /* ok */ } return true; } if (!S.p) return true; run(); return true; },
-    pts: () => (S.P ? S.labels.map((_, j) => signW(j)) : null),
+    pts: () => null,   // (nothing to tap in the world: Harry walks to a wall; the free camera shows the signs)
     state: () => ({ s5: { labels: S.labels.slice(), right: S.right, sec: S.sec, secX: S.labels.length ? S.labels.slice(0, -1).map((_, j) => +secX(j).toFixed(2)) : [], panel: panelKind(), running: !!S.run, built: !!S.P, framed: S.framed, wrongs: S.wrongs, bumps: S.bumps, fin: S.fin } }),
     dbg: Object.assign(K.dbg, { signW: (j) => (S.P ? signW(j, K.v1.clone()) : null), runBtn: () => (S.p ? S.p.btn() : null) }),
   };

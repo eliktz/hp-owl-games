@@ -38,7 +38,6 @@ export function buildWandShop() {
   box(P, 4.4, 1.0, 0.7, 0, 0.5, WAND.counter.z, 0x5a3420); box(P, 4.6, 0.06, 0.85, 0, 1.0, WAND.counter.z, 0x7a4a2a);   // the counter
   box(P, 1.0, 0.04, 0.4, -0.6, 1.04, -2.5, 0x2a6a3a);   // a green cloth on it
   cyl(P, 0.05, 0.05, 0.1, 1.0, 1.08, -2.7, 0x2a2a3a, 6); for (let k = 0; k < 6; k++) box(P, 0.5, 0.07, 0.14, 1.0 + (k % 2) * 0.05, 1.08 + k * 0.07, -2.4, BOXC[k], 0.2 * (k % 3 - 1));   // a little stack
-  for (const [x, y, z] of WAND.lamps) box(P, 0.08, 0.3, 0.08, x, y + 0.35, z, 0x2a2018);
   cols.push({ type: 'box', x: 0, z: WAND.counter.z, hw: 2.4, hd: 0.5, angle: 0 });
   for (const s of [-1, 1]) cols.push({ type: 'box', x: s * 3.0, z: 0, hw: 0.4, hd: 7, angle: 0 });
   cols.push({ type: 'box', x: 0, z: -6.1, hw: 4, hd: 0.3, angle: 0 }, { type: 'box', x: 0, z: 4.6, hw: 4, hd: 0.3, angle: 0 });

@@ -18,7 +18,7 @@ export const CARVIEW = { pad: { pitch: 0.28, dist: 2.5, side: 0.25 }, phone: { p
 function crew(K, g, n) {
   const kids = [];
   for (let i = 0; i < Math.min(3, n); i++) { const [x, z, yaw] = CAR.kids[i], k = buildFriend(...FRIENDS[i]); k.position.set(x, -0.08, z); k.rotation.y = yaw; k.userData.base = -0.08; k.userData.ph = i * 1.7; g.add(k); kids.push(k); }
-  const c = buildCage(); c.position.set(1.2, 2.14, -1.25); c.rotation.y = -Math.PI / 2; g.add(c);
+  const c = buildCage(); c.position.set(1.2, 2.14, -1.65); c.rotation.y = -Math.PI / 2; g.add(c);
   return kids;
 }
 function bob(kids, cheer, t) { for (const k of kids) k.position.y = k.userData.base + (cheer ? Math.abs(Math.sin(t * 8 + k.userData.ph)) * 0.12 : Math.abs(Math.sin(t * 1.5 + k.userData.ph)) * 0.015); }
