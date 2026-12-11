@@ -51,7 +51,7 @@ function step5(K) {
     leave() { if (panelKind() === 'bhtrun') closePanel(); S.p = null; S.P = null; S.tro = null; S.train = null; S.st = null; K.fade(false); },
     tick(dt) {
       if (!S.P || ctx.step !== 4) return; const t = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; K.view(PLAT.spawn.x, PLAT.spawn.z, 0, 0, { pad: { pitch: 0.2, dist: 5.4, side: 0.2 }, phone: { pitch: 0.2, dist: 6.4, side: 0.06 } }); K.snap(S.tro); }
+      if (!S.framed) { S.framed = true; K.view(PLAT.spawn.x, PLAT.spawn.z, 0, 0, { pad: { pitch: 0.2, dist: 5.4, side: 0.2 }, phone: { pitch: 0.42, dist: 5.8, side: 0.04 } }); K.snap(S.tro); }
       puff(S.st, t);
       const G = S.glowQ.userData; G.items[0].x = secX(Math.max(0, S.right)); G.pose(0, { s: S.glow ? 0.85 + Math.sin(t * 4) * 0.15 : 0 });
       if (S.run) {

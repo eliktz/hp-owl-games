@@ -10,7 +10,7 @@ import { box, cyl, vcMat, solid } from './adventure-big-train-figs.js';
 import { atlas, CELL } from './adventure-big-train-art.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const PLAT = { spawn: { x: 0, z: 5.4 }, wallZ: 0, through: 1.8, trainZ: -6.6, doorZ: -5.15, car0: -13, carW: 5.6 };
+export const PLAT = { spawn: { x: 0, z: 3.4 }, wallZ: 0, through: 1.8, trainZ: -6.6, doorZ: -5.15, car0: -13, carW: 5.6 };
 export const doorX = (i) => PLAT.car0 + (i + 0.5) * PLAT.carW;   // carriage i (0-based)
 export const pillarX = (n, j) => (j - (n - 1) / 2) * 3.2;
 const RED = 0x9a1418, GOLD = 0xd8a830, BLACK = 0x22201e, CREAM = 0xf0e4c0;

@@ -60,8 +60,11 @@ function step3(K) {
   const { ctx } = K;
   const S = { rounds: 1, round: 0, d: null, q: null, O: null, tries: 0, framed: false, glow: false, wrongs: 0, fin: false, busy: false, drop: 0, mis: 0, joke: null };
   const save = () => K.cp({ round: S.round });
-  const n = () => S.d.boxes.length, sp = () => (K.phone() ? (n() >= 5 ? 0.5 : n() === 4 ? 0.56 : 0.66) : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x), bx = (i) => CX() + (i - (n() - 1) / 2) * sp();
-  const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.22, WAND.counter.z + 0.05, o);
+  const n = () => S.d.boxes.length, two = () => K.phone() && n() >= 4, fc = () => (two() ? Math.ceil(n() / 2) : n()), sp = () => (two() ? 0.62 : K.phone() ? 0.66 : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x);
+  // (on a phone 4 or 5 boxes stand in two rows: the front row on the counter, the back row raised on a step behind it)
+  const row = (i) => (i < fc() ? 0 : 1), col = (i) => (i < fc() ? i - (fc() - 1) / 2 : i - fc() - (n() - fc() - 1) / 2);
+  const bx = (i) => CX() + col(i) * sp(), by = (i) => row(i) * sp() * 0.62, bz = (i) => -row(i) * 0.22;
+  const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.22 + by(i), WAND.counter.z + 0.05 + bz(i), o);
   const clueText = () => { const c = S.d.clue; return c.range ? T.clueRange : c.odd != null ? T.clueOdd(c.col, c.odd) : T.clueCol(c.col); };
   function stripNow() {
     const c = S.d.clue; strip({ key: 'clue' + S.round + JSON.stringify(c), title: '🧙', items: [{ wide: !!(c.range || c.odd != null), art: (x, w, h) => {
@@ -73,9 +76,10 @@ function step3(K) {
   function build(g) {
     // this round's boxes, each with its ribbon and its length on its own label: one small 4 x 2 texture (cell 7: a spark)
     const B = S.d.boxes, tex = atlas0(4, 2, 128, (x, i, s) => { if (i < B.length) boxLabelArt(x, B[i].col, B[i].len, s); else if (i === 7) star(x, s / 2, s / 2, s * 0.42, '#fff6b0', 4); });
-    const w = sp() * 0.96, items = B.map((b, i) => ({ x: bx(i), y: WAND.counter.y + w * 0.29, z: WAND.counter.z + 0.05, w, h: w, yaw: 0, flat: false, cell: i }));
+    const w = sp() * 0.96, items = B.map((b, i) => ({ x: bx(i), y: WAND.counter.y + w * 0.29 + by(i), z: WAND.counter.z + 0.05 + bz(i), w, h: w, yaw: 0, flat: false, cell: i }));
     for (let k = 0; k < 8; k++) items.push({ x: 0, y: -9, z: 0, w: 0.18, h: 0.18, yaw: 0, flat: false, cell: 7 });
     S.q = quadSet(items, tex, 4, 2, 'bht-boxes', { order: 2 }); g.add(S.q); S.drop = 1;
+    if (two() && !S.step) { const P = [], h = by(n() - 1); box(P, (n() - fc()) * sp() + 0.2, h, 0.3, CX(), WAND.counter.y + h / 2, WAND.counter.z - 0.2, 0x5a3520); S.step = vmesh(P, 'bht-box-step', vcMat()); g.add(S.step); }
   }
   function newRound(g) { S.d = deal(K.lv()); S.tries = 0; if (S.q) { S.q.parent.remove(S.q); S.q.geometry.dispose(); } build(g || K.cur.g); stripNow(); K.later(900, () => say(K, clueText(), 4)); }
   function tryBox(i) {
@@ -91,7 +95,7 @@ function step3(K) {
   return {
     room: 'bhwand',
     begin(resumed, cp) { S.rounds = { 1: 1, 2: 2, 3: 2 }[K.lv()] || 1; S.round = cp ? Math.min(cp.round | 0, S.rounds - 1) : 0; S.fin = false; S.busy = false; save(); K.say(resumed ? T.back : T.s3in, 3.5, MAKER); },
-    enter(g) { S.O = props(g); S.framed = false; S.mis = 0; S.joke = null; newRound(g); },
+    enter(g) { S.step = null; S.O = props(g); S.framed = false; S.mis = 0; S.joke = null; newRound(g); },
     leave() { strip(null); S.q = null; S.O = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 2) return; const t = performance.now() / 1000, U = S.q.userData, N = n();
@@ -99,7 +103,7 @@ function step3(K) {
       if (S.drop > 0) S.drop = Math.max(0, S.drop - dt / 1.2);
       const wig = S.glow || S.tries >= 2;
       for (let i = 0; i < N; i++) { const dy = S.drop * 2.2 * (1 + i * 0.15); U.pose(i, { dy, rz: wig && i === S.d.right ? Math.sin(t * 14) * 0.12 : 0, s: S.busy && i === S.d.right ? 1.12 : 1 }); }
-      for (let k = 0; k < 8; k++) { const on = S.busy || S.fin ? 1 : 0, a = t * 3 + k * 0.8, it = U.items[N + k], r = S.d.right; it.x = bx(r) + Math.cos(a) * 0.4; it.y = WAND.counter.y + 0.6 + Math.sin(a * 1.3) * 0.3; it.z = WAND.counter.z + 0.35; U.pose(N + k, { s: on }); }
+      for (let k = 0; k < 8; k++) { const on = S.busy || S.fin ? 1 : 0, a = t * 3 + k * 0.8, it = U.items[N + k], r = S.d.right; it.x = bx(r) + Math.cos(a) * 0.4; it.y = WAND.counter.y + 0.6 + by(r) + Math.sin(a * 1.3) * 0.3; it.z = WAND.counter.z + 0.35; U.pose(N + k, { s: on }); }
       if (S.joke) { S.joke.t += dt / 2.4; mishap(S.O, S.joke.k, S.joke.t); if (S.joke.t >= 1) { mishap(S.O, S.joke.k, 1); S.joke = null; } }
       if (S.O) S.O.maker.rotation.y = S.O.yaw0 + Math.sin(t * 0.7) * 0.15;
       K.spell = null;
