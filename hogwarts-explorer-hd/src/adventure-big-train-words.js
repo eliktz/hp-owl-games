@@ -2,7 +2,7 @@
 // Glossary names: הוגוורטס, הדוויג, לומוס, וינגארדיום לביוסה, the houses, צפרדעי שוקולד.
 // Official names NOT in the glossary (flag for Elik; each on its own line so it is a one-line change):
 export const ALLEY = 'סמטת דיאגון';
-export const PLAT = 'רציף 9¾';
+export const PLAT = 'רציף \u200E9¾\u200E';   // (left-to-right marks: "9¾" stays in this order inside Hebrew text)
 // Plain words, flagged for Elik's son: השרביט והרכבת, מוכר השרביטים, הבנק של הקוסמים, רשימת בית הספר, the shop words,
 // ארנק, מטבעות, קופסת שרביט, הקרון, הכרטיס, עגלת הממתקים, the sweets, the journey cards, הגענו להוגוורטס!
 export const HELPER = 'הדוויג';

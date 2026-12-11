@@ -166,7 +166,7 @@ function step4(K) {
     tick(dt) {
       if (!S.q || ctx.step !== 3) return; const t = performance.now() / 1000, U = S.q.userData;
       if (!S.framed) { S.framed = true; K.view(0, -1.0, 0, -4.3, { pad: { pitch: 0.12, dist: 3.4, side: 0.12 }, phone: { pitch: 0.16, dist: 3.4, side: 0.04 } }); }
-      if ((S.ph === 'door' || S.ph === 'open') && !S.doorFramed) { S.doorFramed = true; K.view(0, 0.3, 0, 2.4, { pad: { pitch: 0.24, dist: 2.2, side: 0.3 }, phone: { pitch: 0.24, dist: 2.2, side: 0.1 } }); K.say(T.doorIn, 4); }
+      if ((S.ph === 'door' || S.ph === 'open') && !S.doorFramed) { S.doorFramed = true; K.view(0, 0.3, 0, 2.4, { pad: { pitch: 0.04, dist: 3.2, side: 0.3 }, phone: { pitch: 0.02, dist: 3.2, side: 0.1 } }); K.say(T.doorIn, 4); }
       if (S.ph === 'show') { S.show += dt / (0.75 * S.slow); const k = Math.floor(S.show), f = S.show - k; if (k >= S.seq.length) { S.ph = 'input'; K.say(T.yourTurn, 2.5); } else if (k >= 0) { S.lit = { [S.seq[k]]: f < 0.7 ? 1 : 0 }; if (f < dt * 2) K.sfx('tink', S.seq[k] * 2); } }
       for (const k in S.lit) if (S.ph !== 'show' && S.lit[k] > 0) S.lit[k] -= dt;
       const nx = S.ph === 'input' ? S.seq[S.got] : -1;
