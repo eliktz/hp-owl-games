@@ -9,13 +9,13 @@ import { atlas } from './adventure-big-potion-art.js';
 
 export const cards = (items, name, opt) => quadSet(items, atlas(), 8, 8, name, opt);
 // the dungeon layout: Harry's spot, his cauldron, the desk, the quest's shelf (Snape's own station is at (-2.6, -7.2))
-export const ST = { x: -2.3, z: -1.5 }, CA = { x: -1.45, z: -4.0, r: 0.6, y: 1.0 }, DESK = { x: -3.15, z: -4.25, w: 1.5, d: 0.75, top: 0.86 };
-export const SHELF = { x: -4.55, z: -5.0, ry: 0.45, w: 2.0, rows: [0.85, 1.55], top: 2.25 };
+export const ST = { x: -2.3, z: -1.5 }, CA = { x: -1.4, z: -4.05, r: 0.75, y: 1.22 }, DESK = { x: -3.15, z: -4.25, w: 1.5, d: 0.75, top: 0.86 };
+export const SHELF = { x: -4.75, z: -5.1, ry: 0.45, w: 2.6, rows: [0.8, 1.56], top: 2.32 };
 export const BURNER = { x: CA.x, y: 0.3, z: CA.z };
 const IRON = 0x383842, WOOD = 0x8a5a32, WOOD2 = 0x6a4224, BRASS = 0xd8a840;
 const mat = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, emissive: 0x2c2218, side: DoubleSide });
 // a point on the shelf: row r (0, 1, or 2 = the high top), slot u (-1 .. 1 across)
-export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.42; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.32; return out; }
+export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.44; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.38; return out; }
 export const deskAt = (u, dz = 0, out = { x: 0, y: 0, z: 0 }) => { out.x = DESK.x + u * DESK.w * 0.42; out.y = DESK.top; out.z = DESK.z + dz; return out; };
 
 export function buildWork(name = 'bpo-work') {
@@ -31,8 +31,8 @@ export function buildWork(name = 'bpo-work') {
   { const [x, , z] = at(0, 0, -0.2); P.push(paint(place(new BoxGeometry(S.w, top, 0.03), x, top / 2, z, 0, S.ry), 0x4a3020)); }
   // Harry's cauldron on a tripod over a brass burner bowl
   P.push(paint(place(new SphereGeometry(CA.r, 18, 9, 0, Math.PI * 2, 1.0, Math.PI - 1.0), CA.x, CA.y - CA.r * 0.46, CA.z, 0, 0, 0, 1, 0.85, 1), IRON));   // (an open bowl: the brew shows)
-  P.push(paint(place(new TorusGeometry(CA.r * 0.84, 0.05, 5, 20), CA.x, CA.y, CA.z, Math.PI / 2), BRASS));
-  for (let i = 0; i < 3; i++) { const a = i * 2.094; P.push(paint(place(new CylinderGeometry(0.03, 0.03, 1.0, 5), CA.x + Math.cos(a) * 0.5, 0.48, CA.z + Math.sin(a) * 0.5, Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18), 0x2e2e36)); }
+  P.push(paint(place(new TorusGeometry(CA.r * 0.84, 0.07, 6, 24), CA.x, CA.y, CA.z, Math.PI / 2), 0xffd860));
+  for (let i = 0; i < 3; i++) { const a = i * 2.094; P.push(paint(place(new CylinderGeometry(0.035, 0.035, CA.y, 5), CA.x + Math.cos(a) * 0.62, CA.y / 2, CA.z + Math.sin(a) * 0.62, Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18), 0x2e2e36)); }
   P.push(paint(place(new CylinderGeometry(0.2, 0.14, 0.12, 12), BURNER.x, 0.18, BURNER.z), BRASS));
   P.push(paint(place(new CylinderGeometry(0.04, 0.05, 0.12, 6), BURNER.x, 0.06, BURNER.z), BRASS));
   // the class's flowerpot (the flower itself is a card) on the desk's front right

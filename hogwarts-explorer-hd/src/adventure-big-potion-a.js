@@ -60,21 +60,21 @@ function step1(K) {
       S.fin = false; S.fly = {}; S.taps = 0; save(); K.say(resumed && S.got.length ? T.back : T.s1in, 3.5);
     },
     enter(g) {
-      const items = S.jars.map((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); return { ...p, w: 0.5, h: 0.6, yaw: 0, flat: false, cell: jarCell(j.s, j.c) }; });
-      S.jars.forEach((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); items.push({ ...p, y: p.y - 0.09, w: 0.29, h: 0.29, yaw: 0, flat: false, cell: CELL.dots + Math.max(0, j.d - 1) }); });
+      const items = S.jars.map((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); return { ...p, w: 0.62, h: 0.72, yaw: 0, flat: false, cell: jarCell(j.s, j.c) }; });
+      S.jars.forEach((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); items.push({ ...p, y: p.y - 0.11, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: CELL.dots + Math.max(0, j.d - 1) }); });
       S.q = cards(items, 'bpo-jars', { depthWrite: false, order: 3 }); g.add(S.q); S.framed = false;
     },
     leave() { strip(null); S.q = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 0) return; const t = performance.now() / 1000, U = S.q.userData, N = S.jars.length;
-      if (!S.framed) { S.framed = true; K.view(ST.x, ST.z, -3.6, -5.0); stripNow(); K.later(2600, () => K.say(T.s1how, 3)); }
+      if (!S.framed) { S.framed = true; K.view(ST.x, ST.z, -3.9, -5.0, { pad: { pitch: 0.36, dist: 3.5, side: 0.32 }, phone: { pitch: 0.4, dist: 4.6, side: 0.06 } }); stripNow(); K.later(2600, () => K.say(T.s1how, 3)); }
       const nx = nextI();
       for (let i = 0; i < N; i++) {
         const it = U.items[i], f = S.fly[i], w = S.wig[i] || 0; if (w > 0) S.wig[i] = w - dt;
         if (f) { f.t += dt / 0.9; const u = Math.min(1, f.t), to = pos(i); delete S.fly[i]; const d = pos(i); S.fly[i] = f; Object.assign(it, { x: f.from.x + (d.x - f.from.x) * u, y: f.from.y + (d.y + 0.2 - f.from.y) * u + Math.sin(u * Math.PI) * 0.5, z: f.from.z + (d.z - f.from.z) * u }); void to; if (f.t >= 1) delete S.fly[i]; }
         else { const p = pos(i); Object.assign(it, { x: p.x, y: S.got.includes(i) ? p.y + 0.18 : p.y, z: p.z }); }
         U.pose(i, { s: S.got.includes(i) && !f ? 0.6 : S.glow && i === nx ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.25 : 1, rz: w > 0 ? Math.sin(t * 30) * 0.3 : 0 });
-        const d = U.items[N + i]; Object.assign(d, { x: it.x, y: it.y - 0.09, z: it.z }); U.pose(N + i, { s: S.jars[i].d ? (S.got.includes(i) && !f ? 0.6 : 1) : 0, dz: 0.02, rz: w > 0 ? Math.sin(t * 30) * 0.3 : 0 });
+        const d = U.items[N + i]; Object.assign(d, { x: it.x, y: it.y - 0.11 * (S.got.includes(i) && !f ? 0.6 : 1), z: it.z }); U.pose(N + i, { s: S.jars[i].d ? (S.got.includes(i) && !f ? 0.6 : 1) : 0, dz: 0.02, rz: w > 0 ? Math.sin(t * 30) * 0.3 : 0 });
       }
       face(K, S.q, [...Array(N * 2).keys()]);
       K.spell = S.high >= 0 && !S.got.includes(S.high) && nx === S.high ? 'accio' : null;
