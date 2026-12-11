@@ -67,7 +67,7 @@ export function buildAlley(lv = 1) {
   const cards = [];
   for (const k of SHOPS) if (on.includes(k)) { const [s, z] = SLOT[k]; cards.push({ x: s * (FX - 1.45), y: 2.45, z, w: 1.25, h: 1.25, yaw: 0, flat: false, cell: CELL.sign(k) }); }
   cards.push({ x: 0, y: 4.9, z: 10.5, w: 3.6, h: 1.8, yaw: 0, flat: false, cell: CELL.alley });
-  cards.push({ x: 0, y: 3.85, z: -15.45, w: 2.2, h: 1.1, yaw: 0, flat: false, cell: CELL.bank });
+  cards.push({ x: 0, y: 7.7, z: -14.9, w: 4.2, h: 2.1, yaw: 0, flat: false, cell: CELL.bank });   // (big, on the band above the columns)
   const q = quadSet(cards, atlas(), 8, 8, 'bht-alley-signs', { order: 1 }); g.add(q);
   for (const s of [-1, 1]) cols.push({ type: 'box', x: s * FX, z: 0, hw: 0.35, hd: 17, angle: 0 });
   cols.push({ type: 'box', x: 0, z: -16, hw: 5, hd: 0.5, angle: 0 }, { type: 'box', x: 0, z: 16.6, hw: 5, hd: 0.4, angle: 0 });
