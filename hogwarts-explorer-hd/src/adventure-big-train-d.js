@@ -13,7 +13,7 @@ import { closePanel, panelKind } from './adventure-big-party-ui.js';
 import { shuffle } from './adventure-big-train-a.js';
 import { house } from './adventure-big-train.js';
 
-export const CARVIEW = { pad: { pitch: 0.28, dist: 2.5, side: 0.25 }, phone: { pitch: 0.26, dist: 2.4, side: 0.08 } };
+export const CARVIEW = { pad: { pitch: 0.28, dist: 2.5, side: 0.25 }, phone: { pitch: 0.16, dist: 2.3, side: 0.08 } };
 // the friends on the benches (as many as plates, up to 3) + Hedwig's cage on the rack; kids[] bounce when they cheer
 function crew(K, g, n) {
   const kids = [];

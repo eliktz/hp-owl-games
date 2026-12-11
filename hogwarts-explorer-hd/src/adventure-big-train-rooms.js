@@ -58,19 +58,19 @@ export const WIN = { band: 0, boost: 0, tex: null };
 export function buildCarriage() {
   const g = new Group(); g.name = 'bht-car'; const P = [], cols = [], RED = 0x9a1e24, WOOD = 0x7a4a2a, PANEL = 0x8a5a32;
   box(P, 8.2, 0.1, 4.6, 0, -0.05, 0.35, 0x5a3a3a); box(P, 3.0, 0.02, 2.9, 0, 0.01, -0.45, 0x8a2a2a);   // floor + the compartment's rug
-  box(P, 8.2, 0.12, 4.6, 0, 2.62, 0.35, 0xe8dcc0);   // ceiling
-  box(P, 3.4, 2.7, 0.12, 0, 1.35, -1.98, PANEL);   // the window wall (the window strip sits in front of it)
+  box(P, 8.2, 0.12, 4.6, 0, 3.16, 0.35, 0xe8dcc0);   // ceiling (high: a phone's camera arm stays under it)
+  box(P, 3.4, 3.1, 0.12, 0, 1.55, -1.98, PANEL);   // the window wall (the window strip sits in front of it)
   box(P, 2.5, 0.12, 0.16, 0, CAR.win.y - CAR.win.h / 2 - 0.06, -1.9, 0xc8a040); box(P, 2.5, 0.12, 0.16, 0, CAR.win.y + CAR.win.h / 2 + 0.06, -1.9, 0xc8a040);
   for (const s of [-1, 1]) {
-    box(P, 0.12, 2.7, 3.0, s * 1.56, 1.35, -0.5, PANEL);   // compartment side walls
+    box(P, 0.12, 3.1, 3.0, s * 1.56, 1.55, -0.5, PANEL);   // compartment side walls
     box(P, 0.55, 0.45, 2.7, s * 1.2, 0.23, -0.5, 0x5a2a20); box(P, 0.55, 0.14, 2.7, s * 1.2, 0.5, -0.5, RED); box(P, 0.14, 0.75, 2.7, s * 1.42, 0.9, -0.5, RED);   // a bench
     for (let k = 0; k < 3; k++) box(P, 0.02, 0.6, 0.04, s * 1.35, 0.9, -1.5 + k * 0.9, 0x7a1418);   // buttoned seams
     box(P, 0.5, 0.04, 2.6, s * 1.22, 2.1, -0.5, 0xc8a040); for (let k = 0; k < 4; k++) box(P, 0.02, 0.04, 2.6, s * (1.02 + k * 0.13), 2.1, -0.5, 0xc8a040);   // luggage rack
-    box(P, 2.4, 2.7, 0.12, s * 2.7, 1.35, 1.0, PANEL);   // the corridor-side partition (the door gap stays open)
-    box(P, 0.1, 2.7, 1.6, s * 4.05, 1.35, 1.8, PANEL);
+    box(P, 2.4, 3.1, 0.12, s * 2.7, 1.55, 1.0, PANEL);   // the corridor-side partition (the door gap stays open)
+    box(P, 0.1, 3.1, 1.6, s * 4.05, 1.55, 1.8, PANEL);
   }
   box(P, 0.9, 0.06, 0.5, 0, CAR.table.y, CAR.table.z, WOOD); cyl(P, 0.04, 0.05, 0.7, 0, 0.36, -1.6, WOOD, 6);
-  box(P, 8.2, 2.7, 0.12, 0, 1.35, 2.62, PANEL); for (let k = 0; k < 4; k++) box(P, 1.2, 0.8, 0.06, -3 + k * 2, 1.6, 2.56, 0x9ab8d0);   // corridor windows
+  box(P, 8.2, 3.1, 0.12, 0, 1.55, 2.62, PANEL); for (let k = 0; k < 4; k++) box(P, 1.2, 0.8, 0.06, -3 + k * 2, 1.6, 2.56, 0x9ab8d0);   // corridor windows
   box(P, 8.2, 0.08, 0.06, 0, 1.0, 2.55, 0xc8a040);
   ball(P, 0.09, -0.15, 0.81, -1.5, 0xfff0c0, 1, 0.4, 1, 6);
   cols.push({ type: 'box', x: 0, z: -2.05, hw: 2, hd: 0.2, angle: 0 }, { type: 'box', x: 0, z: 2.75, hw: 5, hd: 0.2, angle: 0 });

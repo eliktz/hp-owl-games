@@ -121,7 +121,7 @@ function step4(K) {
   const { ctx } = K;
   const S = { seqs: [], si: 0, seq: [], ph: 'show', show: 0, slow: 1, got: 0, lit: {}, q: null, door: null, framed: false, doorFramed: false, glow: false, wrongs: 0, fin: false, taps: 0, open: 0 };
   const save = () => K.cp({ si: S.si, door: S.ph === 'door' || S.ph === 'open' });
-  const LX = (x) => x * (K.phone() ? 0.6 : 1);   // (on a phone the five lamps hang closer together: all inside the phone's safe box)
+  const LX = (x) => x * (K.phone() ? 0.45 : 1);   // (on a phone the five lamps hang closer together: all inside the phone's safe box)
   const LY = (y) => y - (K.phone() ? 0.5 : 0);
   const lampW = (i, o) => { const [x, y, z] = WAND.lamps[i]; return K.W(LX(x), LY(y), z + 0.15, o); };
   const doorLampW = (o) => K.W(WAND.door.x, WAND.door.y, WAND.door.z - 0.2, o);
