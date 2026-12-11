@@ -68,7 +68,7 @@ function step1(K) {
       });
       // walking into a doorway visits the shop (once, until Harry steps away)
       let nearK = null; for (const k of shops()) { const w = walkIn(k); if (Math.hypot(K.player.pos.x - w.x, K.player.pos.z - w.z) < 1.15) nearK = k; }
-      if (nearK && nearK !== S.near) visit(nearK); S.near = nearK;
+      if (!S.fly) { if (nearK && nearK !== S.near) visit(nearK); S.near = nearK; }   // (while an item still flies, a doorway waits: it is not used up)
       K.spell = null;
     },
     tap(x, y) { const on = shops(), i = K.pick(on.map(k => doorW(k)), x, y, K.R() * 1.8); if (i < 0) return false; visit(on[i]); return true; },

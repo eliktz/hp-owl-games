@@ -60,7 +60,7 @@ function step3(K) {
   const { ctx } = K;
   const S = { rounds: 1, round: 0, d: null, q: null, O: null, tries: 0, framed: false, glow: false, wrongs: 0, fin: false, busy: false, drop: 0, mis: 0, joke: null };
   const save = () => K.cp({ round: S.round });
-  const n = () => S.d.boxes.length, sp = () => (K.phone() ? (n() >= 5 ? 0.5 : n() === 4 ? 0.56 : 0.66) : n() >= 5 ? 0.6 : 0.8), bx = (i) => WAND.counter.x + (i - (n() - 1) / 2) * sp();
+  const n = () => S.d.boxes.length, sp = () => (K.phone() ? (n() >= 5 ? 0.5 : n() === 4 ? 0.56 : 0.66) : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x), bx = (i) => CX() + (i - (n() - 1) / 2) * sp();
   const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.22, WAND.counter.z + 0.05, o);
   const clueText = () => { const c = S.d.clue; return c.range ? T.clueRange : c.odd != null ? T.clueOdd(c.col, c.odd) : T.clueCol(c.col); };
   function stripNow() {
@@ -95,7 +95,7 @@ function step3(K) {
     leave() { strip(null); S.q = null; S.O = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 2) return; const t = performance.now() / 1000, U = S.q.userData, N = n();
-      if (!S.framed) { S.framed = true; K.view(WAND.stand.x, WAND.stand.z, WAND.counter.x, WAND.counter.z, SHOPVIEW); }
+      if (!S.framed) { S.framed = true; K.view(WAND.stand.x, WAND.stand.z, CX(), WAND.counter.z, SHOPVIEW); }
       if (S.drop > 0) S.drop = Math.max(0, S.drop - dt / 1.2);
       const wig = S.glow || S.tries >= 2;
       for (let i = 0; i < N; i++) { const dy = S.drop * 2.2 * (1 + i * 0.15); U.pose(i, { dy, rz: wig && i === S.d.right ? Math.sin(t * 14) * 0.12 : 0, s: S.busy && i === S.d.right ? 1.12 : 1 }); }
