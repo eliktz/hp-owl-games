@@ -147,8 +147,8 @@ function step4(K) {
     },
     enter(g) {
       props(g); S.framed = false; S.doorFramed = false;
-      const items = WAND.lamps.map(([x, y, z]) => ({ x, y, z: z + 0.15, w: 0.62, h: 0.62, yaw: 0, flat: false, cell: CELL.lampOff }));
-      WAND.lamps.forEach(([x, y, z]) => items.push({ x, y, z: z + 0.2, w: 0.62, h: 0.62, yaw: 0, flat: false, cell: CELL.lampOn }));
+      const items = WAND.lamps.map(([x, y, z]) => ({ x, y, z: z + 0.15, w: 0.85, h: 0.85, yaw: 0, flat: false, cell: CELL.lampOff }));
+      WAND.lamps.forEach(([x, y, z]) => items.push({ x, y, z: z + 0.2, w: 1.0, h: 1.0, yaw: 0, flat: false, cell: CELL.lampOn }));
       items.push({ x: WAND.door.x, y: WAND.door.y, z: WAND.door.z - 0.15, w: 0.8, h: 0.8, yaw: Math.PI, flat: false, cell: CELL.lampOff });
       items.push({ x: WAND.door.x, y: WAND.door.y, z: WAND.door.z - 0.2, w: 1.0, h: 1.0, yaw: Math.PI, flat: false, cell: CELL.lampOn });
       S.q = quadSet(items, atlas(), 8, 8, 'bht-lamps', { depthWrite: false, order: 2 }); g.add(S.q);

@@ -6,7 +6,7 @@
 import { Group, Mesh, PlaneGeometry, MeshStandardMaterial, RepeatWrapping, ConeGeometry } from 'three';
 import { BUILDERS, FLOOR_Y } from './rooms.js';
 import { place, paint, vmesh, quadSet, tex } from './adventure-big-treasure-build.js';
-import { box, cyl, ball, vcMat } from './adventure-big-train-figs.js';
+import { box, cyl, ball, vcMat, solid } from './adventure-big-train-figs.js';
 import { atlas, CELL, SHOPS } from './adventure-big-train-art.js';
 
 // the shops' places: side -1 = west (x -4), +1 = east; z = the door's middle
@@ -16,7 +16,7 @@ export const FX = 4.3;   // a front's face is at |x| = FX - 0.3
 export const doorAt = (k) => { const [s, z] = SLOT[k]; return { x: s * (FX - 0.45), y: 1.15, z, side: s }; };
 export const walkIn = (k) => { const [s, z] = SLOT[k]; return { x: s * (FX - 1.3), z }; };
 export const BANK = { x: 0, z: -14.6, counterY: 1.05, stand: { x: 0, z: -12.6 } };
-export const SPAWN = { x: 0, z: 13.5, yaw: Math.PI };
+export const SPAWN = { x: 0, z: 11.8, yaw: Math.PI };
 const FRONT = [0x7a3a5a, 0x2e6a6a, 0xc0902a, 0x8a3a2a, 0x3a6a3a, 0x5a4a8a, 0xa85a2a, 0x4a5a7a];
 const ROOF = 0x3e4458, DOOR = 0x3a2416, GOLD = 0xc8a040, GLASS = 0xf0dca0, CREAM = 0xe8dcc0;
 
@@ -62,7 +62,7 @@ export function buildAlley(lv = 1) {
   box(P, 9, 6, 0.6, 0, 3, 16.6, 0x8a7a6a);
   for (const s of [-1, 1]) { cyl(P, 0.06, 0.09, 3.4, s * 2.9, 1.7, 7, 0x2a2a2a, 6); box(P, 0.3, 0.4, 0.3, s * 2.9, 3.55, 7, 0xffe090); }   // lamp posts
   for (const zb of [-6.5, 0.5, 6.5]) for (let k = 0; k < 9; k++) P.push(paint(place(new ConeGeometry(0.2, 0.42, 3), -3.4 + k * 0.85, 4.6 - Math.sin(k / 8 * Math.PI) * 0.5, zb, Math.PI, 0, 0, 1, 1, 0.2), [0xd84a4a, 0xf0c040, 0x4a8ae0, 0x4ab060][k % 4]));   // bunting
-  g.add(vmesh(P, 'bht-alley-fronts', vcMat()));
+  g.add(solid(vmesh(P, 'bht-alley-fronts', vcMat())));
   g.add(cobbles());
   const cards = [];
   for (const k of SHOPS) if (on.includes(k)) { const [s, z] = SLOT[k]; cards.push({ x: s * (FX - 1.45), y: 2.45, z, w: 1.25, h: 1.25, yaw: 0, flat: false, cell: CELL.sign(k) }); }

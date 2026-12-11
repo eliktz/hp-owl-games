@@ -7,7 +7,7 @@
 import { Group, Mesh, PlaneGeometry, MeshBasicMaterial, RepeatWrapping } from 'three';
 import { BUILDERS, FLOOR_Y } from './rooms.js';
 import { vmesh, quadSet } from './adventure-big-treasure-build.js';
-import { box, cyl, ball, vcMat } from './adventure-big-train-figs.js';
+import { box, cyl, ball, vcMat, solid } from './adventure-big-train-figs.js';
 import { atlas, CELL, windowTex } from './adventure-big-train-art.js';
 
 const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -42,7 +42,7 @@ export function buildWandShop() {
   cols.push({ type: 'box', x: 0, z: WAND.counter.z, hw: 2.4, hd: 0.5, angle: 0 });
   for (const s of [-1, 1]) cols.push({ type: 'box', x: s * 3.0, z: 0, hw: 0.4, hd: 7, angle: 0 });
   cols.push({ type: 'box', x: 0, z: -6.1, hw: 4, hd: 0.3, angle: 0 }, { type: 'box', x: 0, z: 4.6, hw: 4, hd: 0.3, angle: 0 });
-  g.add(vmesh(P, 'bht-wand-shop', vcMat()));
+  g.add(solid(vmesh(P, 'bht-wand-shop', vcMat())));
   g.add(quadSet([{ x: 0, y: 4.0, z: 4.45, w: 1.3, h: 1.3, yaw: Math.PI, flat: false, cell: CELL.wand }], atlas(), 8, 8, 'bht-wand-signs'));
   return { g, cols };
 }
@@ -73,7 +73,7 @@ export function buildCarriage() {
   cols.push({ type: 'box', x: 0, z: -2.05, hw: 2, hd: 0.2, angle: 0 }, { type: 'box', x: 0, z: 2.75, hw: 5, hd: 0.2, angle: 0 });
   for (const s of [-1, 1]) cols.push({ type: 'box', x: s * 1.2, z: -0.5, hw: 0.42, hd: 1.5, angle: 0 }, { type: 'box', x: s * 4.2, z: 1.8, hw: 0.2, hd: 1, angle: 0 }, { type: 'box', x: s * 2.7, z: 1.0, hw: 1.2, hd: 0.1, angle: 0 });
   cols.push({ type: 'box', x: 0, z: -1.55, hw: 0.5, hd: 0.3, angle: 0 });
-  g.add(vmesh(P, 'bht-car-shell', vcMat()));
+  g.add(solid(vmesh(P, 'bht-car-shell', vcMat())));
   if (!WIN.tex) { WIN.tex = windowTex(); WIN.tex.wrapS = RepeatWrapping; WIN.tex.userData.keep = true; }
   WIN.tex.repeat.set(0.5, 1 / 6);
   const w = new Mesh(new PlaneGeometry(CAR.win.w, CAR.win.h), new MeshBasicMaterial({ map: WIN.tex })); w.position.set(0, CAR.win.y, CAR.win.z); w.name = 'bht-window'; w.raycast = () => {}; g.add(w);

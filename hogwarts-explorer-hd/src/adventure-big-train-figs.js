@@ -71,3 +71,5 @@ export function buildSweetCart(name = 'bht-cart') {
 export function buildFriend(hair, scarf) { const k = buildKid(hair, false, scarf); k.scale.setScalar(0.92); return k; }
 export const FRIENDS = [[0xc85a20, 0x8a1a1a], [0x6a3e1e, 0x1a3a6a], [0xe8d070, 0xb08a1a]];
 export const DS = DoubleSide;
+// a room's walls: the camera arm's ray must hit them (quiet() switched raycasting off)
+export const solid = (m) => { delete m.raycast; return m; };

@@ -6,11 +6,11 @@
 import { Group, Mesh, PlaneGeometry, BoxGeometry, MeshStandardMaterial, RepeatWrapping, CylinderGeometry } from 'three';
 import { BUILDERS, FLOOR_Y } from './rooms.js';
 import { place, paint, vmesh, quadSet, tex } from './adventure-big-treasure-build.js';
-import { box, cyl, vcMat } from './adventure-big-train-figs.js';
+import { box, cyl, vcMat, solid } from './adventure-big-train-figs.js';
 import { atlas, CELL } from './adventure-big-train-art.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const PLAT = { spawn: { x: 0, z: 6.2 }, wallZ: 0, through: 1.8, trainZ: -6.6, doorZ: -5.15, car0: -13, carW: 5.6 };
+export const PLAT = { spawn: { x: 0, z: 5.4 }, wallZ: 0, through: 1.8, trainZ: -6.6, doorZ: -5.15, car0: -13, carW: 5.6 };
 export const doorX = (i) => PLAT.car0 + (i + 0.5) * PLAT.carW;   // carriage i (0-based)
 export const pillarX = (n, j) => (j - (n - 1) / 2) * 3.2;
 const RED = 0x9a1418, GOLD = 0xd8a830, BLACK = 0x22201e, CREAM = 0xf0e4c0;
@@ -27,7 +27,7 @@ export function buildStation() {
     for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * D[f][0] / 2, uv.getY(i) * D[f][1] / 1); }
     B.push(place(b, x, y, z)); };
   wall(44, 6.5, 0.8, 0, 3.25, 0); wall(44, 7, 0.6, 0, 3.5, 9.2); wall(0.6, 7, 18.6, -22.2, 3.5, 0); wall(0.6, 7, 18.6, 22.2, 3.5, 0);
-  const bm = new Mesh(mergeGeometries(B), new MeshStandardMaterial({ map: brickMat(1, 1), roughness: 0.95 })); bm.name = 'bht-bricks'; bm.raycast = () => {}; g.add(bm);
+  const bm = new Mesh(mergeGeometries(B), new MeshStandardMaterial({ map: brickMat(1, 1), roughness: 0.95 })); bm.name = 'bht-bricks'; g.add(bm);
   box(P, 44, 0.1, 8.8, 0, -0.05, 4.6, 0x8a8e96); for (let k = 0; k < 22; k++) box(P, 0.04, 0.01, 8.6, -21 + k * 2, 0.005, 4.6, 0x6a6e76);   // plain side floor
   box(P, 44, 0.1, 4.4, 0, -0.05, -2.4, 0x9a9488); box(P, 44, 0.02, 0.25, 0, 0.01, -4.5, 0xe8c040);   // the platform + its yellow edge
   box(P, 44, 0.1, 4.6, 0, -0.45, -7.0, 0x3a3430); for (const z of [-7.3, -5.9]) box(P, 44, 0.08, 0.1, 0, -0.32, z, 0x8a8a90);   // the track
@@ -37,7 +37,7 @@ export function buildStation() {
   for (let k = 0; k < 5; k++) { const x = -16 + k * 8; box(P, 0.9, 0.5, 0.25, x, 4.2, 8.85, 0xe8e0c8); }   // plain side clocks / boards
   for (const x of [-14, 0, 14]) { box(P, 1.6, 0.5, 0.06, x, 4.4, -0.45, CREAM); }   // the hidden side's lamps along the wall
   for (const x of [-18, -9, 9, 18]) { box(P, 1.8, 0.45, 0.5, x, 0.45, 6.8, 0x5a3a24); box(P, 1.8, 0.5, 0.08, x, 0.85, 7.05, 0x5a3a24); }   // benches
-  g.add(vmesh(P, 'bht-plat-hall', vcMat()));
+  g.add(solid(vmesh(P, 'bht-plat-hall', vcMat())));
   g.add(quadSet([{ x: -1, y: 5.0, z: -0.5, w: 3.2, h: 1.6, yaw: 0, flat: false, cell: CELL.plat }, { x: 12, y: 5.0, z: -0.5, w: 3.2, h: 1.6, yaw: 0, flat: false, cell: CELL.plat }], atlas(), 8, 8, 'bht-plat-signs'));
   cols.push({ type: 'box', x: 0, z: 0, hw: 23, hd: 0.45, angle: 0 }, { type: 'box', x: 0, z: 9.2, hw: 23, hd: 0.35, angle: 0 }, { type: 'box', x: 0, z: -4.95, hw: 23, hd: 0.3, angle: 0 });
   for (const s of [-1, 1]) cols.push({ type: 'box', x: s * 22.2, z: 0, hw: 0.4, hd: 10, angle: 0 });
