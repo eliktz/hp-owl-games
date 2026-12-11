@@ -15,7 +15,7 @@ import { strip } from './adventure-big-train-ui.js';
 import { shuffle, rnd } from './adventure-big-train-a.js';
 import { house } from './adventure-big-train.js';
 
-export const SHOPVIEW = { pad: { pitch: 0.26, dist: 3.5, side: 0.15 }, phone: { pitch: 0.5, dist: 3.8, side: 0.0 } };   // (a phone looks down over Harry's head: the boxes show above it)
+export const SHOPVIEW = { pad: { pitch: 0.26, dist: 3.5, side: 0.15 }, phone: { pitch: 0.3, dist: 3.4, side: 0.0 } };   // (the phone's arm stays under the 3.4 m ceiling; 4-5 boxes stand in two rows)
 const say = (K, t, s = 3.2) => K.say(t, s, MAKER);
 // the shop's movable things (each its own small mesh: they move when a wand misfires)
 function props(g) {
@@ -60,7 +60,7 @@ function step3(K) {
   const { ctx } = K;
   const S = { rounds: 1, round: 0, d: null, q: null, O: null, tries: 0, framed: false, glow: false, wrongs: 0, fin: false, busy: false, drop: 0, mis: 0, joke: null };
   const save = () => K.cp({ round: S.round });
-  const n = () => S.d.boxes.length, two = () => K.phone() && n() >= 4, fc = () => (two() ? Math.ceil(n() / 2) : n()), sp = () => (two() ? 0.62 : K.phone() ? 0.66 : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x);
+  const n = () => S.d.boxes.length, two = () => K.phone() && n() >= 4, fc = () => (two() ? Math.ceil(n() / 2) : n()), sp = () => (two() ? 0.56 : K.phone() ? 0.66 : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x);
   // (on a phone 4 or 5 boxes stand in two rows: the front row on the counter, the back row raised on a step behind it)
   const row = (i) => (i < fc() ? 0 : 1), col = (i) => (i < fc() ? i - (fc() - 1) / 2 : i - fc() - (n() - fc() - 1) / 2);
   const bx = (i) => CX() + col(i) * sp(), by = (i) => row(i) * sp() * 0.62, bz = (i) => -row(i) * 0.22;
@@ -95,7 +95,7 @@ function step3(K) {
   return {
     room: 'bhwand',
     begin(resumed, cp) { S.rounds = { 1: 1, 2: 2, 3: 2 }[K.lv()] || 1; S.round = cp ? Math.min(cp.round | 0, S.rounds - 1) : 0; S.fin = false; S.busy = false; save(); K.say(resumed ? T.back : T.s3in, 3.5, MAKER); },
-    enter(g) { S.step = null; S.O = props(g); S.framed = false; S.mis = 0; S.joke = null; newRound(g); },
+    enter(g) { S.step = null; S.O = props(g); if (K.phone()) S.O.lamp.position.set(0.9, 2.95, -4.0); S.framed = false; S.mis = 0; S.joke = null; newRound(g); },
     leave() { strip(null); S.q = null; S.O = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 2) return; const t = performance.now() / 1000, U = S.q.userData, N = n();
