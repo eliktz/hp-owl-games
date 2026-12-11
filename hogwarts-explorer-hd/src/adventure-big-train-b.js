@@ -60,9 +60,9 @@ function step3(K) {
   const { ctx } = K;
   const S = { rounds: 1, round: 0, d: null, q: null, O: null, tries: 0, framed: false, glow: false, wrongs: 0, fin: false, busy: false, drop: 0, mis: 0, joke: null };
   const save = () => K.cp({ round: S.round });
-  const n = () => S.d.boxes.length, two = () => K.phone() && n() >= 4, fc = () => (two() ? Math.ceil(n() / 2) : n()), sp = () => (two() ? 0.56 : K.phone() ? 0.66 : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x);
-  // (on a phone 4 or 5 boxes stand in two rows: the front row on the counter, the back row raised on a step behind it)
-  const row = (i) => (i < fc() ? 0 : 1), col = (i) => (i < fc() ? i - (fc() - 1) / 2 : i - fc() - (n() - fc() - 1) / 2);
+  const n = () => S.d.boxes.length, two = () => K.phone() && n() >= 4, fc = () => (two() ? 2 : n()), sp = () => (two() ? 0.56 : K.phone() ? 0.66 : n() >= 5 ? 0.6 : 0.8), CX = () => (K.phone() ? 0 : WAND.counter.x);
+  // (on a phone 4 or 5 boxes stand in two rows: two on the counter's ends, a gap in the middle for Harry's head, the rest raised on a step behind)
+  const row = (i) => (i < fc() ? 0 : 1), col = (i) => (!two() ? i - (n() - 1) / 2 : i < 2 ? i * 2 - 1 : i - 2 - (n() - 3) / 2);
   const bx = (i) => CX() + col(i) * sp(), by = (i) => row(i) * sp() * 0.62, bz = (i) => -row(i) * 0.22;
   const boxW = (i, o) => K.W(bx(i), WAND.counter.y + 0.22 + by(i), WAND.counter.z + 0.05 + bz(i), o);
   const clueText = () => { const c = S.d.clue; return c.range ? T.clueRange : c.odd != null ? T.clueOdd(c.col, c.odd) : T.clueCol(c.col); };
