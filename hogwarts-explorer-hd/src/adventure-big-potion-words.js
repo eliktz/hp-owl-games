@@ -57,7 +57,7 @@ export const T = {
   s2done: 'עלים טריים. חוזרים למרתף 🧪',
   // step 3: the vials
   s3in: 'מבחנות. מהקטנה ביותר עד הגדולה ביותר 🧪',
-  vialTitle: 'סדר מהקטן לגדול',
+  vialTitle: 'סדר מהקטנה לגדולה',
   vialNo: 'לא. קודם הקטנה יותר.',
   s3done: 'מסודר. ככה עובדים.',
   // step 4: the burner and the heat
