@@ -63,7 +63,7 @@ function lampArt(x, on, s) {
 // a 2:1 plate drawn squeezed into a square cell (its quad is twice as wide as tall)
 function plate(x, s, text, bg, fg, rim) {
   x.save(); x.scale(1, 1); x.fillStyle = rim; x.fillRect(0, s * 0.08, s, s * 0.84); x.fillStyle = bg; x.fillRect(s * 0.05, s * 0.16, s * 0.9, s * 0.68);
-  x.scale(0.5, 1); x.fillStyle = fg; x.font = 'bold ' + (s * 0.4) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, s, s * 0.52); x.restore();
+  x.scale(0.5, 1); x.fillStyle = fg; x.font = 'bold ' + (s * 0.4) + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(text, s, s * 0.52, s * 1.66); x.restore();
 }
 function cell(x, i, s) {
   if (i < 7) return signArt(x, SHOPS[i], s);
@@ -77,7 +77,7 @@ function cell(x, i, s) {
   if (i >= 48 && i < 55) { x.fillStyle = '#fbf2d8'; x.beginPath(); x.arc(s / 2, s / 2, s * 0.46, 0, 7); x.fill(); return shopPic(x, SHOPS[i - 48], s); }
   if (i === 56) return plate(x, s, 'הוגוורטס', '#2a1a10', '#f0c850', '#c89a30');
   if (i === 57) return plate(x, s, PLAT, '#1a2a5a', '#ffffff', '#c8c8d0');
-  if (i === 58) return plate(x, s, 'הבנק', '#f4f0e8', '#3a2a10', '#c8a040');
+  if (i === 58) return plate(x, s, 'גרינגוטס', '#f4f0e8', '#3a2a10', '#c8a040');
   if (i === 59) { x.fillStyle = '#3a2416'; x.fillRect(0, s * 0.2, s, s * 0.6); x.strokeStyle = '#f0c850'; x.lineWidth = s * 0.05; x.beginPath(); x.moveTo(s * 0.15, s * 0.65); x.lineTo(s * 0.8, s * 0.35); x.stroke(); star(x, s * 0.82, s * 0.33, s * 0.1, '#fff0a0'); return; }
   if (i === 60) { x.fillStyle = '#ffd040'; x.beginPath(); x.moveTo(s * 0.5, s * 0.9); x.lineTo(s * 0.15, s * 0.45); x.lineTo(s * 0.35, s * 0.45); x.lineTo(s * 0.35, s * 0.1); x.lineTo(s * 0.65, s * 0.1); x.lineTo(s * 0.65, s * 0.45); x.lineTo(s * 0.85, s * 0.45); x.closePath(); x.fill(); return; }
   if (i === 61) return plate(x, s, ALLEY, '#5a2a6a', '#ffe9a8', '#c89a30');
