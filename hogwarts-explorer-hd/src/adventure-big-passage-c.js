@@ -113,7 +113,7 @@ function step6(K) {
     leave() { strip(null); S.q = null; S.st = null; S.hop = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const t = performance.now() / 1000, U = S.q.userData;
-      K.hide = K.phone() && !S.fin ? { x: K.player.pos.x, z: K.player.pos.z } : K.hide;
+      K.hide = !S.fin ? { x: K.player.pos.x, z: K.player.pos.z } : K.hide;   // (Harry rests out of sight on the stones: his figure never covers one)
       if (!S.framed) { S.framed = true; if (S.n === 0) frame(); else K.view(null, null, 0, -9, VIEW6); chip(); K.later(900, () => K.say(T[S.R.rule], 4)); }
       for (let i = 0; i < 15; i++) { const w = S.wig[i] || 0; if (w > 0) S.wig[i] = w - dt; U.pose(i, { rz: w > 0 ? Math.sin(t * 28) * 0.35 : 0, s: S.glow && i === nx() ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.15 : 1 }); }
       if (S.hop) { S.hop.t += dt / 0.5; const u = Math.min(1, S.hop.t), h = S.hop; try { K.player.teleport(h.from.x + (h.to.x - h.from.x) * u, h.from.z + (h.to.z - h.from.z) * u); } catch { /* ok */ } if (u >= 1) (h.bank ? bank : landed)(); }

@@ -57,7 +57,7 @@ function step3(K) {
     },
     enter(g) {
       const items = [];
-      for (const l of L()) { items.push({ x: l[0] - Math.sign(l[0]) * 0.42, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? 0.55 : -0.55, flat: false, cell: CELL.lampOff }, { x: l[0] - Math.sign(l[0]) * 0.42, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? 0.55 : -0.55, flat: false, cell: CELL.lampOn }); }
+      for (const l of L()) { items.push({ x: l[0] - Math.sign(l[0]) * 0.42, y: l[1], z: l[2], w: 0.95, h: 0.95, yaw: l[0] < 0 ? 0.55 : -0.55, flat: false, cell: CELL.lampOff }, { x: l[0] - Math.sign(l[0]) * 0.42, y: l[1], z: l[2], w: 0.95, h: 0.95, yaw: l[0] < 0 ? 0.55 : -0.55, flat: false, cell: CELL.lampOn }); }
       for (let k = 0; k < nf(); k++) for (const s of [-1, 1]) { items.push({ x: s * ARCH.x, y: ARCH.h / 2, z: zf(k) - 0.21, w: ARCH.w + 0.04, h: ARCH.h + 0.04, yaw: 0, flat: false, cell: CELL.passage }, { x: s * ARCH.x, y: 0.02, z: zf(k) + 0.25, w: 0.9, h: 0.9, yaw: 0, flat: false, cell: CELL.dead }); }
       S.q = cards(items, 'bjp-tunnel', { order: 2 }); g.add(S.q); S.framed = false; S.lampT = S.ph === 'lamp' ? 0 : 9;
     },
