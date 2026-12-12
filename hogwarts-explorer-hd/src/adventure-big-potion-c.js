@@ -62,7 +62,7 @@ function step5(K) {
       face(K, S.q, [...Array(N + 3).keys()]); K.spell = null;
     },
     glow(on) { S.glow = on; glowNow(); },
-    goal: () => null,
+    goal: (out) => (K.B.brew ? K.brewW(out) : null),   // (the arrow points at the cauldron, where the panel's work shows)
     next() { if (S.fin) return false; if (!S.p) { open(); return true; } add(row().c); return !S.fin; },
     pts: () => (S.q ? [K.brewW(), K.W(CA.x, CA.y + 0.7, CA.z)] : null),
     state: () => ({ s5: { kinds: S.kinds, rows: S.rows, r: S.r, n: S.n, built: !!S.q, framed: S.framed, panel: panelKind(), wrongs: S.wrongs, fin: S.fin } }),

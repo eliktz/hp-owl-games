@@ -56,7 +56,7 @@ function step3(K) {
       face(K, S.q, S.V.map((_, k) => k)); K.spell = null;
     },
     glow(on) { S.glow = on; glowNow(); },
-    goal: () => null,
+    goal: (out) => (K.B.brew ? K.brewW(out) : null),   // (the arrow points at the cauldron, where the panel's work shows)
     next() { if (S.fin) return false; if (!S.p) { open(); return true; } const i = nextI(); if (i >= 0) pick(i); return !S.fin; },
     pts: () => (S.q ? [K.brewW(), K.W(CA.x, CA.y + 0.6, CA.z)] : null),
     state: () => ({ s3: { V: S.V, placed: S.placed.slice(), next: nextI(), built: !!S.q, framed: S.framed, panel: panelKind(), wrongs: S.wrongs, fin: S.fin } }),

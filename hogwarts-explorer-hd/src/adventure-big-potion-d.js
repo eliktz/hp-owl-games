@@ -56,7 +56,7 @@ function step7(K) {
       K.spell = null;
     },
     glow(on) { S.glow = on; glowNow(); },
-    goal: () => null,
+    goal: (out) => (K.B.brew ? K.brewW(out) : null),   // (the arrow points at the cauldron, where the panel's work shows)
     hint3: () => (S.R.length ? (need() === 1 ? T.oneHint(tgt()) : MAKE[tgt()] ? T.mixHint(MAKE[tgt()][0], MAKE[tgt()][1], tgt()) : null) : null),
     next() { if (S.fin) return false; if (!S.p) { open(); return true; } if (S.busy) return true; const k = hintK(); if (k) drop(k); return !S.fin; },
     pts: () => (K.cur.room ? [K.brewW(), K.W(CA.x, CA.y + 0.7, CA.z)] : null),
@@ -91,7 +91,7 @@ function step8(K) {
   function finale() {
     S.bloom = 0.001; K.sfx('fanfare'); const h = house().hex; K.starsUp(h); K.burst(K.W(FL.x, FL.y + 0.2, FL.z, K.v1), 0xfff0a0, 30);
     for (let i = 0; i < 4; i++) K.later(400 + i * 450, () => { K.puff(false, i % 2 ? h : 0xffe070); K.burst(K.W(CA.x, CA.y + 0.6 + i * 0.2, CA.z, K.v2), h, 14); });
-    K.later(1200, () => K.say(T.bravo, 4)); K.later(4800, () => K.say(T.thanks, 3)); K.later(7200, () => K.done(7));
+    K.later(1200, () => K.say(T.bravo, 4)); K.later(5000, () => K.say(T.thanks, 3)); K.later(8200, () => K.done(7));
   }
   function glowNow() { if (!S.p) return; if (S.ph === 'num') S.p.glow(S.glow ? S.B.n : null); else if (S.ph === 'fill') S.p.glow(S.glow ? [...Array(S.B.n).keys()].find(i => !S.filled.includes(i)) : null); }
   function open() {
@@ -127,7 +127,7 @@ function step8(K) {
       face(K, S.q, [...Array(11).keys()]); K.spell = null;
     },
     glow(on) { S.glow = on; glowNow(); },
-    goal: () => null,
+    goal: (out) => (K.B.brew ? K.brewW(out) : null),   // (the arrow points at the cauldron, where the panel's work shows)
     next() { if (S.fin) return false; if (!S.p) { open(); return true; } if (S.ph === 'num') num(S.B.n); else if (S.ph === 'fill') fill([...Array(S.B.n).keys()].find(i => !S.filled.includes(i))); return !S.fin; },
     fast() { S.bloom = 1; },
     pts: () => (S.q ? [K.brewW(), K.W(CA.x, CA.y + 0.7, CA.z), K.W(FL.x, FL.y, FL.z)] : null),
