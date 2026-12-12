@@ -51,14 +51,14 @@ function step1(K) {
     begin(resumed, cp) { S.P = cp && cp.P && Array.isArray(cp.P.cells) ? cp.P : makePlan(K.lv()); S.ph = cp && cp.ph === 'plan' ? 'plan' : 'table'; S.fin = false; S.p = null; S.taps = 0; save(); K.say(resumed ? T.back : T.s1in, 3.5); },
     enter(g) {
       g.add(buildTable());
-      S.q = cards([{ x: TB.x, y: TB.top + 0.015, z: TB.z, w: 0.62, h: 0.48, yaw: 0.25, flat: true, cell: CELL.parch }, { x: TB.x, y: TB.top + 0.2, z: TB.z, w: 1.0, h: 1.0, yaw: 0, flat: false, cell: CELL.glow }, { x: TB.x - 0.25, y: TB.top + 0.26, z: TB.z - 0.22, w: 0.3, h: 0.3, yaw: 0, flat: false, cell: CELL.glow }], 'bjp-parch', { depthWrite: false, order: 3 });
+      S.q = cards([{ x: TB.x, y: TB.top + 0.015, z: TB.z, w: 0.72, h: 0.56, yaw: 0.25 + Math.PI / 2, flat: true, cell: CELL.parch }, { x: TB.x, y: TB.top + 0.12, z: TB.z, w: 0.75, h: 0.5, yaw: 0, flat: false, cell: CELL.glow }, { x: TB.x - 0.25, y: TB.top + 0.26, z: TB.z - 0.22, w: 0.3, h: 0.3, yaw: 0, flat: false, cell: CELL.glow }], 'bjp-parch', { depthWrite: false, order: 3 });
       g.add(S.q); K.col([{ type: 'circle', x: TB.x, z: TB.z, r: 0.55 }]); S.framed = false;
     },
     leave() { if (panelKind() === 'bjpplan') closePanel(); S.p = null; S.q = null; },
     tick() {
       if (!S.q || ctx.step !== 0) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; K.view(SPOT.s1.x, SPOT.s1.z, TB.x, TB.z, { pad: { pitch: 0.42, dist: 3.6, side: 0.35 }, phone: { pitch: 0.45, dist: 4.4, side: 0.08 } }); if (S.ph === 'plan') K.later(900, open); else K.later(2200, () => K.say(T.s1tap, 3)); }
-      U.pose(0, { s: S.ph === 'table' ? 1 + (S.glow ? Math.abs(Math.sin(t * 3)) * 0.15 : 0) : 0.001 }); U.pose(1, { s: S.ph === 'table' ? 0.8 + Math.sin(t * 2.4) * 0.15 : 0 }); U.pose(2, { s: 0.7 + Math.sin(t * 9) * 0.1 });
+      if (!S.framed) { S.framed = true; K.view(SPOT.s1.x, SPOT.s1.z, TB.x, TB.z, { pad: { pitch: 0.5, dist: 2.6, side: 0.5 }, phone: { pitch: 0.55, dist: 3.4, side: 0.12 } }); if (S.ph === 'plan') K.later(900, open); else K.later(2200, () => K.say(T.s1tap, 3)); }
+      U.pose(0, { s: S.ph === 'table' ? 1 + (S.glow ? Math.abs(Math.sin(t * 3)) * 0.15 : 0) : 0.001 }); U.pose(1, { s: S.ph === 'table' ? 0.75 + Math.sin(t * 2.4) * 0.12 : 0 }); U.tintRGB(1, 0.7, 0.62, 0.5); U.pose(2, { s: 0.7 + Math.sin(t * 9) * 0.1 });
       face(K, S.q, [1, 2]); K.spell = null;
     },
     tap(x, y) { if (S.ph !== 'table' || S.fin) return false; if (K.near(parchW(K.v1), x, y) > K.R() * 1.7) return false; K.later(300, open); return true; },
@@ -92,7 +92,7 @@ function step2(K) {
   const { ctx } = K, CS = SPOT.case;
   const S = { B: null, got: 0, q: null, cs: null, wig: {}, out: {}, swing: 0, glow: false, wrongs: 0, framed: false, fin: false };
   const save = () => K.cp({ B: S.B, got: S.got });
-  const local = (i) => { let k = i, r = 0; while (k >= S.B.rows[r]) { k -= S.B.rows[r]; r++; } const n = S.B.rows[r]; return S.cs.bookAt(r, (k - (n - 1) / 2) * 0.32); };
+  const local = (i) => { let k = i, r = 0; while (k >= S.B.rows[r]) { k -= S.B.rows[r]; r++; } const n = S.B.rows[r]; return S.cs.bookAt(r, (k - (n - 1) / 2) * 0.34); };
   const bookW = (i, o) => { const p = local(i); return K.W(S.cs.pivot.position.x + p.x, p.y, S.cs.pivot.position.z + p.z, o); };
   const cur = () => S.B.clue[S.got], want = () => S.B.want[S.got];
   function chip() {
@@ -115,7 +115,7 @@ function step2(K) {
     begin(resumed, cp) { S.B = cp && cp.B && Array.isArray(cp.B.books) && cp.B.rows.join() === ROWS(K.lv(), K.phone()).join() ? cp.B : makeBooks(K.lv(), K.phone()); S.got = cp ? Math.min(cp.got | 0, S.B.want.length - 1) : 0; S.fin = false; S.swing = 0; S.out = {}; S.wig = {}; save(); K.say(resumed ? T.back : T.s2in, 3.5); },
     enter(g) {
       S.cs = buildCase(); g.add(S.cs.pivot);
-      S.q = cards(S.B.books.map((c, i) => ({ ...local(i), w: 0.24, h: 0.46, yaw: 0, flat: false, cell: CELL.book + BOOKC.indexOf(c) })), 'bjp-books', { order: 2 }); S.cs.pivot.add(S.q);
+      S.q = cards(S.B.books.map((c, i) => ({ ...local(i), w: 0.34, h: 0.5, yaw: 0, flat: false, cell: CELL.book + BOOKC.indexOf(c) })), 'bjp-books', { order: 2 }); S.cs.pivot.add(S.q);
       for (let i = 0; i < S.got; i++) S.out[S.B.want[i]] = 1;
       g.add(cards([{ x: CS.x, y: 1.3, z: CS.z - 0.004, w: CS.w - 0.1, h: 2.6, yaw: 0, flat: false, cell: CELL.passage }], 'bjp-hole', { order: 1 }));
       K.col([{ type: 'box', x: CS.x, z: CS.z + 0.25, hw: CS.w / 2 + 0.1, hd: 0.3, angle: 0 }]); S.framed = false;
@@ -123,7 +123,7 @@ function step2(K) {
     leave() { strip(null); S.q = null; S.cs = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 1) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; K.view(SPOT.s2.x, SPOT.s2.z, CS.x, CS.z, { pad: { pitch: 0.12, dist: 2.7, side: 0.45 }, phone: { pitch: 0.16, dist: 3.6, side: 0.12 } }); chip(); K.later(900, () => K.say(clueText(cur()), 4)); }
+      if (!S.framed) { S.framed = true; K.frame({ x: CS.x, z: CS.z, nx: 0, nz: 1, w: CS.w }, { pad: { a: 1.0, b: 0.3, D: 3.6, pitch: 0.1 }, phone: { a: 1.2, b: -0.25, D: 4.8, pitch: 0.12, k: 0.5 } }); chip(); K.later(900, () => K.say(clueText(cur()), 4)); }
       for (let i = 0; i < S.B.books.length; i++) {
         const w = S.wig[i] || 0, o = S.out[i] || 0; if (w > 0) S.wig[i] = w - dt; if (o > 0 && o < 1) S.out[i] = Math.min(1, o + dt * 2);
         U.pose(i, { rz: w > 0 ? Math.sin(t * 30) * 0.12 : o ? -0.18 * o : 0, dz: w > 0 ? Math.sin((0.8 - w) / 0.8 * Math.PI) * 0.12 : o * 0.14, s: S.glow && i === want() && !S.fin ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.12 : 1 });

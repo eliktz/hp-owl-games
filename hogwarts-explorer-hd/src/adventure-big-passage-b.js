@@ -36,7 +36,7 @@ function step3(K) {
     K.later(2400, () => { S.shown = K.lv() === 2 ? 1 : 0; chip(); K.say(K.lv() === 3 ? T.forkFlip : T.forkAsk, 4); if (K.lv() === 2) K.later(6000, () => { S.shown = 0; chip(); if (!S.glow) K.say(T.forkFold, 3); }); });
     frame();
   }
-  function frame() { const z = S.ph === 'lamp' ? TUN.z0 - 1.6 : zf(S.k) + 3.4; K.view(0.25, z, S.ph === 'lamp' ? -0.9 : 0, S.ph === 'lamp' ? z - 4 : zf(S.k), { pad: { pitch: 0.24, dist: 3.0, side: 0.32 }, phone: { pitch: 0.28, dist: 3.6, side: 0.08 } }); }
+  function frame() { if (S.ph === 'lamp') { const l = L()[0]; K.view(0.5, TUN.z0 - 0.9, l[0], l[2], { pad: { pitch: 0.12, dist: 1.9, side: 0.3 }, phone: { pitch: 0.14, dist: 2.0, side: 0.12 } }); return; } K.view(0, zf(S.k) + 2.6, 0, zf(S.k), { pad: { pitch: 0.34, dist: 2.2, side: 0 }, phone: { pitch: 0.4, dist: 2.5, side: 0 } }); }
   function arch(s) {
     if (ctx.step !== 2 || S.ph !== 'forks' || S.fin || S.walk) return; ctx.poke();
     if (s !== right()) { S.dead[s] = 2.2; K.sfx('clank'); S.wrongs++; ctx.wrong(T.forkNo); return; }
@@ -57,7 +57,7 @@ function step3(K) {
     },
     enter(g) {
       const items = [];
-      for (const l of L()) { items.push({ x: l[0] * 0.98, y: l[1], z: l[2], w: 0.5, h: 0.5, yaw: l[0] < 0 ? Math.PI / 2 : -Math.PI / 2, flat: false, cell: CELL.lampOff }, { x: l[0] * 0.96, y: l[1], z: l[2], w: 0.95, h: 0.95, yaw: l[0] < 0 ? Math.PI / 2 : -Math.PI / 2, flat: false, cell: CELL.lampOn }); }
+      for (const l of L()) { items.push({ x: l[0] * 0.98, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? Math.PI / 2 : -Math.PI / 2, flat: false, cell: CELL.lampOff }, { x: l[0] * 0.96, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? Math.PI / 2 : -Math.PI / 2, flat: false, cell: CELL.lampOn }); }
       for (let k = 0; k < nf(); k++) for (const s of [-1, 1]) { items.push({ x: s * ARCH.x, y: ARCH.h / 2, z: zf(k) - 0.21, w: ARCH.w + 0.04, h: ARCH.h + 0.04, yaw: 0, flat: false, cell: CELL.passage }, { x: s * ARCH.x, y: 0.02, z: zf(k) + 0.25, w: 0.9, h: 0.9, yaw: 0, flat: false, cell: CELL.dead }); }
       S.q = cards(items, 'bjp-tunnel', { order: 2 }); g.add(S.q); S.framed = false; S.lampT = S.ph === 'lamp' ? 0 : 9;
     },
@@ -130,7 +130,7 @@ function step4(K) {
     leave() { S.q = null; S.tap = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 3) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; K.view(SPOT.s4.x, SPOT.s4.z, SPOT.tap2.x, SPOT.tap2.z, { pad: { pitch: 0.12, dist: 2.8, side: 0.42 }, phone: { pitch: 0.14, dist: 3.4, side: 0.1 } }); K.later(1000, () => K.say(S.P.pairs > 1 ? T.pairAsk2 : T.pairAsk, 3.5)); }
+      if (!S.framed) { S.framed = true; K.frame({ x: SPOT.tap2.x, z: SPOT.tap2.z, nx: 1, nz: 0, w: SPOT.tap2.w }, { pad: { a: 0.9, b: 0.3, D: 4.4, pitch: 0.1 }, phone: { a: 1.1, b: -0.3, D: 5.6, pitch: 0.12, k: 0.5 } }); K.later(1000, () => K.say(S.P.pairs > 1 ? T.pairAsk2 : T.pairAsk, 3.5)); }
       if (S.badT > 0) { S.badT -= dt; if (S.badT <= 0) S.bad = []; }
       const np = S.glow ? nextPair() : null;
       S.P.pics.forEach((_, i) => { const j = 2 + i, f = S.found.includes(i), b = S.bad.includes(i), on = f || b || S.sel === i || (np && np.includes(i));

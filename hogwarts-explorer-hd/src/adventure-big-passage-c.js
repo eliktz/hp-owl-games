@@ -45,7 +45,7 @@ function step5(K) {
     leave() { if (panelKind() === 'bjpshield') closePanel(); S.p = null; S.a = null; S.q = null; },
     tick(dt) {
       if (!S.a || ctx.step !== 4) return;
-      if (!S.framed) { S.framed = true; K.view(SPOT.s5.x, SPOT.s5.z, AR.x, AR.z, { pad: { pitch: 0.2, dist: 2.9, side: 0.42 }, phone: { pitch: 0.2, dist: 3.4, side: 0.08 } }); }
+      if (!S.framed) { S.framed = true; K.frame({ x: AR.wall, z: AR.z, nx: 1, nz: 0, w: 1.3, sd: -1 }, { pad: { a: 1.0, b: 0.45, D: 4.2, pitch: 0.16 }, phone: { a: 1.2, b: -0.1, D: 5.0, pitch: 0.16, k: 0.5 } }); }
       if (!S.p && !S.fin) { S.openT += dt; if (S.openT > 1.4) open(); }
       S.a.rings.forEach((m, j) => { let d = S.pos[j] - S.ang[j]; if (d > 2) d -= 4; if (d < -2) d += 4; S.ang[j] += d * Math.min(1, dt * 7); m.rotation.z = -S.ang[j] * Math.PI / 2; });
       if (S.aside > 0) { S.aside = Math.min(1, S.aside + dt / 1.8); const u = S.aside; S.a.g.position.z = AR.z - 1.25 * (u * u * (3 - 2 * u)); S.a.g.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * 0.06; S.a.g.rotation.y = Math.sin(u * Math.PI) * 0.35; }

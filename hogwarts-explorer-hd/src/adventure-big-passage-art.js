@@ -41,9 +41,9 @@ function passage(x) {   // a dark arch with steps going down into a faint warm g
   for (let i = 0; i < 5; i++) { const w = 100 - i * 16, y = 122 - i * 9; x.fillStyle = `rgb(${64 - i * 8},${52 - i * 7},${60 - i * 7})`; x.fillRect(64 - w / 2, y, w, 6); }
   x.strokeStyle = '#6a5a4a'; x.lineWidth = 6; x.beginPath(); x.moveTo(6, 128); x.lineTo(6, 52); x.arc(64, 52, 58, Math.PI, 0); x.lineTo(122, 128); x.stroke();
 }
-function feet(x) { x.fillStyle = '#5a3a1a'; for (const [a, b, r] of [[44, 96, 0.3], [80, 70, -0.2], [46, 40, 0.25], [82, 14, -0.15]]) { x.save(); x.translate(a, b); x.rotate(r); x.beginPath(); x.ellipse(0, 0, 9, 15, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(0, -20, 6, 6, 0, 0, 7); x.fill(); x.restore(); } }
+function feet(x) { x.fillStyle = '#5a3a1a'; for (const [a, b, r] of [[44, 96, 0.3], [80, 70, -0.2], [46, 40, 0.25], [82, 14, -0.15]]) { x.save(); x.translate(a, b); x.rotate(r); x.beginPath(); x.ellipse(0, -4, 7, 11, 0, 0, 7); x.fill(); x.beginPath(); x.ellipse(0, 12, 5.5, 5, 0, 0, 7); x.fill(); x.restore(); } }
 function draw(x, i, s) {
-  if (i < 6) { const c = CSS[BOOKC[i]]; x.fillStyle = c; rr(x, 26, 6, 76, 116, 8); x.fill(); x.strokeStyle = '#2a1a0a'; x.lineWidth = 5; x.stroke(); x.fillStyle = '#f0c850'; x.fillRect(30, 24, 68, 8); x.fillRect(30, 96, 68, 8); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(34, 10, 10, 108); return; }
+  if (i < 6) { const c = CSS[BOOKC[i]]; x.fillStyle = c; rr(x, 20, 4, 88, 120, 8); x.fill(); x.strokeStyle = '#2a1a0a'; x.lineWidth = 5; x.stroke(); x.fillStyle = '#f0c850'; x.fillRect(24, 22, 80, 9); x.fillRect(24, 98, 80, 9); x.beginPath(); x.arc(64, 62, 12, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(34, 10, 10, 108); return; }
   if (i === CELL.lampOff || i === CELL.lampOn) return lantern(x, i === CELL.lampOn);
   if (i === CELL.glow) { const g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, 'rgba(255,220,150,.9)'); g.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return; }
   if (i === CELL.passage) return passage(x);

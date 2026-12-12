@@ -96,7 +96,7 @@ export function marksPanel(list, sign, { onPick }) {
   bjpCss(); const b = openPanel('bjpmarks', T.marksTitle); mk('div', 'bjpSign', b, sign);
   const row = mk('div', 'bjpRow', b), E = [];
   list.forEach((k, i) => { const e = mk('button', 'bjpTile', row, ''); e.dataset.k = k; mk('span', null, e, MARKS[k][0]); mk('b', null, e, MARKS[k][1]); E.push(e); tapOn(e, () => onPick(k)); });
-  return { done: (k, n) => { const e = E.find(q => q.dataset.k === k); if (e) { e.classList.add('done'); mk('u', null, e, String(n)); } }, shake: (k) => shake(E.find(q => q.dataset.k === k)), glow: (k) => glowEl(E, k ? E.find(q => q.dataset.k === k) : null), tile: (k) => center('.bjpTile[data-k="' + k + '"]') };
+  return { done: (k, n) => { const e = E.find(q => q.dataset.k === k); if (e) { e.classList.add('done'); mk('u', null, e, String(n)); } }, shake: (k) => shake(E.find(q => q.dataset.k === k)), glow: (k) => glowEl(E, k ? E.find(q => q.dataset.k === k) : null), tile: (k) => center('.bjpTile[data-k="' + k + '"]'), sign: (t) => { const e = document.querySelector('#bpPanel .bjpSign'); if (e) e.textContent = t; } };
 }
 export function byePanel({ onClose }) { bjpCss(); const b = openPanel('bjpbye', T.mapTitle); mk('div', 'bjpSign', b, T.bye); const ok = mk('button', 'bjpOk', mk('div', 'bjpRow', b), '📜 ' + T.closeBtn); tapOn(ok, onClose); return { ok: () => center('.bjpOk'), glow: (on) => ok.classList.toggle('bjpGl', !!on) }; }
 

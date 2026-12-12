@@ -19,7 +19,7 @@ const OAK = 0x5a3418, OAK2 = 0x3e2410, GOLD = 0xd8a840, STEEL = 0xa8aeb8, STEEL2
 // where everything stands (room-local), and where Harry stands for each view
 export const SPOT = {
   table: { x: -7.55, z: 0.7, top: 0.82 }, s1: { x: -5.2, z: 1.0 },
-  case: { x: 7.4, z: -9.84, w: 1.8, h: 2.7, rows: [0.98, 1.62] }, s2: { x: 7.35, z: -6.5 },
+  case: { x: 7.4, z: -9.84, w: 1.8, h: 2.7, rows: [0.98, 1.62] }, s2: { x: 6.35, z: -8.0 },
   tap1: { x: -9.76, z: 3.2, w: 1.4, h: 2.5 }, tap2: { x: -9.76, z: 5.55, w: 1.9, h: 2.75, y0: 0.45 }, s4: { x: -6.2, z: 4.5 },
   arm: { x: -7.2, z: 5.0, wall: -7.72 }, s5: { x: -4.3, z: 5.0 },
 };
@@ -60,7 +60,7 @@ export function buildTapStatic(name = 'bjp-taps') {
 }
 export function buildTapestry(pics, cols, rows) {
   const T = SPOT.tap2, t = tapestryTex(pics, cols, rows);
-  const cloth = quiet(new Mesh(new PlaneGeometry(T.w, T.h), new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: 0x3a1a10, emissiveMap: t, side: DoubleSide })), 'bjp-tapestry');
+  const cloth = quiet(new Mesh(new PlaneGeometry(T.w, T.h), new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: 0x140a08, emissiveMap: t, side: DoubleSide })), 'bjp-tapestry');
   cloth.rotation.y = Math.PI / 2; cloth.position.set(T.x + 0.06, T.y0 + T.h / 2, T.z);
   const P = []; C(P, 0.1, 0.1, T.w + 0.06, 0, 0, 0, 0x7a1a24, 12, Math.PI / 2); C(P, 0.105, 0.105, 0.05, 0, 0, -T.w / 2, 0xe8b840, 12, Math.PI / 2); C(P, 0.105, 0.105, 0.05, 0, 0, T.w / 2, 0xe8b840, 12, Math.PI / 2);
   const roll = vmesh(P, 'bjp-roll', vmat(0x2a1010)); roll.position.set(T.x + 0.12, T.y0, T.z);

@@ -65,7 +65,7 @@ function step7(K) {
     leave() { if (panelKind() === 'bjpkeys') closePanel(); S.p = null; S.door = null; S.plate = null; S.q = null; },
     tick(dt) {
       if (!S.door || ctx.step !== 6) return; const t = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; K.view(0.4, STREAM.w1 - 0.5, D.x, STREAM.far, { pad: { pitch: 0.14, dist: 3.0, side: 0.3 }, phone: { pitch: 0.16, dist: 3.4, side: 0.06 } }); }
+      if (!S.framed) { S.framed = true; K.frame({ x: D.x, z: STREAM.far, nx: 0, nz: 1, w: D.r * 2 }, { pad: { a: 0.9, b: 0.25, D: 4.2, pitch: 0.12 }, phone: { a: 1.0, b: -0.3, D: 5.2, pitch: 0.14, k: 0.5 } }); }
       if (!S.p && S.ph === 'key') { S.openT += dt; if (S.openT > 1.3) open(); }
       if (S.ph === 'lock' && S.glow) S.plate.scale.setScalar(1 + Math.abs(Math.sin(t * 4)) * 0.12); else S.plate.scale.setScalar(1);
       if (S.open > 0) { S.open = Math.min(1, S.open + dt / 1.8); S.door.rotation.y = 1.5 * (1 - Math.pow(1 - S.open, 3)); }
@@ -106,7 +106,7 @@ function step8(K) {
   }
   function bye() { if (S.p || S.fin) return; strip({ key: 'bye', draw: (x, s) => { x.save(); x.translate(s * 0.25, s * 0.3); x.scale(0.5, 0.5); x.restore(); txt(x, '📜', s * 0.5, s * 0.46, s * 0.36); } }); S.p = byePanel({ onClose: close }); K.say(T.bye, 4); S.p.glow(S.glow); }
   function close() { if (S.fin || S.ph !== 'bye') return; ctx.poke(); S.fin = true; closePanel(); S.p = null; K.sfx('whoosh'); K.say(T.closeBtn + ' 📜', 3); fold(); K.later(1600, () => { strip(null); K.done(7); }); }
-  function glowNow() { if (S.p && S.ph === 'marks') S.p.glow(S.glow ? S.list[S.got] : null); }
+  function glowNow() { if (S.p && S.ph === 'marks') { S.p.glow(S.glow ? S.list[S.got] : null); S.p.sign((K.lv() === 1 ? T.marksAsk : T.marksMem) + (showChip() ? '  ' + S.list.map(k => MARKS[k][0]).join(' ← ') : '')); } }
   function open() { if (S.p || S.fin || !S.framed) return; if (S.ph === 'marks') { S.p = marksPanel(shuffle(S.list.slice()), K.lv() === 1 ? T.marksAsk : T.marksMem, { onPick: pick }); for (let i = 0; i < S.got; i++) S.p.done(S.list[i], i + 1); glowNow(); } else if (S.ph === 'bye') bye(); }
   return {
     room: 'bjvault',
@@ -128,7 +128,7 @@ function step8(K) {
     leave() { if (['bjpmarks', 'bjpbye'].includes(panelKind())) closePanel(); strip(null); S.p = null; S.q = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 7) return; const t = performance.now() / 1000, U = S.q.userData, B = 12, lid = ROOMS.vault && ROOMS.vault.lid;
-      if (!S.framed) { S.framed = true; K.view(0.15, 1.0, X.x, X.z, { pad: { pitch: 0.36, dist: 2.7, side: 0.38 }, phone: { pitch: 0.38, dist: 3.2, side: 0.08 } }); chip(); }
+      if (!S.framed) { S.framed = true; K.frame({ x: X.x, z: X.z, nx: 0, nz: 1, w: 0.9 }, { pad: { a: 0.9, b: 0.4, D: 3.4, pitch: 0.3, k: 0.2 }, phone: { a: 1.0, b: 0.1, D: 4.2, pitch: 0.34, k: 0.5 } }); chip(); }
       if (!S.p && !S.fin && S.ph !== 'open') { S.openT += dt; if (S.openT > 1.3) open(); }
       if (S.lid > 0 && S.lid < 1) S.lid = Math.min(1, S.lid + dt / 1.5); if (lid) lid.rotation.x = -1.9 * (S.lid * S.lid * (3 - 2 * S.lid));
       if (S.fx > 0) S.fx += dt; const f = S.fx;

@@ -17,7 +17,7 @@ export const LIVE = { mode: () => 'forks', nf: () => 2 };
 export const TUN = { hw: 1.6, SEG: 8, z0: 2.5 };
 export const zf = (k) => TUN.z0 - (k + 1) * TUN.SEG;   // fork wall k
 export const ARCH = { x: 0.82, w: 1.0, h: 2.05 };
-export const LAMPS = (nf) => { const L = []; for (let k = 0; k < nf; k++) { const z = TUN.z0 - k * TUN.SEG; L.push([-1.42, 1.9, z - 2.6], [1.42, 1.9, z - 6.2]); } return L; };
+export const LAMPS = (nf) => { const L = []; for (let k = 0; k < nf; k++) { const z = TUN.z0 - k * TUN.SEG; L.push([-1.42, 1.85, z - 3.4], [1.42, 1.85, z - 6.6]); } return L; };
 export const STREAM = { hw: 2.4, w0: -1.6, w1: -8.6, far: -10.2, cols: [-1.25, 0, 1.25], rows: [-2.45, -3.8, -5.15, -6.5, -7.85], door: { x: -0.85, y: 1.18, r: 0.98 }, hook: { x: 1.35, y: 1.75 } };
 export const SLAMPS = [[-1.42, 1.9, 1.2], [1.42, 1.9, -0.6], [-2.22, 2.1, -4.2], [2.22, 2.1, -6.0], [-2.22, 2.1, -9.3], [2.22, 2.1, -9.3]];
 export const VAULT = { r: 4.2, box: { x: 0, z: -1.3, y: 0.95 }, stand: { x: 0, z: 2.2 } };
@@ -45,7 +45,7 @@ function vaultRun(P, z1, z2, hw, h0) {   // walls + barrel vault + ribs between 
   const L = z1 - z2, zc = (z1 + z2) / 2;
   SB(P, L, 0.12, hw * 2 + 0.6, 0, -0.06, zc, FLOORC, Math.PI / 2);
   for (const s of [-1, 1]) SB(P, L, h0, 0.3, s * (hw + 0.15), h0 / 2, zc, ST, Math.PI / 2);
-  P.push(paint(place(U(new CylinderGeometry(hw + 0.15, hw + 0.15, L, 10, Math.max(2, Math.round(L)), true, -Math.PI / 2, Math.PI), L / 2, 2), 0, h0, zc, Math.PI / 2, 0, 0), ST2));
+  P.push(paint(place(U(new CylinderGeometry(hw + 0.15, hw + 0.15, L, 10, Math.max(2, Math.round(L)), true, -Math.PI / 2, Math.PI), L / 2, 2), 0, h0, zc, -Math.PI / 2, 0, 0), ST2));
   for (let z = z1 - 1; z > z2 + 0.5; z -= 2) { P.push(paint(place(U(new TorusGeometry(hw + 0.08, 0.1, 4, 10, Math.PI), 1, 1), 0, h0, z), ST)); for (const s of [-1, 1]) SB(P, 0.24, h0, 0.22, s * (hw + 0.02), h0 / 2, z, ST); }
 }
 function forkWall(P, z, hw, h0) {

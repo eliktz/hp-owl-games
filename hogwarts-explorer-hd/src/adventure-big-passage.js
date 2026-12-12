@@ -68,6 +68,18 @@ function passageScene(ctx) {
         if (K.fit) K.fit.start();
       } catch { /* ok */ }
     },
+    // frame a hidden door square-on: the camera faces the wall (normal n into the room), Harry stands beside the door on
+    // the screen's right (o.b past its edge, o.a off the wall), the camera sits o.D off the wall between door and Harry
+    frame(d, opt = {}) {
+      try {
+        const o = (K.phone() ? opt.phone : opt.pad) || {}, C = player.cam, rx = d.nz, rz = -d.nx, off = (d.w / 2 + (o.b ?? 0.35)) * (d.sd || 1);
+        const hx = d.x + d.nx * (o.a ?? 0.9) + rx * off, hz = d.z + d.nz * (o.a ?? 0.9) + rz * off;
+        const cx = d.x + d.nx * (o.D ?? 4.5) + rx * off * (o.k ?? 0.3), cz = d.z + d.nz * (o.D ?? 4.5) + rz * off * (o.k ?? 0.3);
+        player.teleport(hx, hz); const yaw = Math.atan2(d.x - hx, d.z - hz); player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
+        const pitch = o.pitch ?? 0.14; if (C) { C.yaw = Math.atan2(cx - hx, cz - hz); C.pitch = pitch; C.dist = Math.hypot(cx - hx, cz - hz) / Math.cos(pitch); C.userControlled = false; C.idle = 0; }
+        if (K.fit) K.fit.start();
+      } catch { /* ok */ }
+    },
     targets: [],
     fi: () => { try { return window.__game.freecast._internal; } catch { return null; } },
     onWheel(k) { const e = document.querySelector('#fcWheel .sp'); if (!e) { const F = K.fi(); return !!(F && F.SP && F.SP[k]); } return !!document.querySelector('#fcWheel .sp[data-k="' + k + '"]'); },
