@@ -60,7 +60,7 @@ function step1(K) {
       S.fin = false; S.fly = {}; S.taps = 0; save(); K.say(resumed && S.got.length ? T.back : T.s1in, 3.5);
     },
     enter(g) {
-      const items = S.jars.map((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); return { ...p, w: 0.62, h: 0.72, yaw: 0, flat: false, cell: jarCell(j.s, j.c) }; });
+      const items = S.jars.map((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); return { ...p, w: K.phone() ? 0.5 : 0.62, h: K.phone() ? 0.58 : 0.72, yaw: 0, flat: false, cell: jarCell(j.s, j.c) }; });
       S.jars.forEach((j, i) => { const p = shelfAt(S.at[i][0], S.at[i][1]); items.push({ ...p, y: p.y - 0.11, w: 0.36, h: 0.36, yaw: 0, flat: false, cell: CELL.dots + Math.max(0, j.d - 1) }); });
       S.q = cards(items, 'bpo-jars', { depthWrite: false, order: 3 }); g.add(S.q); S.framed = false;
     },

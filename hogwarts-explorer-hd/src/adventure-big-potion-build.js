@@ -14,8 +14,11 @@ export const SHELF = { x: -4.75, z: -5.1, ry: 0.45, w: 2.6, rows: [0.8, 1.56], t
 export const BURNER = { x: CA.x, y: 0.3, z: CA.z };
 const IRON = 0x383842, WOOD = 0x8a5a32, WOOD2 = 0x6a4224, BRASS = 0xd8a840;
 const mat = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, emissive: 0x2c2218, side: DoubleSide });
+// on a phone the high board sits higher above the two low ones (the 🤝 button's place lies between them on screen: the framing
+// rule puts the high jar above it and the low rows below it) and the jars are a little smaller
+export const shelfRows = () => (innerWidth / Math.max(1, innerHeight) < 0.8 ? { rows: [0.62, 1.2], top: 2.55, ph: 1 } : { rows: SHELF.rows, top: SHELF.top, ph: 0 });
 // a point on the shelf: row r (0, 1, or 2 = the high top), slot u (-1 .. 1 across)
-export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.4; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.38; return out; }
+export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.4; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; const L = shelfRows(); out.y = (r === 2 ? L.top : L.rows[r]) + (L.ph ? 0.3 : 0.38); return out; }
 export const deskAt = (u, dz = 0, out = { x: 0, y: 0, z: 0 }) => { out.x = DESK.x + u * DESK.w * 0.42; out.y = DESK.top; out.z = DESK.z + dz; return out; };
 
 export function buildWork(name = 'bpo-work') {
@@ -24,7 +27,7 @@ export function buildWork(name = 'bpo-work') {
   for (const a of [-1, 1]) for (const b of [-1, 1]) P.push(paint(place(new BoxGeometry(0.08, D.top - 0.08, 0.08), D.x + a * (D.w / 2 - 0.08), (D.top - 0.08) / 2, D.z + b * (D.d / 2 - 0.08)), WOOD2));
   P.push(paint(place(new BoxGeometry(D.w * 0.92, 0.04, 0.12), D.x, D.top + 0.02, D.z - D.d / 2 + 0.12), BRASS));   // the vial rack's rail
   // the shelf: two sides, three boards (the top one high: Accio), a back
-  const S = SHELF, top = S.top + 0.05;
+  const S = { ...SHELF, ...shelfRows() }, top = S.top + 0.05;
   const at = (lx, y, lz) => [S.x + lx * Math.cos(S.ry) + lz * Math.sin(S.ry), y, S.z - lx * Math.sin(S.ry) + lz * Math.cos(S.ry)];
   for (const a of [-1, 1]) { const [x, y, z] = at(a * S.w / 2, top / 2, 0); P.push(paint(place(new BoxGeometry(0.07, top, 0.42), x, y, z, 0, S.ry), WOOD2)); }
   for (const y of [0.3, ...S.rows, S.top]) { const [x, , z] = at(0, 0, 0); P.push(paint(place(new BoxGeometry(S.w, 0.05, 0.42), x, y - 0.025, z, 0, S.ry), WOOD)); }
