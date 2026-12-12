@@ -15,7 +15,7 @@ export const BURNER = { x: CA.x, y: 0.3, z: CA.z };
 const IRON = 0x383842, WOOD = 0x8a5a32, WOOD2 = 0x6a4224, BRASS = 0xd8a840;
 const mat = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.75, emissive: 0x2c2218, side: DoubleSide });
 // a point on the shelf: row r (0, 1, or 2 = the high top), slot u (-1 .. 1 across)
-export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.44; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.38; return out; }
+export function shelfAt(r, u, out = { x: 0, y: 0, z: 0 }) { const c = Math.cos(SHELF.ry), s = Math.sin(SHELF.ry), lx = u * SHELF.w * 0.4; out.x = SHELF.x + lx * c + 0.05 * s; out.z = SHELF.z - lx * s + 0.05 * c; out.y = (r === 2 ? SHELF.top : SHELF.rows[r]) + 0.38; return out; }
 export const deskAt = (u, dz = 0, out = { x: 0, y: 0, z: 0 }) => { out.x = DESK.x + u * DESK.w * 0.42; out.y = DESK.top; out.z = DESK.z + dz; return out; };
 
 export function buildWork(name = 'bpo-work') {

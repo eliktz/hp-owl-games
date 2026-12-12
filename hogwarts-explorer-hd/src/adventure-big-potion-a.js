@@ -12,7 +12,7 @@ export const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export function face(K, q, list) { const c = K.ctx.camera.position, Y = K.Y(); for (const i of list) { const it = q.userData.items[i]; it.yaw = Math.atan2(c.x - it.x, c.z - it.z); q.userData.pose(i, {}); } void Y; }
 const jid = (j) => j.s + '-' + j.c + '-' + j.d;
-const SLOTS = [...[-1, -0.5, 0, 0.5, 1].map(u => [0, u]), ...[-1, -0.5, 0, 0.5, 1].map(u => [1, u]), [2, -0.8], [2, -0.2]];   // (the high jar at the left end of the top board: clear of the iPad 🤝 button)
+const SLOTS = [...[-1, -0.5, 0, 0.5, 1].map(u => [0, u]), ...[-1, -0.5, 0, 0.5, 1].map(u => [1, u]), [2, 0.85], [2, 0.3]];   // (the high jar at the right end of the top board: clear of the iPad 🤝 button)
 
 // ---------------- step 1: the jars ----------------
 function makeJars(lv) {
