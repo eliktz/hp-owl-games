@@ -61,10 +61,10 @@ function passageScene(ctx) {
     view(sx, sz, tx, tz, opt = {}) {
       try {
         const ph = K.phone(), o = (ph ? opt.phone : opt.pad) || {}, C = player.cam;
-        if (sx != null) player.teleport(sx, sz); else { sx = player.pos.x; sz = player.pos.z; }
+        K.hide = null; if (sx != null) player.teleport(sx, sz); else { sx = player.pos.x; sz = player.pos.z; }
         const yaw = Math.atan2(tx - sx, tz - sz);
         player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
-        if (C) { C.yaw = yaw + Math.PI + (o.side ?? (ph ? 0.1 : 0.3)); C.pitch = o.pitch ?? 0.3; C.dist = o.dist ?? (ph ? 5.6 : 4.6); C.userControlled = false; C.idle = 0; }
+        if (C) { C.yaw = o.cy != null ? o.cy : yaw + Math.PI + (o.side ?? (ph ? 0.1 : 0.3)); C.pitch = o.pitch ?? 0.3; C.dist = o.dist ?? (ph ? 5.6 : 4.6); C.userControlled = false; C.idle = 0; }
         if (K.fit) K.fit.start();
       } catch { /* ok */ }
     },
@@ -72,10 +72,10 @@ function passageScene(ctx) {
     // the screen's right (o.b past its edge, o.a off the wall), the camera sits o.D off the wall between door and Harry
     frame(d, opt = {}) {
       try {
-        const o = (K.phone() ? opt.phone : opt.pad) || {}, C = player.cam, rx = d.nz, rz = -d.nx, off = (d.w / 2 + (o.b ?? 0.35)) * (d.sd || 1);
+        const ph = K.phone(), o = (ph ? opt.phone : opt.pad) || {}, C = player.cam, rx = d.nz, rz = -d.nx, off = ph ? 0 : (d.w / 2 + (o.b ?? 0.35)) * (d.sd || 1);
         const hx = d.x + d.nx * (o.a ?? 0.9) + rx * off, hz = d.z + d.nz * (o.a ?? 0.9) + rz * off;
         const cx = d.x + d.nx * (o.D ?? 4.5) + rx * off * (o.k ?? 0.3), cz = d.z + d.nz * (o.D ?? 4.5) + rz * off * (o.k ?? 0.3);
-        player.teleport(hx, hz); const yaw = Math.atan2(d.x - hx, d.z - hz); player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
+        player.teleport(hx, hz); K.hide = ph ? { x: hx, z: hz } : null; const yaw = Math.atan2(d.x - hx, d.z - hz); player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
         const pitch = o.pitch ?? 0.14; if (C) { C.yaw = Math.atan2(cx - hx, cz - hz); C.pitch = pitch; C.dist = Math.hypot(cx - hx, cz - hz) / Math.cos(pitch); C.userControlled = false; C.idle = 0; }
         if (K.fit) K.fit.start();
       } catch { /* ok */ }
@@ -135,6 +135,7 @@ function passageScene(ctx) {
     if (c.g) { if (c.g.parent) c.g.parent.remove(c.g); dispose(c.g); }
     const C = player.colliders; if (Array.isArray(C)) for (const q of K.cols) { const i = C.indexOf(q); if (i >= 0) C.splice(i, 1); }
     if (K.fit) K.fit.reset();
+    K.hide = null; if (player.model) player.model.visible = true;
     K.cols.length = 0; c.room = null; c.g = null; c.step = -1;
   }
   function watch() {
@@ -171,6 +172,8 @@ function passageScene(ctx) {
     update(dt, step) {
       if (K.tripT > 0) K.tripT -= dt;
       watch(); places(); lightTick(dt); K.fit.tick(dt);
+      if (K.hide && Math.hypot(player.pos.x - K.hide.x, player.pos.z - K.hide.z) > 0.4) K.hide = null;   // (phones: Harry rests out of sight in a door close-up until he walks)
+      if (player.model) { const v = !(K.hide && K.cur.room); if (player.model.visible !== v) player.model.visible = v; }
       const m = M(step); if (!m) return;
       if (K.active && !K.inRoom(m.room) && K.tripT <= 0) { K.away += dt; if (K.away > 6) { K.away = 0; K.say(GO(m.room), 3); K.trip(m.room); } } else K.away = 0;
       try { if (K.cur.room) m.tick(dt); } catch (e) { if (!K.err) { K.err = 1; console.warn('[big-passage] tick -', e && e.message || e); } }

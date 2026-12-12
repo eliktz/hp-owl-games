@@ -45,10 +45,10 @@ function step5(K) {
     leave() { if (panelKind() === 'bjpshield') closePanel(); S.p = null; S.a = null; S.q = null; },
     tick(dt) {
       if (!S.a || ctx.step !== 4) return;
-      if (!S.framed) { S.framed = true; K.frame({ x: AR.wall, z: AR.z, nx: 1, nz: 0, w: 1.3, sd: -1 }, { pad: { a: 1.0, b: 0.45, D: 4.2, pitch: 0.16 }, phone: { a: 1.2, b: -0.1, D: 5.0, pitch: 0.16, k: 0.5 } }); }
+      if (!S.framed) { S.framed = true; K.frame({ x: AR.wall, z: AR.z, nx: 1, nz: 0, w: 1.3 }, { pad: { a: 1.0, b: 0.4, D: 4.2, pitch: 0.16 }, phone: { a: 1.2, D: 4.4, pitch: 0.16 } }); }
       if (!S.p && !S.fin) { S.openT += dt; if (S.openT > 1.4) open(); }
       S.a.rings.forEach((m, j) => { let d = S.pos[j] - S.ang[j]; if (d > 2) d -= 4; if (d < -2) d += 4; S.ang[j] += d * Math.min(1, dt * 7); m.rotation.z = -S.ang[j] * Math.PI / 2; });
-      if (S.aside > 0) { S.aside = Math.min(1, S.aside + dt / 1.8); const u = S.aside; S.a.g.position.z = AR.z - 1.25 * (u * u * (3 - 2 * u)); S.a.g.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * 0.06; S.a.g.rotation.y = Math.sin(u * Math.PI) * 0.35; }
+      if (S.aside > 0) { S.aside = Math.min(1, S.aside + dt / 1.8); const u = S.aside; S.a.g.position.z = AR.z + 1.2 * (u * u * (3 - 2 * u)); S.a.g.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * 0.06; S.a.g.rotation.y = Math.sin(u * Math.PI) * 0.35; }
       K.spell = null;
     },
     tap() { return false; },
@@ -99,7 +99,7 @@ function step6(K) {
   }
   function renumber() { if (!S.q) return; const g = S.q.parent; g.remove(S.q); try { S.q.geometry.dispose(); S.q.material.dispose(); } catch { /* ok */ } S.q = makeNums(); g.add(S.q); }
   function makeNums() { const items = S.R.nums.map((v, i) => { const s = stoneAt(i); return { x: s.x, y: s.y + 0.012, z: s.z, w: 0.62, h: 0.62, yaw: 0, flat: true, cell: v - 1 }; }); const q = quadSet(items, numAtlas(), 8, 4, 'bjp-nums', { order: 2 }); q.material.forceSinglePass = true; return q; }
-  function frame() { K.view(0, 0.2, 0, -5.0, { pad: { pitch: 0.62, dist: 4.4, side: 0.18 }, phone: { pitch: 0.7, dist: 5.4, side: 0.04 } }); }
+  function frame() { K.view(0, -1.15, 0, -5.0, { pad: { pitch: 0.45, dist: 3.0, cy: 0 }, phone: { pitch: 0.5, dist: 3.0, cy: 0 } }); }
   return {
     room: 'bjtun',
     begin(resumed, cp) { const lv = K.lv(); S.r = cp ? Math.min(cp.r | 0, RULES[lv].length - 1) : 0; S.R = cp && cp.R && Array.isArray(cp.R.path) ? cp.R : roundOf(lv, S.r); S.n = cp ? Math.min(cp.n | 0, S.R.seq.length) : 0; S.fin = false; S.hop = null; save(); K.say(resumed ? T.back : T.s6in, 3.5); },
@@ -110,7 +110,7 @@ function step6(K) {
     leave() { strip(null); S.q = null; S.st = null; S.hop = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; if (S.n === 0) frame(); else K.view(null, null, 0, -9, { pad: { pitch: 0.62, dist: 4.4, side: 0.18 }, phone: { pitch: 0.7, dist: 5.4, side: 0.04 } }); chip(); K.later(900, () => K.say(T[S.R.rule], 4)); }
+      if (!S.framed) { S.framed = true; if (S.n === 0) frame(); else K.view(null, null, 0, -9, { pad: { pitch: 0.45, dist: 3.0, cy: 0 }, phone: { pitch: 0.5, dist: 3.0, cy: 0 } }); chip(); K.later(900, () => K.say(T[S.R.rule], 4)); }
       for (let i = 0; i < 15; i++) { const w = S.wig[i] || 0; if (w > 0) S.wig[i] = w - dt; U.pose(i, { rz: w > 0 ? Math.sin(t * 28) * 0.35 : 0, s: S.glow && i === nx() ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.15 : 1 }); }
       if (S.hop) { S.hop.t += dt / 0.5; const u = Math.min(1, S.hop.t), h = S.hop; try { K.player.teleport(h.from.x + (h.to.x - h.from.x) * u, h.from.z + (h.to.z - h.from.z) * u); } catch { /* ok */ } if (u >= 1) (h.bank ? bank : landed)(); }
       K.spell = null;

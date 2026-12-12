@@ -123,7 +123,7 @@ function step2(K) {
     leave() { strip(null); S.q = null; S.cs = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 1) return; const t = performance.now() / 1000, U = S.q.userData;
-      if (!S.framed) { S.framed = true; K.frame({ x: CS.x, z: CS.z, nx: 0, nz: 1, w: CS.w }, { pad: { a: 1.0, b: 0.3, D: 3.6, pitch: 0.1 }, phone: { a: 1.2, b: -0.25, D: 4.8, pitch: 0.12, k: 0.5 } }); chip(); K.later(900, () => K.say(clueText(cur()), 4)); }
+      if (!S.framed) { S.framed = true; K.frame({ x: CS.x, z: CS.z, nx: 0, nz: 1, w: CS.w }, { pad: { a: 0.8, b: 0.0, D: 3.3, pitch: 0.1, k: 0.15 }, phone: { a: 1.2, D: 3.6, pitch: 0.14 } }); chip(); K.later(900, () => K.say(clueText(cur()), 4)); }
       for (let i = 0; i < S.B.books.length; i++) {
         const w = S.wig[i] || 0, o = S.out[i] || 0; if (w > 0) S.wig[i] = w - dt; if (o > 0 && o < 1) S.out[i] = Math.min(1, o + dt * 2);
         U.pose(i, { rz: w > 0 ? Math.sin(t * 30) * 0.12 : o ? -0.18 * o : 0, dz: w > 0 ? Math.sin((0.8 - w) / 0.8 * Math.PI) * 0.12 : o * 0.14, s: S.glow && i === want() && !S.fin ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.12 : 1 });

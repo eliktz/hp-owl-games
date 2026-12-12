@@ -58,14 +58,14 @@ function step7(K) {
     begin(resumed, cp) { S.K7 = cp && cp.K7 && Array.isArray(cp.K7.keys) ? cp.K7 : makeKeys(K.lv()); S.got = cp ? Math.min(cp.got | 0, S.K7.locks.length) : 0; S.ph = S.got >= S.K7.locks.length ? 'lock' : 'key'; S.fin = false; S.open = 0; S.taps = 0; S.p = null; save(); K.say(resumed ? T.back : T.s7in, 3.5); },
     enter(g) {
       const d = buildDoor(); S.door = d.piv; g.add(d.piv, d.hook);
-      S.plate = quiet(new Mesh(new PlaneGeometry(0.5, 0.5), new MeshStandardMaterial({ map: plateTex(S.K7, S.got), transparent: true, alphaTest: 0.2, roughness: 0.4, metalness: 0.4, emissive: 0x2a1a08 })), 'bjp-plate'); S.plate.position.set(D.r - 0.55, -0.05, 0.1); S.door.add(S.plate);
+      S.plate = quiet(new Mesh(new PlaneGeometry(0.62, 0.62), new MeshStandardMaterial({ map: plateTex(S.K7, S.got), transparent: true, alphaTest: 0.2, roughness: 0.4, metalness: 0.4, emissive: 0x2a1a08 })), 'bjp-plate'); S.plate.position.set(D.r - 0.55, -0.05, 0.1); S.door.add(S.plate);
       S.q = cards([{ x: D.x, y: D.y, z: STREAM.far + 0.02, w: D.r * 2.1, h: D.r * 2.1, yaw: 0, flat: false, cell: CELL.glow }], 'bjp-door-glow', { depthWrite: false, order: 1 }); g.add(S.q);
       try { K.player.teleport(0.3, STREAM.w1 - 0.6); } catch { /* ok */ } S.framed = false; S.openT = 0;
     },
     leave() { if (panelKind() === 'bjpkeys') closePanel(); S.p = null; S.door = null; S.plate = null; S.q = null; },
     tick(dt) {
       if (!S.door || ctx.step !== 6) return; const t = performance.now() / 1000;
-      if (!S.framed) { S.framed = true; K.frame({ x: D.x, z: STREAM.far, nx: 0, nz: 1, w: D.r * 2 }, { pad: { a: 0.9, b: 0.25, D: 4.2, pitch: 0.12 }, phone: { a: 1.0, b: -0.3, D: 5.2, pitch: 0.14, k: 0.5 } }); }
+      if (!S.framed) { S.framed = true; K.frame({ x: D.x, z: STREAM.far, nx: 0, nz: 1, w: D.r * 2 }, { pad: { a: 0.9, b: 0.25, D: 4.2, pitch: 0.12 }, phone: { a: 1.2, D: 4.8, pitch: 0.14 } }); }
       if (!S.p && S.ph === 'key') { S.openT += dt; if (S.openT > 1.3) open(); }
       if (S.ph === 'lock' && S.glow) S.plate.scale.setScalar(1 + Math.abs(Math.sin(t * 4)) * 0.12); else S.plate.scale.setScalar(1);
       if (S.open > 0) { S.open = Math.min(1, S.open + dt / 1.8); S.door.rotation.y = 1.5 * (1 - Math.pow(1 - S.open, 3)); }
@@ -128,7 +128,7 @@ function step8(K) {
     leave() { if (['bjpmarks', 'bjpbye'].includes(panelKind())) closePanel(); strip(null); S.p = null; S.q = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 7) return; const t = performance.now() / 1000, U = S.q.userData, B = 12, lid = ROOMS.vault && ROOMS.vault.lid;
-      if (!S.framed) { S.framed = true; K.frame({ x: X.x, z: X.z, nx: 0, nz: 1, w: 0.9 }, { pad: { a: 0.9, b: 0.4, D: 3.4, pitch: 0.3, k: 0.2 }, phone: { a: 1.0, b: 0.1, D: 4.2, pitch: 0.34, k: 0.5 } }); chip(); }
+      if (!S.framed) { S.framed = true; K.frame({ x: X.x, z: X.z, nx: 0, nz: 1, w: 0.9 }, { pad: { a: 0.8, b: 0.0, D: 3.9, pitch: 0.3, k: 0.35 }, phone: { a: 1.1, D: 4.0, pitch: 0.34 } }); chip(); }
       if (!S.p && !S.fin && S.ph !== 'open') { S.openT += dt; if (S.openT > 1.3) open(); }
       if (S.lid > 0 && S.lid < 1) S.lid = Math.min(1, S.lid + dt / 1.5); if (lid) lid.rotation.x = -1.9 * (S.lid * S.lid * (3 - 2 * S.lid));
       if (S.fx > 0) S.fx += dt; const f = S.fx;
