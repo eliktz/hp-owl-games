@@ -31,8 +31,9 @@ export function keyArt(x, k, dot, s, mir = false, col = '#e8b840') {
 function lantern(x, on) {
   if (on) { const g = x.createRadialGradient(64, 66, 4, 64, 66, 62); g.addColorStop(0, 'rgba(255,230,150,.95)'); g.addColorStop(0.45, 'rgba(255,170,60,.45)'); g.addColorStop(1, 'rgba(255,140,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
   x.fillStyle = '#2a2420'; x.fillRect(58, 4, 12, 18); x.beginPath(); x.moveTo(36, 30); x.lineTo(92, 30); x.lineTo(82, 22); x.lineTo(46, 22); x.fill();
-  x.fillStyle = on ? '#ffe9a0' : '#4a5a78'; rr(x, 40, 30, 48, 58, 6); x.fill(); x.strokeStyle = '#2a2420'; x.lineWidth = 6; x.stroke();
-  x.beginPath(); x.moveTo(64, 30); x.lineTo(64, 88); x.stroke(); x.fillStyle = '#2a2420'; x.fillRect(36, 86, 56, 10);
+  x.fillStyle = on ? '#ffe9a0' : '#9fb4d0'; rr(x, 34, 30, 60, 64, 8); x.fill(); x.strokeStyle = '#2a2420'; x.lineWidth = 8; x.stroke();
+  if (!on) { x.fillStyle = 'rgba(235,245,255,.85)'; rr(x, 42, 36, 10, 36, 4); x.fill(); x.fillStyle = 'rgba(200,220,245,.6)'; rr(x, 58, 40, 6, 16, 3); x.fill(); }
+  x.beginPath(); x.moveTo(64, 30); x.lineTo(64, 94); x.stroke(); x.fillStyle = '#2a2420'; x.fillRect(30, 92, 68, 12);
   if (on) { x.fillStyle = '#fff6d0'; x.beginPath(); x.ellipse(64, 62, 7, 12, 0, 0, 7); x.fill(); }
 }
 function passage(x) {   // a dark arch with steps going down into a faint warm glow: the opening behind every hidden door
