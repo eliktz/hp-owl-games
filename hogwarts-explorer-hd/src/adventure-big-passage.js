@@ -172,7 +172,7 @@ function passageScene(ctx) {
     update(dt, step) {
       if (K.tripT > 0) K.tripT -= dt;
       watch(); places(); lightTick(dt); K.fit.tick(dt);
-      if (K.hide && Math.hypot(player.pos.x - K.hide.x, player.pos.z - K.hide.z) > 0.4) K.hide = null;   // (phones: Harry rests out of sight in a door close-up until he walks)
+      if (K.hide && Math.hypot(player.pos.x - K.hide.x, player.pos.z - K.hide.z) > 1.1) K.hide = null;   // (phones: Harry rests out of sight in a door close-up until he walks)
       if (player.model) { const v = !(K.hide && K.cur.room); if (player.model.visible !== v) player.model.visible = v; }
       const m = M(step); if (!m) return;
       if (K.active && !K.inRoom(m.room) && K.tripT <= 0) { K.away += dt; if (K.away > 6) { K.away = 0; K.say(GO(m.room), 3); K.trip(m.room); } } else K.away = 0;

@@ -128,7 +128,7 @@ function step8(K) {
     leave() { if (['bjpmarks', 'bjpbye'].includes(panelKind())) closePanel(); strip(null); S.p = null; S.q = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 7) return; const t = performance.now() / 1000, U = S.q.userData, B = 12, lid = ROOMS.vault && ROOMS.vault.lid;
-      if (!S.framed) { S.framed = true; K.frame({ x: X.x, z: X.z, nx: 0, nz: 1, w: 0.9 }, { pad: { a: 0.2, b: 0.1, D: 4.8, pitch: 0.28, k: 0.3 }, phone: { a: 1.1, D: 4.0, pitch: 0.34 } }); chip(); }
+      if (!S.framed) { S.framed = true; K.frame({ x: X.x, z: X.z, nx: 0, nz: 1, w: 0.9 }, { pad: { a: 0.2, b: 0.1, D: 4.8, pitch: 0.28, k: 0.3 }, phone: { a: 1.5, D: 4.2, pitch: 0.34 } }); chip(); }
       if (!S.p && !S.fin && S.ph !== 'open') { S.openT += dt; if (S.openT > 1.3) open(); }
       if (S.lid > 0 && S.lid < 1) S.lid = Math.min(1, S.lid + dt / 1.5); if (lid) lid.rotation.x = -1.9 * (S.lid * S.lid * (3 - 2 * S.lid));
       if (S.fx > 0) S.fx += dt; const f = S.fx;
