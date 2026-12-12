@@ -7,7 +7,8 @@ import { Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, TorusGeometry, Cir
 import { place, paint, vmesh, quadSet, quiet } from './adventure-big-treasure-build.js';
 import { atlas } from './adventure-big-potion-art.js';
 
-export const cards = (items, name, opt) => quadSet(items, atlas(), 8, 8, name, opt);
+// (the cards always face the camera: one pass, not three.js' two for a transparent double-sided material)
+export const cards = (items, name, opt) => { const m = quadSet(items, atlas(), 8, 8, name, opt); m.material.forceSinglePass = true; return m; };
 // the dungeon layout: Harry's spot, his cauldron, the desk, the quest's shelf (Snape's own station is at (-2.6, -7.2))
 export const ST = { x: -2.3, z: -1.5 }, CA = { x: -1.4, z: -4.05, r: 0.75, y: 1.22 }, DESK = { x: -3.15, z: -4.25, w: 1.5, d: 0.75, top: 0.86 };
 export const SHELF = { x: -4.75, z: -5.1, ry: 0.45, w: 2.6, rows: [0.8, 1.56], top: 2.32 };
