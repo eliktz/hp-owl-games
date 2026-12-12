@@ -45,14 +45,14 @@ function step3(K) {
   return {
     room: 'dungeon',
     begin(resumed, cp) { S.V = cp && Array.isArray(cp.V) && cp.V.length ? cp.V : vials(K.lv()); S.placed = cp && Array.isArray(cp.placed) ? cp.placed.filter(i => i < S.V.length) : []; S.fin = false; S.p = null; save(); K.say(resumed && S.placed.length ? T.back : T.s3in, 3.5); },
-    enter(g) { const items = S.V.map((_, k) => ({ ...slot(k), w: 0.22, h: 0.34, yaw: 0, flat: false, cell: CELL.tube })); S.q = cards(items, 'bpo-rack', { depthWrite: false, order: 3 }); g.add(S.q); S.framed = false; S.openT = 0; S.slide = {}; },
+    enter(g) { const items = S.V.map((_, k) => ({ ...slot(k), w: 0.28, h: 0.42, yaw: 0, flat: false, cell: CELL.tube })); S.q = cards(items, 'bpo-rack', { depthWrite: false, order: 3 }); g.add(S.q); S.framed = false; S.openT = 0; S.slide = {}; },
     leave() { if (panelKind() === 'bpovial') closePanel(); S.p = null; S.q = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 2) return; const U = S.q.userData;
       if (!S.framed) { S.framed = true; K.desk(); }
       if (!S.p && !S.fin) { S.openT += dt; if (S.openT > 1.2) open(); }
       S.V.forEach((_, k) => { const it = U.items[k], p = slot(k), on = k < S.placed.length; let u = 1; if (S.slide[k] != null) { S.slide[k] += dt / 0.6; u = Math.min(1, S.slide[k]); if (u >= 1) delete S.slide[k]; }
-        Object.assign(it, { x: p.x + (1 - u) * 0.6, y: p.y + 0.17 + (1 - u) * 0.3, z: p.z }); U.pose(k, { s: on ? 1 : 0, tint: 0.7 + 0.3 * u }); });
+        Object.assign(it, { x: p.x + (1 - u) * 0.6, y: p.y + 0.21 + (1 - u) * 0.3, z: p.z }); U.pose(k, { s: on ? 1 : 0, tint: 0.7 + 0.3 * u }); });
       face(K, S.q, S.V.map((_, k) => k)); K.spell = null;
     },
     glow(on) { S.glow = on; glowNow(); },

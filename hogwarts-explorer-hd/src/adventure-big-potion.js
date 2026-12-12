@@ -109,6 +109,8 @@ function potionScene(ctx) {
   function fxTick(dt) {
     const B = K.B; if (!B.fx || !B.brew) return; const U = B.fx.userData, t = performance.now() / 1000;
     B.brew.userData.tick(dt, B.boil, t);
+    { const c = ctx.camera.position, dx = c.x - BURNER.x, dz = c.z - BURNER.z, d = Math.hypot(dx, dz) || 1, it = U.items[0];   // (the flame stands on the camera's side of the burner: it licks out under the bowl)
+      Object.assign(it, { x: BURNER.x + dx / d * 0.55, y: BURNER.y + 0.05, z: BURNER.z + dz / d * 0.55, w: 0.62, h: 0.6 }); }
     face(U, 0); U.pose(0, { s: B.flame ? 0.85 + Math.sin(t * 13) * 0.12 : 0 });
     for (let i = 1; i < 7; i++) { const it = U.items[i], ph = (t * (0.7 + B.boil * 0.9) + i * 0.37) % 1, a = i * 1.9 + B.swirl;
       Object.assign(it, { x: CA.x + Math.cos(a) * 0.28 * (i % 3 ? 1 : 0.5), y: CA.y + ph * 0.35, z: CA.z + Math.sin(a) * 0.28 * (i % 3 ? 1 : 0.5), w: 0.13, h: 0.13 }); face(U, i);

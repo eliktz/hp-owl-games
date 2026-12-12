@@ -76,7 +76,7 @@ function step8(K) {
   const S = { B: null, ph: 'num', filled: [], q: null, p: null, flow: [], bloom: 0, glow: false, wrongs: 0, framed: false, fin: false, openT: 0 };
   const save = () => K.cp({ B: S.B, ph: S.ph === 'num' ? 'num' : 'fill', filled: S.filled.slice() });
   const slot = (i) => deskAt(-0.85 + i * 0.3, -0.28);
-  const FL = { x: DESK.x + 0.62, y: DESK.top + 0.42, z: DESK.z + 0.2 };
+  const FL = { x: DESK.x + 0.62, y: DESK.top + 0.5, z: DESK.z + 0.2 };
   function num(n) {
     if (S.ph !== 'num' || S.fin || !S.p) return; ctx.poke();
     if (n !== S.B.n) { S.p.shake(n); K.sfx('boing'); S.wrongs++; ctx.wrong(T.numNo); return; }
@@ -108,9 +108,9 @@ function step8(K) {
       S.fin = false; S.bloom = 0; S.p = null; save(); K.say(resumed ? T.back : T.s8in, 3.5);
     },
     enter(g) {
-      const items = []; for (let i = 0; i < 4; i++) items.push({ ...slot(i), y: slot(i).y + 0.17, w: 0.24, h: 0.34, yaw: 0, flat: false, cell: CELL.vial0 });
-      for (let i = 0; i < 4; i++) items.push({ ...slot(i), y: slot(i).y + 0.17, w: 0.24, h: 0.34, yaw: 0, flat: false, cell: CELL.vial1 });
-      items.push({ ...FL, w: 0.5, h: 0.5, yaw: 0, flat: false, cell: CELL.wilt }, { ...FL, w: 0.56, h: 0.56, yaw: 0, flat: false, cell: CELL.bloom }, { x: CA.x, y: -50, z: CA.z, w: 0.14, h: 0.14, yaw: 0, flat: false, cell: CELL.bubble });
+      const items = []; for (let i = 0; i < 4; i++) items.push({ ...slot(i), y: slot(i).y + 0.22, w: 0.3, h: 0.44, yaw: 0, flat: false, cell: CELL.vial0 });
+      for (let i = 0; i < 4; i++) items.push({ ...slot(i), y: slot(i).y + 0.22, w: 0.3, h: 0.44, yaw: 0, flat: false, cell: CELL.vial1 });
+      items.push({ ...FL, w: 0.72, h: 0.72, yaw: 0, flat: false, cell: CELL.wilt }, { ...FL, w: 0.84, h: 0.84, yaw: 0, flat: false, cell: CELL.bloom }, { x: CA.x, y: -50, z: CA.z, w: 0.14, h: 0.14, yaw: 0, flat: false, cell: CELL.bubble });
       S.q = cards(items, 'bpo-bottles', { depthWrite: false, order: 3 }); g.add(S.q); K.setBrew(GOLD, true); S.framed = false; S.openT = 0; S.flow = [];
     },
     leave() { if (['bponum', 'bpofill'].includes(panelKind())) closePanel(); S.p = null; S.q = null; },
