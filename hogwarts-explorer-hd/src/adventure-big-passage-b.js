@@ -19,7 +19,7 @@ function step3(K) {
   const nf = () => ({ 1: 2, 2: 3, 3: 4 }[K.lv()] || 2);
   const save = () => K.cp({ seq: S.seq, k: S.k, lit: S.ph !== 'lamp' });
   const L = () => LAMPS(nf());
-  const lampW = (o) => { const l = L()[0]; return K.W(l[0] + 0.12, l[1], l[2], o); };
+  const lampW = (o) => { const l = L()[0]; return K.W(l[0] - Math.sign(l[0]) * 0.42, l[1], l[2], o); };
   const archW = (s, o) => K.W(s * ARCH.x, 1.0, zf(S.k) + 0.3, o);
   const right = () => (S.seq[S.k] === 'R' ? 1 : -1);
   const showMap = () => K.lv() !== 2 || S.shown > 0 || S.glow;
@@ -57,7 +57,7 @@ function step3(K) {
     },
     enter(g) {
       const items = [];
-      for (const l of L()) { items.push({ x: l[0] * 0.98, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? Math.PI / 2 : -Math.PI / 2, flat: false, cell: CELL.lampOff }, { x: l[0] * 0.96, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? Math.PI / 2 : -Math.PI / 2, flat: false, cell: CELL.lampOn }); }
+      for (const l of L()) { items.push({ x: l[0] - Math.sign(l[0]) * 0.42, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? 0.55 : -0.55, flat: false, cell: CELL.lampOff }, { x: l[0] - Math.sign(l[0]) * 0.42, y: l[1], z: l[2], w: 1.3, h: 1.3, yaw: l[0] < 0 ? 0.55 : -0.55, flat: false, cell: CELL.lampOn }); }
       for (let k = 0; k < nf(); k++) for (const s of [-1, 1]) { items.push({ x: s * ARCH.x, y: ARCH.h / 2, z: zf(k) - 0.21, w: ARCH.w + 0.04, h: ARCH.h + 0.04, yaw: 0, flat: false, cell: CELL.passage }, { x: s * ARCH.x, y: 0.02, z: zf(k) + 0.25, w: 0.9, h: 0.9, yaw: 0, flat: false, cell: CELL.dead }); }
       S.q = cards(items, 'bjp-tunnel', { order: 2 }); g.add(S.q); S.framed = false; S.lampT = S.ph === 'lamp' ? 0 : 9;
     },
