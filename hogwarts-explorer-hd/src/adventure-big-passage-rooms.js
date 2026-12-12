@@ -65,11 +65,11 @@ export async function buildTunnel(mode, nf) {
     lamps = LAMPS(nf); cols.push({ type: 'box', x: 0, z: TUN.z0 + 3.5, hw: 3, hd: 0.3, angle: 0 });
     for (const s of [-1, 1]) cols.push({ type: 'box', x: s * (hw + 0.2), z: zf(nf - 1) / 2, hw: 0.2, hd: 40, angle: 0 });
   } else {
-    const S2 = STREAM, H2 = 2.0;
-    vaultRun(P, 6.2, -1.0, hw, h0); SB(P, hw * 2 + 0.6, 3.6, 0.4, 0, 1.8, 6.3, ST);
+    const S2 = STREAM, H2 = 2.8;   // (a tall chamber: the stones' camera looks down from high behind Harry)
+    vaultRun(P, 6.2, -1.0, hw, 2.6); SB(P, hw * 2 + 0.6, 4.6, 0.4, 0, 2.3, 6.3, ST);
     vaultRun(P, -1.0, S2.far, S2.hw, H2);
-    for (const s of [-1, 1]) SB(P, 0.4, 4.4, S2.hw - hw, s * (hw + (S2.hw - hw) / 2), 2.2, -1.0, ST, Math.PI / 2);
-    SB(P, S2.hw * 2 + 0.6, 4.6, 0.4, 0, 2.3, S2.far - 0.2, ST);
+    for (const s of [-1, 1]) SB(P, 0.4, 5.4, S2.hw - hw, s * (hw + (S2.hw - hw) / 2), 2.7, -1.0, ST, Math.PI / 2);
+    SB(P, S2.hw * 2 + 0.6, 5.6, 0.4, 0, 2.8, S2.far - 0.2, ST);
     P.push(paint(place(U(new TorusGeometry(S2.door.r + 0.08, 0.12, 5, 20), 1, 1), S2.door.x, S2.door.y, S2.far + 0.02), 0xc8b89a));
     for (const s of [-1, 1]) SB(P, 0.3, 0.16, Math.abs(S2.w1 - S2.w0), s * (S2.hw - 0.15), 0.06, (S2.w0 + S2.w1) / 2, 0x8a7a66);
     lamps = SLAMPS;

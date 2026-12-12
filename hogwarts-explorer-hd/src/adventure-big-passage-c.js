@@ -76,9 +76,8 @@ function route(len) {
   return [1, 4, 7, 10, 13].slice(0, len);
 }
 function roundOf(lv, r) { const [rule, seq, dec] = RULES[lv][r], path = route(seq.length), nums = []; for (let i = 0; i < 15; i++) { const k = path.indexOf(i); nums.push(k >= 0 ? seq[k] : dec[rnd(0, dec.length - 1)]); } return { rule, seq, path, nums }; }
-// the stream view (approved look, 13 Dec): high behind Harry down the stones; on phones Harry rests out of sight so his
-// figure never covers a stone (the camera still travels with each hop)
-const VIEW6 = { pad: { pitch: 0.5, dist: 3.6, cy: 0.1, head: 1.2 }, phone: { pitch: 0.5, dist: 3.6, cy: 0, head: 1.2 } };
+// the stream view: high behind Harry, looking down the stones (the next stones stay above his head on screen)
+const VIEW6 = { pad: { pitch: 1.0, dist: 3.6, cy: 0, head: 1.4 }, phone: { pitch: 1.05, dist: 4.0, cy: 0, head: 1.4 } };   // (steep: the stones ahead show above Harry's head)
 function step6(K) {
   const { ctx } = K;
   const S = { R: null, r: 0, n: 0, q: null, st: null, wig: {}, hop: null, glow: false, wrongs: 0, framed: false, fin: false };
@@ -113,7 +112,6 @@ function step6(K) {
     leave() { strip(null); S.q = null; S.st = null; S.hop = null; },
     tick(dt) {
       if (!S.q || ctx.step !== 5) return; const t = performance.now() / 1000, U = S.q.userData;
-      K.hide = !S.fin ? { x: K.player.pos.x, z: K.player.pos.z } : K.hide;   // (Harry rests out of sight on the stones: his figure never covers one)
       if (!S.framed) { S.framed = true; if (S.n === 0) frame(); else K.view(null, null, 0, -9, VIEW6); chip(); K.later(900, () => K.say(T[S.R.rule], 4)); }
       for (let i = 0; i < 15; i++) { const w = S.wig[i] || 0; if (w > 0) S.wig[i] = w - dt; U.pose(i, { rz: w > 0 ? Math.sin(t * 28) * 0.35 : 0, s: S.glow && i === nx() ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.15 : 1 }); }
       if (S.hop) { S.hop.t += dt / 0.5; const u = Math.min(1, S.hop.t), h = S.hop; try { K.player.teleport(h.from.x + (h.to.x - h.from.x) * u, h.from.z + (h.to.z - h.from.z) * u); } catch { /* ok */ } if (u >= 1) (h.bank ? bank : landed)(); }
