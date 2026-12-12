@@ -23,7 +23,7 @@ export function bpoCss() {
   #bpoStrip .bpoK{position:relative;width:52px;height:52px;border-radius:10px;background:#f4f0e4}
   #bpoStrip .bpoK canvas{width:52px;height:52px;display:block} #bpoStrip .bpoK.got{background:#c8f0b0} #bpoStrip .bpoK.now{box-shadow:0 0 0 3px #ffd040}
   #bpoStrip .bpoK.got::after{content:'✔';position:absolute;right:-4px;top:-8px;font-size:20px;color:#2e8a2a;text-shadow:0 0 3px #fff}
-  @media (min-width:701px){#bpoStrip{left:calc(130px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom))} #bpoStrip .bpoK,#bpoStrip .bpoK canvas{width:64px;height:64px}}
+  @media (min-width:701px){#bpoStrip{left:calc(130px + env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom))} #bpoStrip .bpoK,#bpoStrip .bpoK canvas{width:64px;height:64px}}
   #bpPanel .bpoRow{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:3px 0;direction:rtl}
   #bpPanel .bpoLtr{direction:ltr}
   #bpPanel .bpoSign{font-size:20px;font-weight:bold;color:#2a3a20;margin:2px 0}
