@@ -124,7 +124,7 @@ function step6(K) {
     hint3: () => (S.R ? S.R.seq.slice(S.n).join(', ') + ' ✨' : null),
     next() { if (S.fin) return false; if (!S.hop && nx() >= 0) stone(nx()); return !S.fin; },
     fast() { strip(null); },
-    pts: () => { if (!S.q || !S.R || nx() < 0) return null; const r = Math.floor(nx() / 3); return [...Array(15).keys()].filter(i => { const q = Math.floor(i / 3); return q >= r && q <= r + 1; }).map(i => stW(i)); },   // (the next two rows only: the phone lens keeps Harry mid-screen)
+    pts: () => null,   // (no phone re-framing here: the steep view behind Harry already keeps the next row just above his head)
     state: () => ({ s6: { rule: S.R && S.R.rule, r: S.r, n: S.n, len: S.R && S.R.seq.length, next: nx(), nums: S.R && S.R.nums, hop: !!S.hop, built: !!S.q, framed: S.framed, wrongs: S.wrongs, fin: S.fin } }),
     dbg: Object.assign(K.dbg, { stoneW: (i) => (S.q ? stW(i, K.v1.clone()) : null), offStone: () => (S.R ? [...Array(15).keys()].filter(i => !S.R.path.includes(i)).sort((a, b) => Math.abs(Math.floor(a / 3) - Math.floor(nx() / 3)) - Math.abs(Math.floor(b / 3) - Math.floor(nx() / 3)))[0] : -1) }),
   };
