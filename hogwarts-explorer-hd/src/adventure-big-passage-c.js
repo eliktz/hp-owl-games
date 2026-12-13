@@ -67,13 +67,12 @@ function step5(K) {
 // ---------------- step 6: the stepping stones ----------------
 const RULES = { 1: [['rule1', [1, 2, 3, 4, 5], [6, 7, 8, 9, 10]]], 2: [['rule2', [2, 4, 6, 8, 10, 12], [1, 3, 5, 7, 9, 11]]],
   3: [['rule5', [5, 10, 15, 20, 25, 30], [3, 7, 12, 13, 17, 22, 23, 27, 28]], ['ruleB', [20, 18, 16, 14, 12, 10], [9, 11, 13, 15, 17, 19, 21]]] };
-function route(len) {
-  for (let t = 0; t < 500; t++) {
-    let c = rnd(0, 2), r = 0; const p = [r * 3 + c];
-    while (p.length < len) { const opts = []; for (const [dc, dr] of [[-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) { const c2 = c + dc, r2 = r + dr, i = r2 * 3 + c2; if (c2 >= 0 && c2 < 3 && r2 < 5 && !p.includes(i) && (dr || len - p.length > 4 - r)) opts.push([c2, r2]); } if (!opts.length) break; [c, r] = opts[rnd(0, opts.length - 1)]; p.push(r * 3 + c); }
-    if (p.length === len && Math.floor(p[len - 1] / 3) === 4) return p;
-  }
-  return [1, 4, 7, 10, 13].slice(0, len);
+function route(len) {   // one stone per row, always one row further up (so the next stone is never beside Harry, low on a phone); a
+  // round of six takes two stones in the first row, while Harry still stands on the bank below them
+  let c = rnd(0, 2); const p = [c];
+  if (len > 5) { c = c === 0 ? 1 : c === 2 ? 1 : (Math.random() < 0.5 ? 0 : 2); p.push(c); }
+  for (let r = 1; p.length < len; r++) { const o = [c - 1, c, c + 1].filter(q => q >= 0 && q < 3); c = o[rnd(0, o.length - 1)]; p.push(r * 3 + c); }
+  return p;
 }
 function roundOf(lv, r) { const [rule, seq, dec] = RULES[lv][r], path = route(seq.length), nums = []; for (let i = 0; i < 15; i++) { const k = path.indexOf(i); nums.push(k >= 0 ? seq[k] : dec[rnd(0, dec.length - 1)]); } return { rule, seq, path, nums }; }
 // the stream view: high behind Harry, looking down the stones (the next stones stay above his head on screen)
