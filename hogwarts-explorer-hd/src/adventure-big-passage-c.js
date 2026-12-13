@@ -45,7 +45,7 @@ function step5(K) {
     leave() { if (panelKind() === 'bjpshield') closePanel(); S.p = null; S.a = null; S.q = null; },
     tick(dt) {
       if (!S.a || ctx.step !== 4) return;
-      if (!S.framed) { S.framed = true; K.frame({ x: AR.wall, z: AR.z, nx: 1, nz: 0, w: 1.3 }, { pad: { a: 0.6, b: 0.25, D: 4.4, pitch: 0.16, head: 1.05 }, phone: { a: 1.5, D: 4.6, pitch: 0.16, head: 1.1 } }); }
+      if (!S.framed) { S.framed = true; K.frame({ x: AR.wall, z: AR.z, nx: 1, nz: 0, w: 1.3 }, { pad: { a: 0.6, b: 0.25, D: 4.4, pitch: 0.16, head: K.lv() > 1 ? 0.7 : 1.05 }, phone: { a: 1.5, D: 4.6, pitch: 0.16, head: K.lv() > 1 ? 0.8 : 1.1 } }); }
       if (!S.p && !S.fin) { S.openT += dt; if (S.openT > 1.4) open(); }
       S.a.rings.forEach((m, j) => { let d = S.pos[j] - S.ang[j]; if (d > 2) d -= 4; if (d < -2) d += 4; S.ang[j] += d * Math.min(1, dt * 7); m.rotation.z = -S.ang[j] * Math.PI / 2; });
       if (S.aside > 0) { S.aside = Math.min(1, S.aside + dt / 1.8); const u = S.aside; S.a.g.position.z = AR.z + 1.2 * (u * u * (3 - 2 * u)); S.a.g.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * 0.06; S.a.g.rotation.y = Math.sin(u * Math.PI) * 0.35; }
@@ -76,7 +76,7 @@ function route(len) {   // one stone per row, always one row further up (so the 
 }
 function roundOf(lv, r) { const [rule, seq, dec] = RULES[lv][r], path = route(seq.length), nums = []; for (let i = 0; i < 15; i++) { const k = path.indexOf(i); nums.push(k >= 0 ? seq[k] : dec[rnd(0, dec.length - 1)]); } return { rule, seq, path, nums }; }
 // the stream view: high behind Harry, looking down the stones (the next stones stay above his head on screen)
-const VIEW6 = { pad: { pitch: 1.2, dist: 3.6, cy: 0, head: 1.4 }, phone: { pitch: 1.2, dist: 3.6, cy: 0, head: 1.4 } };   // (steep: the stones ahead show above Harry's head)
+const VIEW6 = { pad: { pitch: 1.0, dist: 4.1, cy: 0, head: 1.6 }, phone: { pitch: 1.2, dist: 3.6, cy: 0, head: 1.4 } };   // (steep: the stones ahead show above Harry's head)
 function step6(K) {
   const { ctx } = K;
   const S = { R: null, r: 0, n: 0, q: null, st: null, wig: {}, hop: null, glow: false, wrongs: 0, framed: false, fin: false };
