@@ -74,17 +74,17 @@ function step1(K) {
 }
 
 // ---------------- step 2: the bookcase ----------------
-const ROWS = (lv, ph) => (lv === 1 ? (ph ? [3, 2] : [5]) : [4, 4]);
+const ROWS = (lv, ph) => (lv === 1 ? (ph ? [3, 2] : [5]) : ph ? [3, 3] : [4, 4]);   // (a phone's safe box fits three books across at a finger's distance)
 export function makeBooks(lv, ph) {
-  const rows = ROWS(lv, ph), n = rows.reduce((a, b) => a + b, 0), slots = []; rows.forEach((k, r) => { for (let i = 0; i < k; i++) slots.push({ r, i, k }); });
+  const rows = ROWS(lv, ph), per = rows[0], n = rows.reduce((a, b) => a + b, 0), slots = []; rows.forEach((k, r) => { for (let i = 0; i < k; i++) slots.push({ r, i, k }); });
   if (lv === 1) { const cs = shuffle(BOOKC.slice()).slice(0, n); const want = rnd(0, n - 1); return { rows, books: cs, want: [want], clue: [{ c: cs[want] }] }; }
   if (lv === 2) {
-    const c = BOOKC[rnd(0, 5)], r = rnd(0, 1), k = rnd(2, 3), pos = shuffle([0, 1, 2, 3]).slice(0, k).sort(), books = Array(n).fill(null);
-    pos.forEach(i => { books[r * 4 + i] = c; }); const others = BOOKC.filter(q => q !== c); for (let i = 0; i < n; i++) if (!books[i]) books[i] = others[rnd(0, others.length - 1)];
-    const m = rnd(1, k); return { rows, books, want: [r * 4 + pos[m - 1]], clue: [{ c, n: m }] };
+    const c = BOOKC[rnd(0, 5)], r = rnd(0, 1), k = rnd(2, 3), pos = shuffle([...Array(per).keys()]).slice(0, k).sort(), books = Array(n).fill(null);
+    pos.forEach(i => { books[r * per + i] = c; }); const others = BOOKC.filter(q => q !== c); for (let i = 0; i < n; i++) if (!books[i]) books[i] = others[rnd(0, others.length - 1)];
+    const m = rnd(1, k); return { rows, books, want: [r * per + pos[m - 1]], clue: [{ c, n: m }] };
   }
-  const books = Array(n).fill(0).map(() => BOOKC[rnd(0, 5)]), a = rnd(0, 7); let b = rnd(0, 7); while (b === a) b = rnd(0, 7);
-  const cl = (j) => { const r = Math.floor(j / 4), i = j % 4, fromR = Math.random() < 0.5; return { top: r === 1, n: fromR ? 4 - i : i + 1, fromR }; };
+  const books = Array(n).fill(0).map(() => BOOKC[rnd(0, 5)]), a = rnd(0, n - 1); let b = rnd(0, n - 1); while (b === a) b = rnd(0, n - 1);
+  const cl = (j) => { const r = Math.floor(j / per), i = j % per, fromR = Math.random() < 0.5; return { top: r === 1, n: fromR ? per - i : i + 1, fromR }; };
   return { rows, books, want: [a, b], clue: [cl(a), cl(b)] };
 }
 export const clueText = (c) => (c.top != null ? T.book3(c.top, c.n, c.fromR) : c.n ? T.book2(c.c, c.n) : T.book1(c.c));
@@ -100,7 +100,7 @@ function step2(K) {
     strip({ key: 'book' + S.got + JSON.stringify(c), draw: (x, s) => {
       if (c.top == null && !c.n) { x.fillStyle = CSS[c.c]; x.fillRect(s * 0.38, s * 0.16, s * 0.24, s * 0.62); x.strokeStyle = '#2a1a0a'; x.lineWidth = 4; x.strokeRect(s * 0.38, s * 0.16, s * 0.24, s * 0.62); txt(x, '?', s * 0.5, s * 0.88, s * 0.14); return; }
       if (c.n && c.top == null) { const k = S.B.books.filter(q => q === c.c).length; for (let i = 0; i < k; i++) { const bx = s * (0.5 + (i - (k - 1) / 2) * 0.22) - s * 0.08; x.fillStyle = CSS[c.c]; x.fillRect(bx, s * 0.22, s * 0.16, s * 0.48); if (i === c.n - 1) { x.strokeStyle = '#e8a020'; x.lineWidth = 6; x.strokeRect(bx - 4, s * 0.22 - 4, s * 0.16 + 8, s * 0.48 + 8); } } txt(x, '→', s * 0.5, s * 0.86, s * 0.16); return; }
-      for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const hit = (r === 1) === c.top && (c.fromR ? 4 - i : i + 1) === c.n, bx = s * (0.14 + i * 0.19), by = s * (r ? 0.12 : 0.52); x.fillStyle = hit ? '#e8a020' : '#a89070'; x.fillRect(bx, by, s * 0.14, s * 0.34); }
+      for (let r = 0, per = S.B.rows[0]; r < 2; r++) for (let i = 0; i < per; i++) { const hit = (r === 1) === c.top && (c.fromR ? per - i : i + 1) === c.n, bx = s * (0.14 + (i + (4 - per) / 2) * 0.19), by = s * (r ? 0.12 : 0.52); x.fillStyle = hit ? '#e8a020' : '#a89070'; x.fillRect(bx, by, s * 0.14, s * 0.34); }
       txt(x, c.fromR ? '←' : '→', s * 0.5, s * 0.93, s * 0.1); } });
   }
   function pick(i) {
