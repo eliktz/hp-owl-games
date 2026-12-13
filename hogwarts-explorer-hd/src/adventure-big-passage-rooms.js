@@ -87,7 +87,7 @@ export function buildWater() {
   w.rotation.x = -Math.PI / 2; w.position.set(0, 0.03, (S2.w0 + S2.w1) / 2); w.userData.tex = t; return w;
 }
 // the stepping stones (one merged mesh, fixed places: row-major i = r * 3 + c) and the round door + hook (the door swings)
-export const stoneAt = (i) => ({ x: STREAM.cols[i % 3] + ((i * 37) % 5 - 2) * 0.04, y: 0.15, z: STREAM.rows[Math.floor(i / 3)] });
+export const stoneAt = (i) => ({ x: STREAM.cols[i % 3] + ((i * 37) % 5 - 2) * 0.04 * (STREAM.jit ?? 1), y: 0.15, z: STREAM.rows[Math.floor(i / 3)] });
 export function buildStones(k = 1) { const P = []; for (let i = 0; i < 15; i++) { const s = stoneAt(i); C(P, 0.44 * k, 0.5 * k, 0.2, s.x, 0.05, s.z, [0x8a8478, 0x7a7468, 0x948e80][i % 3], 12); } return quiet(new Mesh(mergeGeometries(P.map(keep), false), vmat(0x14120e)), 'bjp-stones'); }
 export function buildDoor() {
   const D = STREAM.door, piv = new Group(); piv.name = 'bjp-door'; piv.position.set(D.x - D.r, D.y, STREAM.far + 0.06);

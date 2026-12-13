@@ -105,7 +105,7 @@ function step6(K) {
     room: 'bjtun',
     begin(resumed, cp) { const lv = K.lv(); S.r = cp ? Math.min(cp.r | 0, RULES[lv].length - 1) : 0; S.R = cp && cp.R && Array.isArray(cp.R.path) ? cp.R : roundOf(lv, S.r); S.n = cp ? Math.min(cp.n | 0, S.R.seq.length) : 0; S.fin = false; S.hop = null; save(); K.say(resumed ? T.back : T.s6in, 3.5); },
     enter(g) {
-      const tall = innerHeight >= 760; STREAM.cols = K.phone() ? (tall ? [-0.52, 0, 0.52] : [-0.6, 0, 0.6]) : [-1.25, 0, 1.25];   // (a phone's safe box is narrow: the stones sit closer together there)
+      const tall = innerHeight >= 760; STREAM.jit = K.phone() ? 0 : 1; STREAM.cols = K.phone() ? (tall ? [-0.52, 0, 0.52] : [-0.6, 0, 0.6]) : [-1.25, 0, 1.25];   // (a phone's safe box is narrow: the stones sit closer together there)
       VIEW6.phone.pitch = innerHeight < 760 ? 1.05 : 1.15;   // (the two rows ahead land in the free bands below and above the together button)
       document.body.classList.add('bjpStones');   // (phones: the spell button rests here, the next stone lands where it sits; no spell is needed on the stones)
       S.st = buildStones(K.phone() ? (tall ? 0.55 : 0.6) : 1); g.add(S.st); S.q = makeNums(); g.add(S.q); S.framed = false;
