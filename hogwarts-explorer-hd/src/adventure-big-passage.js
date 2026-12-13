@@ -191,7 +191,7 @@ function passageScene(ctx) {
     hintText(step, n) { const m = M(step); return m && n === 3 && m.hint3 ? m.hint3() : null; },
     lineText(step) { const m = M(step); if (!m) return null; if (!K.inRoom(m.room)) return GO(m.room); return m.line ? m.line() : null; },
     end(finished) {
-      K.active = false; const b = document.body.classList; b.remove('bjpHigh');
+      K.active = false; const b = document.body.classList; b.remove('bjpHigh', 'bjpStones');
       if (b.contains('bjpRoom')) b.remove('bjpRoom', 'boStreet', 'bsHatOff');
       leave(); closePanel(); strip(null); K.dropTargets(); K.fade(false);
       for (const m of mods) { try { if (m.end) m.end(finished); } catch { /* ok */ } }

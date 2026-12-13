@@ -17,6 +17,7 @@ export function bjpCss() {
   s.textContent = `
   @media (max-width:700px){html body.bjpHigh:not(:has(#advTogether.on)) #advHint{top:calc(128px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));transform:none;animation:none;max-width:calc(100vw - 120px);font-size:16px;padding-top:6px;padding-bottom:6px}}
   body.bjpRoom #funPrompt,body.bjpRoom #spPrompt,body.bjpRoom #enterBtn,body.bjpRoom #exitBtn,body.bjpRoom #mapBtn{display:none !important}
+  @media (max-width:700px){body.bjpStones #fcBtn,body.bjpStones #fcWheel{display:none !important}}
   #bjpMap{position:fixed;left:calc(96px + env(safe-area-inset-left));bottom:calc(224px + env(safe-area-inset-bottom));z-index:12;width:88px;height:88px;display:none;pointer-events:none;
     border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.55);transform-origin:50% 0;transition:transform .5s ease-in}
   #bjpMap canvas{width:100%;height:100%;display:block;border-radius:10px} #bjpMap.on{display:block} #bjpMap.fold{transform:scaleY(.04)}
