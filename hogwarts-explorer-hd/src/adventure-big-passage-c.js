@@ -106,6 +106,7 @@ function step6(K) {
     begin(resumed, cp) { const lv = K.lv(); S.r = cp ? Math.min(cp.r | 0, RULES[lv].length - 1) : 0; S.R = cp && cp.R && Array.isArray(cp.R.path) ? cp.R : roundOf(lv, S.r); S.n = cp ? Math.min(cp.n | 0, S.R.seq.length) : 0; S.fin = false; S.hop = null; save(); K.say(resumed ? T.back : T.s6in, 3.5); },
     enter(g) {
       STREAM.cols = K.phone() ? [-0.6, 0, 0.6] : [-1.25, 0, 1.25];   // (a phone's safe box is narrow: the stones sit closer together there)
+      VIEW6.phone.pitch = innerHeight < 760 ? 1.05 : 1.15;   // (the two rows ahead land in the free bands below and above the together button)
       document.body.classList.add('bjpStones');   // (phones: the spell button rests here, the next stone lands where it sits; no spell is needed on the stones)
       S.st = buildStones(K.phone() ? 0.6 : 1); g.add(S.st); S.q = makeNums(); g.add(S.q); S.framed = false;
       if (S.n > 0) { const s = stoneAt(S.R.path[S.n - 1]); try { K.player.teleport(s.x, s.z); } catch { /* ok */ } }
@@ -115,7 +116,8 @@ function step6(K) {
       if (!S.q || ctx.step !== 5) return; const t = performance.now() / 1000, U = S.q.userData;
       if (!S.framed) { S.framed = true; if (S.n === 0) frame(); else K.view(null, null, 0, -9, VIEW6); chip(); K.later(900, () => K.say(T[S.R.rule], 4)); }
       for (let i = 0; i < 15; i++) { const w = S.wig[i] || 0; if (w > 0) S.wig[i] = w - dt; U.pose(i, { rz: w > 0 ? Math.sin(t * 28) * 0.35 : 0, s: S.glow && i === nx() ? 1 + Math.abs(Math.sin(t * 3.3)) * 0.15 : 1 }); }
-      if (S.hop) { S.hop.t += dt / 0.5; const u = Math.min(1, S.hop.t), h = S.hop; try { K.player.teleport(h.from.x + (h.to.x - h.from.x) * u, h.from.z + (h.to.z - h.from.z) * u); } catch { /* ok */ } if (u >= 1) (h.bank ? bank : landed)(); }
+      // (a hop moves Harry's place directly: a teleport would recentre the lens behind him and lose the stream view)
+      if (S.hop) { S.hop.t += dt / 0.5; const u = Math.min(1, S.hop.t), h = S.hop; const P = K.player.pos; P.x = h.from.x + (h.to.x - h.from.x) * u; P.z = h.from.z + (h.to.z - h.from.z) * u; if (u >= 1) (h.bank ? bank : landed)(); }
       K.spell = null;
     },
     tap(x, y) { if (S.fin || S.hop) return false; const i = K.pick([...Array(15).keys()].map(i => stW(i, K.v2.clone())), x, y, K.R() * 0.95); if (i < 0) return false; stone(i); return true; },
