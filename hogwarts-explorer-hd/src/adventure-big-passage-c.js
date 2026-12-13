@@ -106,6 +106,7 @@ function step6(K) {
     room: 'bjtun',
     begin(resumed, cp) { const lv = K.lv(); S.r = cp ? Math.min(cp.r | 0, RULES[lv].length - 1) : 0; S.R = cp && cp.R && Array.isArray(cp.R.path) ? cp.R : roundOf(lv, S.r); S.n = cp ? Math.min(cp.n | 0, S.R.seq.length) : 0; S.fin = false; S.hop = null; save(); K.say(resumed ? T.back : T.s6in, 3.5); },
     enter(g) {
+      STREAM.cols = K.phone() ? [-0.72, 0, 0.72] : [-1.25, 0, 1.25];   // (a phone's safe box is narrow: the stones sit closer together there)
       S.st = buildStones(); g.add(S.st); S.q = makeNums(); g.add(S.q); S.framed = false;
       if (S.n > 0) { const s = stoneAt(S.R.path[S.n - 1]); try { K.player.teleport(s.x, s.z); } catch { /* ok */ } }
     },
