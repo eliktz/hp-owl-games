@@ -77,7 +77,7 @@ function route(len) {
 }
 function roundOf(lv, r) { const [rule, seq, dec] = RULES[lv][r], path = route(seq.length), nums = []; for (let i = 0; i < 15; i++) { const k = path.indexOf(i); nums.push(k >= 0 ? seq[k] : dec[rnd(0, dec.length - 1)]); } return { rule, seq, path, nums }; }
 // the stream view: high behind Harry, looking down the stones (the next stones stay above his head on screen)
-const VIEW6 = { pad: { pitch: 1.0, dist: 3.6, cy: 0, head: 1.4 }, phone: { pitch: 1.05, dist: 4.0, cy: 0, head: 1.4 } };   // (steep: the stones ahead show above Harry's head)
+const VIEW6 = { pad: { pitch: 1.2, dist: 3.6, cy: 0, head: 1.4 }, phone: { pitch: 1.2, dist: 3.6, cy: 0, head: 1.4 } };   // (steep: the stones ahead show above Harry's head)
 function step6(K) {
   const { ctx } = K;
   const S = { R: null, r: 0, n: 0, q: null, st: null, wig: {}, hop: null, glow: false, wrongs: 0, framed: false, fin: false };

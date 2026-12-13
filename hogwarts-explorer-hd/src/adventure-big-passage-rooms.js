@@ -66,7 +66,7 @@ export async function buildTunnel(mode, nf) {
     for (const s of [-1, 1]) cols.push({ type: 'box', x: s * (hw + 0.2), z: zf(nf - 1) / 2, hw: 0.2, hd: 40, angle: 0 });
   } else {
     const S2 = STREAM, H2 = 2.8;   // (a tall chamber: the stones' camera looks down from high behind Harry)
-    vaultRun(P, 6.2, -1.0, hw, 2.6); SB(P, hw * 2 + 0.6, 4.6, 0.4, 0, 2.3, 6.3, ST);
+    vaultRun(P, 6.2, -1.0, hw, 3.1); SB(P, hw * 2 + 0.6, 5.0, 0.4, 0, 2.5, 6.3, ST);
     vaultRun(P, -1.0, S2.far, S2.hw, H2);
     for (const s of [-1, 1]) SB(P, 0.4, 5.4, S2.hw - hw, s * (hw + (S2.hw - hw) / 2), 2.7, -1.0, ST, Math.PI / 2);
     SB(P, S2.hw * 2 + 0.6, 5.6, 0.4, 0, 2.8, S2.far - 0.2, ST);
