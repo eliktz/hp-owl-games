@@ -99,14 +99,14 @@ function step6(K) {
     S.fin = true; strip(null); K.sfx('chime'); K.say(T.s6done, 3); K.later(2200, () => K.done(5));
   }
   function renumber() { if (!S.q) return; const g = S.q.parent; g.remove(S.q); try { S.q.geometry.dispose(); S.q.material.dispose(); } catch { /* ok */ } S.q = makeNums(); g.add(S.q); }
-  function makeNums() { const items = S.R.nums.map((v, i) => { const s = stoneAt(i); return { x: s.x, y: s.y + 0.012, z: s.z, w: 0.62, h: 0.62, yaw: 0, flat: true, cell: v - 1 }; }); const q = quadSet(items, numAtlas(), 8, 4, 'bjp-nums', { order: 2 }); q.material.forceSinglePass = true; return q; }
+  function makeNums() { const items = S.R.nums.map((v, i) => { const s = stoneAt(i); const w = K.phone() ? 0.42 : 0.62; return { x: s.x, y: s.y + 0.012, z: s.z, w, h: w, yaw: 0, flat: true, cell: v - 1 }; }); const q = quadSet(items, numAtlas(), 8, 4, 'bjp-nums', { order: 2 }); q.material.forceSinglePass = true; return q; }
   function frame() { K.view(0, -1.15, 0, -5.0, VIEW6); }
   return {
     room: 'bjtun',
     begin(resumed, cp) { const lv = K.lv(); S.r = cp ? Math.min(cp.r | 0, RULES[lv].length - 1) : 0; S.R = cp && cp.R && Array.isArray(cp.R.path) ? cp.R : roundOf(lv, S.r); S.n = cp ? Math.min(cp.n | 0, S.R.seq.length) : 0; S.fin = false; S.hop = null; save(); K.say(resumed ? T.back : T.s6in, 3.5); },
     enter(g) {
-      STREAM.cols = K.phone() ? [-0.72, 0, 0.72] : [-1.25, 0, 1.25];   // (a phone's safe box is narrow: the stones sit closer together there)
-      S.st = buildStones(); g.add(S.st); S.q = makeNums(); g.add(S.q); S.framed = false;
+      STREAM.cols = K.phone() ? [-0.6, 0, 0.6] : [-1.25, 0, 1.25];   // (a phone's safe box is narrow: the stones sit closer together there)
+      S.st = buildStones(K.phone() ? 0.6 : 1); g.add(S.st); S.q = makeNums(); g.add(S.q); S.framed = false;
       if (S.n > 0) { const s = stoneAt(S.R.path[S.n - 1]); try { K.player.teleport(s.x, s.z); } catch { /* ok */ } }
     },
     leave() { strip(null); S.q = null; S.st = null; S.hop = null; },

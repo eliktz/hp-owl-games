@@ -88,7 +88,7 @@ export function buildWater() {
 }
 // the stepping stones (one merged mesh, fixed places: row-major i = r * 3 + c) and the round door + hook (the door swings)
 export const stoneAt = (i) => ({ x: STREAM.cols[i % 3] + ((i * 37) % 5 - 2) * 0.04, y: 0.15, z: STREAM.rows[Math.floor(i / 3)] });
-export function buildStones() { const P = []; for (let i = 0; i < 15; i++) { const s = stoneAt(i); C(P, 0.44, 0.5, 0.2, s.x, 0.05, s.z, [0x8a8478, 0x7a7468, 0x948e80][i % 3], 12); } return quiet(new Mesh(mergeGeometries(P.map(keep), false), vmat(0x14120e)), 'bjp-stones'); }
+export function buildStones(k = 1) { const P = []; for (let i = 0; i < 15; i++) { const s = stoneAt(i); C(P, 0.44 * k, 0.5 * k, 0.2, s.x, 0.05, s.z, [0x8a8478, 0x7a7468, 0x948e80][i % 3], 12); } return quiet(new Mesh(mergeGeometries(P.map(keep), false), vmat(0x14120e)), 'bjp-stones'); }
 export function buildDoor() {
   const D = STREAM.door, piv = new Group(); piv.name = 'bjp-door'; piv.position.set(D.x - D.r, D.y, STREAM.far + 0.06);
   const P = []; for (let k = -3; k <= 3; k++) { const w = Math.sqrt(Math.max(0.05, 1 - (k / 3.6) ** 2)) * D.r * 2; B(P, 0.27, w, 0.1, D.r + k * 0.28, 0, 0, [0x6a4224, 0x5a361c, 0x74482a][(k + 3) % 3]); }
