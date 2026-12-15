@@ -15,6 +15,7 @@ export function bkhCss() {
   #bkhCard{position:fixed;left:calc(96px + env(safe-area-inset-left));bottom:calc(224px + env(safe-area-inset-bottom));z-index:12;width:96px;height:96px;display:none;pointer-events:none;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
   #bkhCard canvas{width:100%;height:100%;display:block;border-radius:12px} #bkhCard.on{display:block}
   body.modalOn #bkhCard,body.inSpell #bkhCard,body:has(#fcWheel.on) #bkhCard,body.bpOn #bkhCard{display:none}
+  @media (max-width:700px){#bkhCard{left:auto;bottom:auto;right:calc(8px + env(safe-area-inset-right));top:calc(130px + env(safe-area-inset-top))}}
   @media (min-width:701px){#bkhCard{left:calc(130px + env(safe-area-inset-left));bottom:calc(100px + env(safe-area-inset-bottom));width:150px;height:150px}}`;
   document.head.appendChild(s);
 }
