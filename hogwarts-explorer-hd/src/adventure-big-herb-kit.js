@@ -46,7 +46,7 @@ export function mkBoard(K, g, items, name, texts) {
     setTap(id, on) { const e = E(id); if (e) e.tap = !!on; },
     at(id, out = new Vector3()) { const e = E(id); return e ? K.W(e.q.x, e.q.y, ZB + (e.q.dz || 0), out) : null; },
     ids: () => [...map.entries()].filter(([, e]) => e.tap && e.s > 0.05).map(([id]) => id),
-    pts: () => bd.ids().map(id => bd.at(id)),
+    pts: () => [...map.entries()].filter(([, e]) => (e.tap || e.q.fit) && e.s > 0.05).map(([id]) => bd.at(id)),
     pick(x, y) { const ids = bd.ids(), i = K.pick(ids.map(id => bd.at(id)), x, y, K.R() * 1.15); return i < 0 ? null : ids[i]; },
     tick(dt, hint) {
       const t = performance.now() / 1000;
