@@ -57,7 +57,8 @@ function herbScene(ctx) {
     // steps out of sight (he would cover them in the narrow safe box)
     stage(w = 2.6, o = {}) {
       try {
-        const ph = K.phone(), C = player.cam, off = ph ? 0 : w / 2 + 0.45, hx = off, hz = ZB + 1.0, D = o.D ?? (ph ? 5.4 : 4.6), cx = off * 0.3, cz = ZB + D;
+        const ph = K.phone(), C = player.cam, off = ph ? 0 : w / 2 + 0.3, hx = off, hz = ZB + 1.0, D = o.D ?? (ph ? 5.4 : 4.5), cx = off * 0.78, cz = ZB + D;
+        const R = ROOMLV.room; if (R) { R.sprout.position.set(ph ? -0.62 : off + 0.95, ph ? 0.4 : 0.9, ph ? ZB + 0.75 : ZB - 0.2); R.stool.visible = ph; }
         player.pos.x = hx; player.pos.z = hz; K.hide = ph ? { x: hx, z: hz } : null; const yaw = Math.atan2(0 - hx, ZB - hz); player.yaw = yaw; if (player.model) player.model.rotation.y = yaw;
         const pitch = o.pitch ?? 0.1; if (C) { C.headY = o.head ?? (ph ? 1.75 : 1.7); C.yaw = Math.atan2(cx - hx, cz - hz); C.pitch = pitch; C.dist = Math.hypot(cx - hx, cz - hz) / Math.cos(pitch); C.userControlled = false; C.idle = 0; }
         if (K.fit) K.fit.start();
@@ -103,7 +104,7 @@ function herbScene(ctx) {
   // the companion grows with the steps done and sways; in the finale it is in full flower (the step's cards)
   function sproutTick() {
     const R = ROOMLV.room; if (!R || !K.inRoom('bkgreen')) return; const t = performance.now() / 1000, s = 0.8 + Math.min(7, ctx.step) * 0.07 + K.bloom * 0.12;
-    R.sprout.scale.setScalar(s); R.sprout.rotation.z = Math.sin(t * 1.7) * 0.07; R.sprout.rotation.y = 0.25 + Math.sin(t * 0.9) * 0.2;
+    R.sprout.scale.setScalar(K.phone() ? s * 0.8 : s); R.stool.scale.setScalar(1 / R.sprout.scale.x); R.sprout.rotation.z = Math.sin(t * 1.7) * 0.07; R.sprout.rotation.y = 0.25 + Math.sin(t * 0.9) * 0.2;
   }
   function leave() {
     const c = K.cur, m = M(c.step);

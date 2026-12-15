@@ -77,7 +77,9 @@ export function buildSprout() {
 BUILDERS.bkgreen = async () => {
   const g = new Group(), G = GH; g.name = 'bkh-room';
   g.add(shell(), glass(), sky(), decor()); const sp = buildSprout(); g.add(sp);
-  g.position.y = FLOOR_Y; LIVE.room = { g, sprout: sp };
+  const Q = []; C(Q, 0.24, 0.24, 0.05, 0, -0.025, 0, WOOD, 12); for (let k = 0; k < 3; k++) C(Q, 0.025, 0.03, 0.36, Math.cos(k * 2.1) * 0.17, -0.22, Math.sin(k * 2.1) * 0.17, WOOD2, 6);
+  const stool = vmesh(Q, 'bkh-stool', vmat(0x1a1408)); stool.visible = false; sp.add(stool);   // (phones: the companion sits on a stool before the bench, in the lens)
+  g.position.y = FLOOR_Y; LIVE.room = { g, sprout: sp, stool };
   const cols = [{ type: 'box', x: 0, z: G.bench.z, hw: G.bench.hw + 0.1, hd: G.bench.d / 2 + 0.05, angle: 0 }, { type: 'box', x: 0, z: G.zN - 0.2, hw: 6, hd: 0.3, angle: 0 }, { type: 'box', x: 0, z: G.zS + 0.2, hw: 6, hd: 0.3, angle: 0 }];
   for (const s of [-1, 1]) cols.push({ type: 'box', x: s * (G.hw + 0.2), z: 1.5, hw: 0.3, hd: 6, angle: 0 }, { type: 'box', x: s * (G.hw - 0.5), z: 2.4, hw: 0.4, hd: 2.3, angle: 0 });
   return { group: g, colliders: cols, portals: [], spawn: { x: G.spawn.x, z: G.spawn.z, y: FLOOR_Y, yaw: Math.PI }, update() {} };

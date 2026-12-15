@@ -11,6 +11,8 @@ export const ZB = -2.2, Y0 = 0.9;   // the board's plane (room-local z) and the 
 export const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 export const pickN = (a, n) => shuffle(a.slice()).slice(0, n);
+// a pose rewrites the card's vertex colours: its tint goes back on afterwards
+const ps = (e, o) => { e.m.userData.pose(e.i, o); if (e.rgb) e.m.userData.tintRGB(e.i, ...e.rgb); };
 const rgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 
 // n places in centred rows of at most `per`, the first row on top: [{x, y}]
@@ -27,7 +29,8 @@ export function mkBoard(K, g, items, name, texts) {
     if (!list.length) return null;
     const m = quadSet(list.map(q => ({ x: q.x, y: q.y, z: ZB + (q.dz || 0), w: q.w, h: q.h, yaw: 0, flat: false, cell: q.txt != null ? q.txt : q.cell })), tex, cols, rows, name + tag, { depthWrite: false, order: 3 });
     m.material.forceSinglePass = true; g.add(m); meshes.push(m);
-    list.forEach((q, i) => { map.set(q.id, { m, i, q, s: q.s ?? 1, wig: 0, pop: 0, tap: !!q.tap }); if (q.tint != null) m.userData.tintRGB(i, ...rgb(q.tint)); m.userData.pose(i, { s: q.s ?? 1 }); });
+    m.material.color.setHex(0xd6d6d6);   // (white card faces stay under the bloom threshold)
+    list.forEach((q, i) => { const e = { m, i, q, s: q.s ?? 1, wig: 0, pop: 0, tap: !!q.tap, rgb: q.tint != null ? rgb(q.tint) : null }; map.set(q.id, e); ps(e, { s: e.s }); });
     return m;
   };
   const tt = B.length ? textAtlas(texts || []) : null;
@@ -35,12 +38,12 @@ export function mkBoard(K, g, items, name, texts) {
   const E = (id) => map.get(id);
   const bd = {
     has: (id) => map.has(id),
-    scale(id, s) { const e = E(id); if (e) { e.s = s; e.m.userData.pose(e.i, { s }); } },
+    scale(id, s) { const e = E(id); if (e) { e.s = s; ps(e, { s }); } },
     show(id, on, s = 1) { bd.scale(id, on ? s : 0); },
-    tint(id, hex) { const e = E(id); if (e) e.m.userData.tintRGB(e.i, ...rgb(hex)); },
+    tint(id, hex) { const e = E(id); if (e) { e.rgb = rgb(hex); e.m.userData.tintRGB(e.i, ...e.rgb); } },
     cell(id, c) { const e = E(id); if (!e) return; const uv = e.m.geometry.attributes.uv, a = c % 8, r = Math.floor(c / 8), u0 = a / 8, u1 = (a + 1) / 8, v1 = 1 - r / 8, v0 = 1 - (r + 1) / 8; uv.array.set([u0, v0, u1, v0, u1, v1, u0, v1], e.i * 8); uv.needsUpdate = true; },
-    move(id, x, y) { const e = E(id); if (!e) return; const it = e.m.userData.items[e.i]; if (x != null) { it.x = x; e.q.x = x; } if (y != null) { it.y = y; e.q.y = y; } e.m.userData.pose(e.i, {}); },
-    turn(id, rz) { const e = E(id); if (e) { e.base = rz; e.m.userData.pose(e.i, { rz }); } },
+    move(id, x, y) { const e = E(id); if (!e) return; const it = e.m.userData.items[e.i]; if (x != null) { it.x = x; e.q.x = x; } if (y != null) { it.y = y; e.q.y = y; } ps(e, {}); },
+    turn(id, rz) { const e = E(id); if (e) { e.base = rz; ps(e, { rz }); } },
     wig(id) { const e = E(id); if (e) e.wig = 0.6; },
     pop(id) { const e = E(id); if (e) e.pop = 0.45; },
     setTap(id, on) { const e = E(id); if (e) e.tap = !!on; },
@@ -54,7 +57,7 @@ export function mkBoard(K, g, items, name, texts) {
         const h = hint && hint.includes(id), live = e.wig > 0 || e.pop > 0 || h || e.hot;
         if (!live) continue;
         e.wig = Math.max(0, e.wig - dt); e.pop = Math.max(0, e.pop - dt); e.hot = h;
-        e.m.userData.pose(e.i, { rz: (e.base || 0) + (e.wig > 0 ? Math.sin(t * 32) * 0.22 * (e.wig / 0.6) : 0), s: e.s * (1 + (e.pop > 0 ? Math.sin(e.pop / 0.45 * Math.PI) * 0.3 : 0) + (h ? Math.abs(Math.sin(t * 3.2)) * 0.16 : 0)) });
+        ps(e, { rz: (e.base || 0) + (e.wig > 0 ? Math.sin(t * 32) * 0.22 * (e.wig / 0.6) : 0), s: e.s * (1 + (e.pop > 0 ? Math.sin(e.pop / 0.45 * Math.PI) * 0.3 : 0) + (h ? Math.abs(Math.sin(t * 3.2)) * 0.16 : 0)) });
       }
     },
     dispose() { if (tt) tt.dispose(); },
@@ -93,7 +96,7 @@ export function mkStep(K, i, sp) {
     next() { if (S.fin || !S.b) return false; const h = hint(); if (!h.length) return false; sp.tap(S, h[0]); S.chip(); return !S.fin; },
     fast() { S.fin = true; },
     pts: () => (S.b ? S.b.pts() : null),
-    state: () => ({ ['s' + (i + 1)]: { ...(S.d && sp.state ? sp.state(S) : {}), built: !!S.b, framed: S.framed, fin: S.fin, wrongs: S.wrongs, ids: S.b ? S.b.ids() : [], right: S.b ? hint() : [] } }),
+    state: () => ({ ['s' + (i + 1)]: { ...(S.d && sp.state ? sp.state(S) : {}), built: !!S.b, framed: S.framed, fin: S.fin, wrongs: S.wrongs, ids: S.b ? S.b.ids() : [], right: S.b ? hint() : [], wrong: S.b && sp.wrongId && !S.fin ? (sp.wrongId(S) ?? null) : null } }),
     S, sp,
   };
   return api;
