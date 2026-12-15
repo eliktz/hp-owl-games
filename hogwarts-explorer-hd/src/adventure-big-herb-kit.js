@@ -40,7 +40,7 @@ export function mkBoard(K, g, items, name, texts) {
     tint(id, hex) { const e = E(id); if (e) e.m.userData.tintRGB(e.i, ...rgb(hex)); },
     cell(id, c) { const e = E(id); if (!e) return; const uv = e.m.geometry.attributes.uv, a = c % 8, r = Math.floor(c / 8), u0 = a / 8, u1 = (a + 1) / 8, v1 = 1 - r / 8, v0 = 1 - (r + 1) / 8; uv.array.set([u0, v0, u1, v0, u1, v1, u0, v1], e.i * 8); uv.needsUpdate = true; },
     move(id, x, y) { const e = E(id); if (!e) return; const it = e.m.userData.items[e.i]; if (x != null) { it.x = x; e.q.x = x; } if (y != null) { it.y = y; e.q.y = y; } e.m.userData.pose(e.i, {}); },
-    turn(id, rz) { const e = E(id); if (e) e.m.userData.pose(e.i, { rz }); },
+    turn(id, rz) { const e = E(id); if (e) { e.base = rz; e.m.userData.pose(e.i, { rz }); } },
     wig(id) { const e = E(id); if (e) e.wig = 0.6; },
     pop(id) { const e = E(id); if (e) e.pop = 0.45; },
     setTap(id, on) { const e = E(id); if (e) e.tap = !!on; },
