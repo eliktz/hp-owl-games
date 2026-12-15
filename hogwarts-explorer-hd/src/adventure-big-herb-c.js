@@ -13,8 +13,12 @@ function shutters(K) {
   return mkStep(K, 4, {
     intro: T.s5in, how: () => T.sunHow, w: 2.8,
     make(lv) {
-      const N = lv === 1 ? 3 : lv === 2 ? 4 : (K.phone() ? 4 : 5), slant = lv === 1 ? [0, 0] : lv === 2 ? [1, 1] : [1, -1, 1], rounds = [], used = [];
-      for (const s of slant) { const ok = []; for (let t = 0; t < N; t++) if (t - s >= 0 && t - s < N && !used.includes(t)) ok.push(t); const t = ok[rnd(0, ok.length - 1)]; used.push(t); rounds.push({ t, s }); }
+      const N = lv === 1 || K.phone() ? 3 : lv === 2 ? 4 : 5, slant = lv === 1 ? [0, 0] : lv === 2 ? [1, 1] : [1, -1, 1]; let rounds = [];   // (phones: three cords, a finger apart)
+      for (let tr = 0; tr < 40; tr++) {
+        rounds = []; const used = [];
+        for (const s of slant) { const ok = []; for (let t = 0; t < N; t++) if (t - s >= 0 && t - s < N && !used.includes(t)) ok.push(t); if (!ok.length) break; const t = ok[rnd(0, ok.length - 1)]; used.push(t); rounds.push({ t, s }); }
+        if (rounds.length === slant.length) break;
+      }
       return { N, rounds, at: 0 };
     },
     valid: (cp) => cp.N >= 3 && Array.isArray(cp.rounds) && cp.at >= 0 && cp.at < cp.rounds.length,
