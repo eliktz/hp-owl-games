@@ -19,12 +19,12 @@ function heights(K) {
     },
     valid: (cp) => Array.isArray(cp.hs) && Array.isArray(cp.cols) && Array.isArray(cp.order) && (cp.ph === 'q' || cp.order.length < cp.hs.length),
     build(S, g) {
-      const ph = K.phone(), d = S.d, n = d.hs.length, dx = ph && !d.q ? 0.5 : 0.58, U = K.lv() === 2 ? 0.16 : 0.2, X = (i) => (i - (n - 1) / 2) * dx + (d.q ? 0.2 : 0), items = [], top = Math.max(...d.hs);
+      const ph = K.phone(), d = S.d, n = d.hs.length, dx = ph === !!d.q ? 0.58 : 0.5, U = K.lv() === 2 ? 0.16 : 0.2, X = (i) => (i - (n - 1) / 2) * dx + (d.q ? 0.2 : 0), items = [], top = Math.max(...d.hs);
       d.hs.forEach((h, i) => {
         items.push({ id: 'st' + i, x: X(i), y: Y0 + 0.5 + h * U / 2, w: 0.3, h: h * U, cell: CELL.stem, dz: -0.02 }, { id: 'cr' + i, x: X(i), y: Y0 + 0.5 + h * U, w: 0.36, h: 0.36, cell: CELL.crown, tint: HEX[d.cols[i]], dz: 0.01, fit: h === top });
         items.push({ id: 'p' + i, x: X(i), y: Y0 + 0.27, w: 0.42, h: 0.47, cell: CELL.tpot, tap: true }, { id: 'ok' + i, x: X(i) + 0.13, y: Y0 + 0.16, w: 0.2, h: 0.2, cell: CELL.tick, s: 0, dz: 0.03 });
       });
-      if (d.q) for (let u = 1; u <= 8; u++) items.push({ id: 'r' + u, x: X(0) - 0.46, y: Y0 + 0.5 + u * U, w: 0.18, h: 0.18, cell: CELL.num + u - 1, fit: u === 8 });
+      if (d.q) for (let u = 1; u <= 8; u++) items.push({ id: 'r' + u, x: X(0) - 0.36, y: Y0 + 0.5 + u * U, w: 0.18, h: 0.18, cell: CELL.num + u - 1, fit: u === 8 });
       const b = mkBoard(K, g, items, 'bkh-tall'); S.b = b;
       if (d.ph === 'order') d.order.forEach(i => { b.show('ok' + i, true); b.setTap('p' + i, false); });
       return b;
