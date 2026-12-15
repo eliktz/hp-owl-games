@@ -12,14 +12,14 @@ function heights(K) {
   return mkStep(K, 6, {
     intro: T.s7in, how: () => T.tallHow, w: 2.8,
     make(lv) {
-      const n = lv === 1 ? 3 : (K.phone() ? 4 : 5), cols = pickN(['red', 'yellow', 'blue', 'purple', 'pink', 'orange'], n); let hs, q = null;
+      const n = lv === 1 || (lv === 3 && K.phone()) ? 3 : (K.phone() ? 4 : 5), cols = pickN(['red', 'yellow', 'blue', 'purple', 'pink', 'orange'], n); let hs, q = null;
       if (lv === 1) hs = shuffle([2, 4, 6]); else if (lv === 2) hs = pickN([3, 4, 5, 6, 7], n);
       else { for (let t = 0; t < 60 && !q; t++) { hs = pickN([2, 3, 4, 5, 6, 7, 8], n); const c = hs.findIndex(h => hs.includes(h + 2)); if (c >= 0) q = { c, ans: hs.indexOf(hs[c] + 2) }; } if (!q) { hs = [2, 4, 5, 7, 8].slice(0, n); q = { c: 0, ans: 1 }; } }
       return { hs, cols, order: [], q, ph: 'order' };
     },
     valid: (cp) => Array.isArray(cp.hs) && Array.isArray(cp.cols) && Array.isArray(cp.order) && (cp.ph === 'q' || cp.order.length < cp.hs.length),
     build(S, g) {
-      const ph = K.phone(), d = S.d, n = d.hs.length, dx = ph ? 0.5 : 0.58, U = K.lv() === 2 ? 0.16 : 0.2, X = (i) => (i - (n - 1) / 2) * dx + (d.q ? 0.2 : 0), items = [], top = Math.max(...d.hs);
+      const ph = K.phone(), d = S.d, n = d.hs.length, dx = ph && !d.q ? 0.5 : 0.58, U = K.lv() === 2 ? 0.16 : 0.2, X = (i) => (i - (n - 1) / 2) * dx + (d.q ? 0.2 : 0), items = [], top = Math.max(...d.hs);
       d.hs.forEach((h, i) => {
         items.push({ id: 'st' + i, x: X(i), y: Y0 + 0.5 + h * U / 2, w: 0.3, h: h * U, cell: CELL.stem, dz: -0.02 }, { id: 'cr' + i, x: X(i), y: Y0 + 0.5 + h * U, w: 0.36, h: 0.36, cell: CELL.crown, tint: HEX[d.cols[i]], dz: 0.01, fit: h === top });
         items.push({ id: 'p' + i, x: X(i), y: Y0 + 0.27, w: 0.42, h: 0.47, cell: CELL.tpot, tap: true }, { id: 'ok' + i, x: X(i) + 0.13, y: Y0 + 0.16, w: 0.2, h: 0.2, cell: CELL.tick, s: 0, dz: 0.03 });
