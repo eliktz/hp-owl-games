@@ -13,7 +13,7 @@ function tools(K) {
     make: (lv) => { const show = pickN(TOOLK, [5, 6, 7][lv - 1] || 5); return { show, need: pickN(show, lv === 1 ? 3 : 4), got: [] }; },
     valid: (cp) => Array.isArray(cp.show) && Array.isArray(cp.need) && Array.isArray(cp.got),
     build(S, g) {
-      const ph = K.phone(), n = S.d.show.length, per = ph ? 3 : 4, rows = Math.ceil(n / per), P = slots(n, per, 0, Y0 + 0.36 + (rows - 1) * 0.56, ph ? 0.52 : 0.6, 0.56), items = [];
+      const ph = K.phone(), n = S.d.show.length, per = ph && !(n > 6 && innerHeight < 760) ? 3 : 4, rows = Math.ceil(n / per), P = slots(n, per, 0, Y0 + 0.36 + (rows - 1) * 0.56, ph ? (per === 4 ? 0.5 : 0.52) : 0.6, 0.56), items = [];
       S.d.show.forEach((k, i) => { items.push({ id: k, x: P[i].x, y: P[i].y, w: 0.46, h: 0.46, cell: CELL.tool + TOOLK.indexOf(k), tap: true }); items.push({ id: 'ok_' + k, x: P[i].x + 0.15, y: P[i].y - 0.14, w: 0.2, h: 0.2, cell: CELL.tick, s: 0, dz: 0.02 }); });
       const b = mkBoard(K, g, items, 'bkh-tools');
       for (const k of S.d.got) { b.show('ok_' + k, true); b.tint(k, 0x9a9a9a); b.setTap(k, false); }
