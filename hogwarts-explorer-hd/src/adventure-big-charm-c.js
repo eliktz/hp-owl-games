@@ -36,7 +36,7 @@ function hoops(K) {
     line: () => (K.lv() === 3 ? T.hoop3 : T.hoopHow),
     chip(S) {
       const d = S.d, l3 = d.shown > 0, upto = l3 ? d.at : d.seq.length;
-      return { key: 'h5' + d.at, title: T.hoopT, icons: d.seq.slice(0, upto).map((k, i) => ({ cell: CELL.hoop, tint: CSS[d.cols[k]], done: !l3 && i < d.at })), lines: l3 ? ['? '.repeat(d.seq.length - d.at).trim()] : [] };
+      return { key: 'h5' + d.at, title: T.hoopT, rtl: true, icons: d.seq.slice(0, upto).map((k, i) => ({ cell: CELL.hoop, tint: CSS[d.cols[k]], n: i + 1, done: !l3 && i < d.at })), lines: l3 ? ['? '.repeat(d.seq.length - d.at).trim()] : [] };
     },
     state: (S) => ({ seq: S.d.seq, at: S.d.at, shown: S.d.shown }),
   });

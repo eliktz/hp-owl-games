@@ -21,7 +21,7 @@ export function blcCss() {
 }
 const txt = (x, t, cx, cy, px, col = '#3a2410') => { x.save(); x.fillStyle = col; x.font = 'bold ' + px + 'px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.fillText(t, cx, cy, 280); x.restore(); };
 function bg(x, s) { x.fillStyle = '#fff6dc'; x.fillRect(0, 0, s, s); x.strokeStyle = '#3a5ab8'; x.lineWidth = s * 0.035; x.strokeRect(s * 0.03, s * 0.03, s * 0.94, s * 0.94); }
-// spec: { key, title, icons: [{ cell, tint (css), done }], lines: [text] } or null
+// spec: { key, title, icons: [{ cell, tint (css), done, n }], lines: [text], rtl (icons run right to left) } or null
 let chip = null, cv = null;
 export function card(spec) {
   if (!spec) { if (chip) chip.classList.remove('on'); return; }
@@ -32,7 +32,7 @@ export function card(spec) {
     const ic = spec.icons || [], ln = spec.lines || [];
     if (ic.length) {
       const per = ic.length > 4 ? 3 : 2, rows = Math.ceil(ic.length / per), c = Math.min((s - 30) / per, (s - y - 14 - ln.length * 44) / rows), img = atlas().image;
-      ic.forEach((q, i) => { const k = Math.min(per, ic.length - Math.floor(i / per) * per), X = s / 2 + ((i % per) - (k - 1) / 2) * c - c / 2, Y = y + Math.floor(i / per) * c;
+      ic.forEach((q, i) => { const k = Math.min(per, ic.length - Math.floor(i / per) * per), X = s / 2 + ((spec.rtl ? k - 1 - (i % per) : i % per) - (k - 1) / 2) * c - c / 2, Y = y + Math.floor(i / per) * c;
         x.save(); x.globalAlpha = q.done ? 0.28 : 1; try { x.drawImage(img, (q.cell % 8) * 128, Math.floor(q.cell / 8) * 128, 128, 128, X + 4, Y + 4, c - 8, c - 8); } catch { /* ok */ }
         if (q.tint) { x.globalCompositeOperation = 'source-atop'; } x.restore();
         if (q.tint) { x.fillStyle = q.tint; x.beginPath(); x.arc(X + c - 16, Y + 18, 12, 0, 7); x.fill(); x.strokeStyle = '#3a2a18'; x.lineWidth = 3; x.stroke(); }
