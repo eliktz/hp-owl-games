@@ -41,7 +41,7 @@ function scales(K) {
     hintIds: (S) => { const r = S.d.rounds[S.d.at]; return S.busy || !r ? [] : ['a' + r.opts.indexOf(r.ans)]; },
     wrongId: (S) => { const r = S.d.rounds[S.d.at]; return S.busy || !r ? null : 'a' + ((r.opts.indexOf(r.ans) + 1) % 3); },
     line: () => [T.scale1, T.scale2, T.scale3][K.lv() - 1] || T.scale1,
-    chip: (S) => ({ key: 's7' + S.d.at, lines: [(Math.min(3, S.d.at + 1)) + ' / 3'] }),
+    chip: (S) => ({ key: 's7' + S.d.at, lines: [T.roundOf(Math.min(3, S.d.at + 1))] }),
     state: (S) => ({ at: S.d.at, busy: !!S.busy }),
   });
 }

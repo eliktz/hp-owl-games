@@ -72,7 +72,7 @@ function oddOne(K) {
     hintIds: (S) => (S.busy || !S.d.rounds[S.d.at] ? [] : ['o' + S.d.rounds[S.d.at].odd]),
     wrongId: (S) => (S.busy || !S.d.rounds[S.d.at] ? null : 'o' + ((S.d.rounds[S.d.at].odd + 1) % 4)),
     line: (S) => { const r = S.d.rounds[S.d.at]; return r ? [T.odd1, T.odd2, T.odd3a, T.odd3b][r.rule - 1] : T.oddHow; },
-    chip: (S) => ({ key: 'o6' + S.d.at, lines: [(Math.min(3, S.d.at + 1)) + ' / 3'] }),
+    chip: (S) => ({ key: 'o6' + S.d.at, lines: [T.roundOf(Math.min(3, S.d.at + 1))] }),
     state: (S) => ({ at: S.d.at, busy: !!S.busy, rule: S.d.rounds[S.d.at] ? S.d.rounds[S.d.at].rule : 0 }),
   });
 }
