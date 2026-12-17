@@ -8,7 +8,7 @@ import { mkBoard, mkStep, shuffle, rnd, Y0 } from './adventure-big-charm-kit.js'
 
 function mkRound(lv) {
   let ans, lab = null, n = 0;
-  if (lv === 1) { ans = n = rnd(2, 6); } else if (lv === 2) { const a = rnd(1, 5), b = rnd(1, 4); ans = a + b; lab = a + ' + ' + b; } else { const a = rnd(1, 5), c = a + rnd(1, 4); ans = c - a; lab = a + ' + ? = ' + c; }
+  if (lv === 1) { ans = n = rnd(2, 6); } else if (lv === 2) { const a = rnd(1, 5), b = rnd(1, 4); ans = a + b; lab = a + ' + ' + b; } else { const a = rnd(1, 5), c = a + rnd(1, 4); ans = c - a; lab = '\u2066' + a + ' + ? = ' + c + '\u2069';   // (left to right inside the right-to-left card) }
   const o = new Set([ans]); for (const dlt of shuffle([-1, 1, -2, 2, 3])) { const v = ans + dlt; if (v >= 1 && v <= 9 && o.size < 3) o.add(v); }
   return { ans, lab, n, opts: shuffle([...o]) };
 }

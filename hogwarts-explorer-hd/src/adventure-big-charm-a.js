@@ -47,10 +47,10 @@ function feathers(K) {
   });
 }
 
-const TOP = 6, U = 0.17, BASE = Y0 + 1.12, THING = [[CELL.feather, 'blue'], [CELL.cushion, 'red'], [CELL.book, 'green']];
+const TOP = 6, BASE = Y0 + 1.12, THING = [[CELL.feather, 'blue'], [CELL.cushion, 'red'], [CELL.book, 'green']];
 function lift(K) {
   const { ctx } = K;
-  const oy = (n) => BASE + n * U;
+  const oy = (n) => BASE + n * (K.phone() ? 0.13 : 0.17);   // (phones: lower floors, the top ones stay under the hint bubble's edge)
   function cols(S, on) { for (let i = 0; i < 3; i++) { for (const p of ['u', 'l', 'o']) S.b.show(p + i, on); S.b.setTap('u' + i, on && !S.d.done[i]); S.b.show('k' + i, on && S.d.done[i]); S.b.move('o' + i, null, oy(S.d.n[i])); } for (let u = 1; u <= TOP; u++) S.b.show('r' + u, on, 1); }
   function rise(S) { const d = S.d; if (d.ph !== 'cast') return; d.ph = 'lift'; S.save(); K.spell = null; K.sfx('chime'); K.say(T.up, 2.4); K.burst(S.b.at('fe'), 0xbfd8ff, 16); S.b.show('fe', false); S.b.setTap('fe', false); cols(S, true); S.chip(); K.later(2600, () => { if (!S.fin) K.say(T.liftHow, 3.5); }); }
   return mkStep(K, 1, {
@@ -67,9 +67,9 @@ function lift(K) {
       const ph = K.phone(), dx = ph ? 0.62 : 0.8, items = [], d = S.d; S.t = [0, 0, 0];
       items.push({ id: 'fe', x: 0, y: Y0 + 0.5, w: 0.6, h: 0.6, cell: CELL.feather, tint: HEX.blue, tap: true });
       for (let i = 0; i < 3; i++) { const x = (i - 1) * dx;
-        items.push({ id: 'u' + i, x, y: Y0 + 0.3, w: 0.44, h: 0.44, cell: CELL.up, tap: true, s: 0 }, { id: 'l' + i, x, y: Y0 + 0.72, w: 0.5, h: 0.25, txt: i, s: 0, dz: 0.01 });
+        items.push({ id: 'u' + i, x, y: Y0 + 0.3, w: 0.44, h: 0.44, cell: CELL.up, tap: true, s: 0 }, { id: 'l' + i, x, y: Y0 + 0.74, w: ph ? 0.58 : 0.5, h: ph ? 0.29 : 0.25, txt: i, s: 0, dz: 0.01 });
         items.push({ id: 'o' + i, x, y: oy(d.n[i]), w: 0.4, h: 0.4, cell: THING[i][0], tint: HEX[THING[i][1]], s: 0, dz: 0.02 }, { id: 'k' + i, x: x + 0.2, y: Y0 + 0.5, w: 0.2, h: 0.2, cell: CELL.tick, s: 0, dz: 0.03 }); }
-      for (let u = 1; u <= TOP; u++) items.push({ id: 'r' + u, x: -dx - 0.42, y: oy(u), w: 0.15, h: 0.15, cell: CELL.num + u - 1, s: 0, fit: u === TOP });
+      for (let u = 1; u <= TOP; u++) items.push({ id: 'r' + u, x: -dx - 0.42, y: oy(u), w: ph ? 0.12 : 0.15, h: ph ? 0.12 : 0.15, cell: CELL.num + u - 1, s: 0, fit: u === TOP });
       const b = mkBoard(K, g, items, 'blc-lift', d.lab); S.b = b;
       K.addTarget({ id: 'blc-feather', spells: ['leviosa', 'accio', 'incendio', 'alohomora', 'lumos', 'reparo', 'aguamenti'], at: (o) => b.at('fe', o), ok: () => K.active && ctx.step === 1 && S.d.ph === 'cast' && !S.fin, cast: (k) => { if (k === 'leviosa') rise(S); else { S.wrongs++; ctx.wrong(T.wrongSpell); } } });
       if (d.ph === 'lift') { b.show('fe', false); b.setTap('fe', false); cols(S, true); } else for (let i = 0; i < 3; i++) b.setTap('u' + i, false);
