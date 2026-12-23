@@ -63,7 +63,7 @@ function wish(K) {
     make(lv) { let rec = null; if (lv === 1) rec = { yellow: rnd(2, 3), blue: rnd(1, 2) }; else if (lv === 2) { const v = shuffle([2, 2, 1]); rec = { yellow: v[0], blue: v[1], pink: v[2] }; } return { ph: 'lamp', taps: 0, rec, cnt: { yellow: 0, blue: 0, pink: 0 } }; },
     valid: (cp) => (cp.ph === 'lamp' || cp.ph === 'show') && cp.cnt && typeof cp.cnt.yellow === 'number',
     build(S, g) {
-      const ph = K.phone(), items = [], dx = ph ? 0.6 : 0.68; S.ft = -1; S.lt = 0;
+      const ph = K.phone(), items = [], dx = ph ? 0.6 : 0.68; S.ft = -1; S.l0 = S.d.ph === 'lamp' ? K.lumosOut() : 0;
       items.push({ id: 'lg', x: 0, y: YC, w: 1.1, h: 1.1, cell: CELL.glow, s: 0, dz: -0.03 }, { id: 'ch', x: 0, y: YC, w: 0.74, h: 0.74, cell: CELL.star, tint: DIM, tap: true, fit: true });
       items.push({ id: 'ok', x: 0, y: Y0 + 2.0, w: 0.46, h: 0.46, cell: CELL.tick, s: 0 });
       FL.forEach((c, k) => { items.push({ id: 'f' + c, x: (k - 1) * dx, y: Y0 + 0.36, w: 0.5, h: 0.5, cell: CELL.star, tint: HEX[c], s: 0 }, { id: 'n' + c, x: (k - 1) * dx + 0.2, y: Y0 + 0.66, w: 0.24, h: 0.24, cell: CELL.num, s: 0, dz: 0.03 }); });
@@ -85,7 +85,7 @@ function wish(K) {
       S.win(T.showOk, 8200); K.later(2300, () => K.say(T.float, 2.2)); K.later(4500, () => K.say(T.thanks, 2.2)); K.later(6500, () => K.say(T.keepIt, 2.2));
     },
     tick(S, dt) {
-      S.lt += dt; K.spell = S.d.ph === 'lamp' && !S.fin ? 'lumos' : null; if (S.d.ph === 'lamp' && S.lt > 2.5 && K.lumosOn()) wake(S);
+      K.spell = S.d.ph === 'lamp' && !S.fin ? 'lumos' : null; if (S.d.ph === 'lamp' && K.lumosOn() && K.lumosN() !== S.l0) wake(S);
       if (S.ft < 0 || !S.b) return; const t0 = S.ft, b = S.b; S.ft += dt;
       if (t0 === 0) b.show('sh', true); const u = Math.min(1, S.ft / 2.4); if (u < 1) b.move('sh', 2.2 - u * 4.4, YC + 0.95 - u * 0.55); else if (t0 < 2.4) b.show('sh', false);
       for (let i = 0; i < 14; i++) { const at = 0.6 + i * 0.16; if (t0 <= at && S.ft > at) b.tint('bl' + i, i % 2 ? S.hex : 0xfff0a0); if (S.ft > at) b.scale('bl' + i, 0.75 + Math.sin(S.ft * 4 + i * 1.7) * 0.3); }

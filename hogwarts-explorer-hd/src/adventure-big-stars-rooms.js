@@ -42,7 +42,7 @@ function decor() {
   const it = [], G = CR, rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
   for (let i = 0; i < 34; i++) { const s = 0.12 + rnd(i, 1) * 0.2; it.push({ x: -11 + rnd(i, 2) * 22, y: 1.6 + rnd(i, 3) * 9, z: -10.7, w: s, h: s, yaw: 0, flat: false, cell: CELL.spark }); }
   for (const sd of [-1, 1]) for (let i = 0; i < 12; i++) { const s = 0.14 + rnd(i, 5 + sd) * 0.2; it.push({ x: sd * 12.7, y: 1.4 + rnd(i, 7 + sd) * 9, z: -9 + rnd(i, 9 + sd) * 18, w: s, h: s, yaw: -sd * Math.PI / 2, flat: false, cell: CELL.spark }); }
-  it.push({ x: -4.6, y: 5.6, z: -10.6, w: 2.4, h: 2.4, yaw: 0, flat: false, cell: CELL.moon });
+  it.push({ x: 1.3, y: 5.1, z: -10.6, w: 1.9, h: 1.9, yaw: 0, flat: false, cell: CELL.moon });
   for (const s of [-1, 1]) it.push({ x: s * 3.85, y: 2.28, z: G.wall.z + 0.4, w: 0.9, h: 0.9, yaw: 0, flat: false, cell: CELL.glow });
   const m = quadSet(it, atlas(), 8, 8, 'bsk-decor', { order: 1, depthWrite: false }); m.material.forceSinglePass = true; return m;
 }

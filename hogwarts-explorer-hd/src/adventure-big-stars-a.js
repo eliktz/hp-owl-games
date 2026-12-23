@@ -66,7 +66,7 @@ function raise(K) {
     },
     valid: (cp) => (cp.ph === 'cast' || cp.ph === 'lift') && Array.isArray(cp.need) && Array.isArray(cp.n) && Array.isArray(cp.done) && Array.isArray(cp.lab) && cp.done.some(x => !x),
     build(S, g) {
-      const ph = K.phone(), dx = ph ? 0.62 : 0.8, items = [], d = S.d; S.t = [0, 0, 0]; S.lt = 0;
+      const ph = K.phone(), dx = ph ? 0.62 : 0.8, items = [], d = S.d; S.t = [0, 0, 0]; S.l0 = d.ph === 'cast' ? K.lumosOut() : 0;
       items.push({ id: 'fe', x: 0, y: Y0 + 0.6, w: 0.8, h: 0.8, cell: CELL.lamp, tap: true });
       for (let i = 0; i < 3; i++) { const x = (i - 1) * dx;
         items.push({ id: 'u' + i, x, y: Y0 + 0.3, w: 0.44, h: 0.44, cell: CELL.up, tap: true, s: 0 }, { id: 'l' + i, x, y: Y0 + 0.74, w: ph ? 0.58 : 0.5, h: ph ? 0.29 : 0.25, txt: i, s: 0, dz: 0.01 });
@@ -87,8 +87,8 @@ function raise(K) {
       S.b.move('o' + i, null, oy(d.n[i])); S.b.pop('u' + i); S.save();
     },
     tick(S, dt) {
-      const d = S.d; K.spell = d.ph === 'cast' && !S.fin ? 'lumos' : null; S.lt += dt;
-      if (d.ph === 'cast' && S.lt > 2.5 && K.lumosOn()) light(S);
+      const d = S.d; K.spell = d.ph === 'cast' && !S.fin ? 'lumos' : null;
+      if (d.ph === 'cast' && K.lumosOn() && K.lumosN() !== S.l0) light(S);
       if (d.ph !== 'lift' || S.fin) return;
       for (let i = 0; i < 3; i++) { if (d.done[i] || d.n[i] !== d.need[i]) continue; S.t[i] += dt; if (S.t[i] < 1.0) continue;
         d.done[i] = true; S.b.show('k' + i, true); S.b.pop('o' + i); S.b.setTap('u' + i, false); K.burst(S.b.at('o' + i), 0xfff0a0, 10); K.sfx('chime');

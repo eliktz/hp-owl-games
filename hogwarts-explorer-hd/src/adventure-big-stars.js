@@ -70,6 +70,9 @@ function starsScene(ctx) {
     addTarget(t) { const FI = K.fi(); if (FI && Array.isArray(FI.TARGETS)) { FI.TARGETS.push(t); K.targets.push(t); } return t; },
     dropTargets() { const FI = K.fi(); if (FI && Array.isArray(FI.TARGETS)) for (const t of K.targets) { const i = FI.TARGETS.indexOf(t); if (i >= 0) FI.TARGETS.splice(i, 1); } K.targets.length = 0; },
     lumosOn() { try { return K.fi().SP.lumos.isOn(); } catch { return false; } },
+    // a Lumos cast = the toggle counter moved and the light is on; a light left on from before is put out first
+    lumosN() { try { return K.fi().SP.lumos.toggles || 0; } catch { return 0; } },
+    lumosOut() { try { if (K.lumosOn()) K.fi().SP.lumos.cast(); } catch { /* ok */ } return K.lumosN(); },
     soon(ok, fn, n = 0) { if (!K.active) return; if (ok()) { try { fn(); } catch (e) { console.warn('[big-stars] soon -', e && e.message || e); } return; } if (n < 200) setTimeout(() => K.soon(ok, fn, n + 1), 250); },
     later(ms, fn) { const st = ctx.step; setTimeout(() => { if (K.active && ctx.step === st) { try { fn(); } catch (e) { console.warn('[big-stars] later -', e && e.message || e); } } }, ms); },
     sfx(k, ...a) { try { window.HPFun.sfx[k](...a); } catch { /* no audio */ } },
