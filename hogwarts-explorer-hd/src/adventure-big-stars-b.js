@@ -56,14 +56,14 @@ function join(K) {
   const low = (S) => left(S).sort((a, b) => S.d.v[a] - S.d.v[b])[0];
   const line = (S, k) => { S.b.show('ln' + k, true); S.b.turn('ln' + k, S.rz[k]); };
   return mkStep(K, 3, {
-    intro: T.s4in, how: () => T.joinHow, w: 3.3,
+    intro: T.s4in, how: () => T.joinHow, w: 2.8,
     make(lv) {
       const v = lv === 1 ? shuffle([1, 2, 3, 4, 5]) : pickN(Array.from({ length: lv === 2 ? 12 : 20 }, (_, i) => i + 1), 6);
       return { v, lab: v.map(String), order: [] };
     },
     valid: (cp) => Array.isArray(cp.v) && Array.isArray(cp.lab) && Array.isArray(cp.order) && cp.order.length < cp.v.length,
     build(S, g) {
-      const ph = K.phone(), d = S.d, n = d.v.length, per = ph ? 3 : n === 5 ? 5 : 3, rows = Math.ceil(n / per), dx = ph ? 0.56 : per === 5 ? 0.66 : 0.9, P = slots(n, per, 0, Y0 + 0.42 + (rows - 1) * 0.66, dx, 0.66), items = [];
+      const ph = K.phone(), d = S.d, n = d.v.length, per = ph ? 3 : n === 5 ? 5 : 3, rows = Math.ceil(n / per), dx = ph ? 0.56 : per === 5 ? 0.56 : 0.9, P = slots(n, per, 0, Y0 + 0.42 + (rows - 1) * 0.66, dx, 0.66), items = [];
       P.forEach((p, i) => { p.y += rows === 1 ? (i % 2 ? 0.2 : -0.04) : (i % 2 ? 0.07 : -0.07); });
       const asc = d.v.map((_, i) => i).sort((a, b) => d.v[a] - d.v[b]); S.rz = [];
       for (let k = 0; k < n - 1; k++) { const a = P[asc[k]], c = P[asc[k + 1]]; S.rz.push(Math.atan2(c.y - a.y, c.x - a.x)); items.push({ id: 'ln' + k, x: (a.x + c.x) / 2, y: (a.y + c.y) / 2, w: Math.hypot(c.x - a.x, c.y - a.y), h: 0.075, cell: CELL.line, tint: 0xfff2b0, s: 0, dz: -0.02 }); }
