@@ -26,11 +26,11 @@ function scope(K) {
     make: (lv) => ({ rounds: [0, 1, 2].map(() => mkRound(lv)), at: 0 }),
     valid: (cp) => Array.isArray(cp.rounds) && cp.rounds.length === 3 && cp.at >= 0 && cp.at < 3 && cp.rounds.every(r => r && Array.isArray(r.opts) && r.opts.length === 3),
     build(S, g) {
-      const ph = K.phone(), dx = ph ? 0.6 : 0.8, items = [], d = S.d, yl = Y0 + 1.5;
-      items.push({ id: 'lens', x: 0, y: yl, w: 1.3, h: 1.3, cell: CELL.lens, dz: -0.02, fit: true });
-      for (let i = 0; i < 9; i++) items.push({ id: 'f' + i, x: ((i % 3) - 1) * 0.3 + (Math.floor(i / 3) === 1 ? 0.05 : -0.03), y: yl + 0.3 - Math.floor(i / 3) * 0.3, w: 0.25, h: 0.25, cell: CELL.star, tint: HEX.yellow, s: 0, dz: 0.02 });
-      for (let k = 0; k < 3; k++) items.push({ id: 'q' + k, x: 0, y: yl, w: 0.84, h: 0.42, txt: k, s: 0, dz: 0.02 });
-      items.push({ id: 'ra', x: 0.72, y: yl - 0.5, w: 0.3, h: 0.3, cell: CELL.tick, s: 0, dz: 0.03 });
+      const ph = K.phone(), dx = ph ? 0.6 : 0.8, items = [], d = S.d, yl = Y0 + (ph ? 1.26 : 1.5), lw = ph ? 1.0 : 1.3, u = lw / 1.3;   // (phones: a smaller view, below the hint bubble)
+      items.push({ id: 'lens', x: 0, y: yl, w: lw, h: lw, cell: CELL.lens, dz: -0.02, fit: true });
+      for (let i = 0; i < 9; i++) items.push({ id: 'f' + i, x: (((i % 3) - 1) * 0.3 + (Math.floor(i / 3) === 1 ? 0.05 : -0.03)) * u, y: yl + (0.3 - Math.floor(i / 3) * 0.3) * u, w: 0.25 * u, h: 0.25 * u, cell: CELL.star, tint: HEX.yellow, s: 0, dz: 0.02 });
+      for (let k = 0; k < 3; k++) items.push({ id: 'q' + k, x: 0, y: yl, w: 0.84 * u, h: 0.42 * u, txt: k, s: 0, dz: 0.02 });
+      items.push({ id: 'ra', x: 0.72 * u, y: yl - 0.5 * u, w: 0.3, h: 0.3, cell: CELL.tick, s: 0, dz: 0.03 });
       for (let k = 0; k < 3; k++) items.push({ id: 'a' + k, x: (k - 1) * dx, y: Y0 + 0.4, w: 0.52, h: 0.52, cell: CELL.num, tap: true });
       const b = mkBoard(K, g, items, 'bsk-scope', d.rounds.map(r => r.lab || '')); S.b = b; show(S); return b;
     },
